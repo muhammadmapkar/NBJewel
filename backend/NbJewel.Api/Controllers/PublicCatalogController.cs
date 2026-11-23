@@ -2,6 +2,8 @@
 // recheck publication, supported category, metal and ERP completion status on every request.
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using NbJewel.Api.Knowledge;
 using NbJewel.Api.Models;
 using NbJewel.Api.Businesses;
 using NbJewel.Api.Jewelry;
@@ -16,7 +18,7 @@ namespace NbJewel.Api.Controllers;
 [Route("api/storefront")]
 [Route("api/shops/{slug}")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class PublicCatalogController(IItemRepository items, IPublicationReader publications, IItemImageAssetRepository assets, ItemCutoutPipeline previews, StoreDirectory stores, PortalPolicy policy) : ControllerBase
+public sealed class PublicCatalogController(IItemRepository items, IPublicationReader publications, IItemImageAssetRepository assets, ItemCutoutPipeline previews, StoreDirectory stores, PortalPolicy policy, ILogger<PublicCatalogController> logger, AutomaticPublicationService? automatic = null) : ControllerBase
 {
     private EmptyResult Missing() { Response.StatusCode = 404; return new EmptyResult(); }
     // Explicit DTO prevents ERP status, hallmark IDs, design links, stock and store fields leaking.
@@ -25,16 +27,19 @@ public sealed class PublicCatalogController(IItemRepository items, IPublicationR
         string? ImageUrl, StorefrontMetadata? Storefront, ItemPrice? Price, string? PreviewUrl, decimal? PreviewAspect,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? CameraTrimPercent = null);
 
+    [EnableRateLimiting("public-read")]
     [HttpGet("spot-rates")]
     public async Task<IActionResult> GetSpotRates([FromServices] SpotRates spot, CancellationToken ct) => Ok(await spot.ReadAsync(ct));
 
+    [EnableRateLimiting("public-read")]
     [HttpGet("stores")]
     public async Task<IActionResult> GetStores(CancellationToken ct)
     {
         try { var settings = await policy.SettingsAsync(ct); if (settings is null) return Missing(); return Ok((await stores.ReadAsync(ct)).Where(x => int.TryParse(x.Location.Id, out var id) && settings.VisibleBranchIds.Contains(id)).ToArray()); }
-        catch (Exception e) when (e is not OperationCanceledException) { return StatusCode(503); }
+        catch (Exception e) when (e is not OperationCanceledException) { logger.LogError(e, "Public catalog stores read failed; answering 503."); return StatusCode(503); }
     }
 
+    [EnableRateLimiting("public-read")]
     [HttpGet("products")]
     public async Task<ActionResult<PagedResult<PublicProduct>>> GetProducts(string? search, string? metal,
         int page = 1, int pageSize = 50, CancellationToken cancellationToken = default, int? storeId = null)
@@ -69,15 +74,16 @@ public sealed class PublicCatalogController(IItemRepository items, IPublicationR
             var products = new List<PublicProduct>();
             foreach (var item in shown)
             {
-                var product = await PublicItem(item, categories[item.CategoryId], published[item.Id], cancellationToken, settings.ShowPrices);
+                var product = await PublicItem(item, categories[item.CategoryId], published[item.Id], cancellationToken, settings.ShowPrices, listPage: true); // the map was just fully verified; only re-read the decision
                 if (product is null) return StatusCode(503); // Refresh a coherent snapshot after a concurrent replacement.
                 products.Add(product);
             }
             return Ok(new PagedResult<PublicProduct>(products, page, pageSize, matches.Count));
         }
-        catch (Exception error) when (error is not OperationCanceledException) { return StatusCode(503); }
+        catch (Exception error) when (error is not OperationCanceledException) { logger.LogError(error, "Public catalog products read failed; answering 503."); return StatusCode(503); }
     }
 
+    [EnableRateLimiting("public-read")]
     [HttpGet("products/{id:int}")]
     public async Task<ActionResult<PublicProduct>> GetProduct(int id, CancellationToken cancellationToken)
     {
@@ -93,9 +99,10 @@ public sealed class PublicCatalogController(IItemRepository items, IPublicationR
             var product = await PublicItem(item, categories[item.CategoryId], published[id], cancellationToken, settings.ShowPrices);
             return product is null ? NotFound() : Ok(product);
         }
-        catch (Exception error) when (error is not OperationCanceledException) { return StatusCode(503); }
+        catch (Exception error) when (error is not OperationCanceledException) { logger.LogError(error, "Public catalog product read failed; answering 503."); return StatusCode(503); }
     }
 
+    [EnableRateLimiting("public-read")]
     [HttpGet("metal-rates")]
     public async Task<ActionResult<IReadOnlyList<MetalRate>>> GetMetalRates(string? metal, CancellationToken cancellationToken)
     {
@@ -108,7 +115,7 @@ public sealed class PublicCatalogController(IItemRepository items, IPublicationR
             return Ok(rates.Where(x => PublicCatalogPolicy.AllowedMetal(x.MetalType) &&
                 (string.IsNullOrWhiteSpace(metal) || x.MetalType.Equals(metal, StringComparison.OrdinalIgnoreCase))).ToArray());
         }
-        catch (Exception error) when (error is not OperationCanceledException) { return StatusCode(503); }
+        catch (Exception error) when (error is not OperationCanceledException) { logger.LogError(error, "Public catalog metal rates read failed; answering 503."); return StatusCode(503); }
     }
 
     [HttpGet("products/{id:int}/preview")]
@@ -121,19 +128,23 @@ public sealed class PublicCatalogController(IItemRepository items, IPublicationR
             if (!published.TryGetValue(id, out var revision) || revision is null || (v is not null && v != revision)) return NotFound();
             var item = await items.GetItemAsync(id, ct);
             if (item is null || !PublicCatalogPolicy.Allows(item, await PublicCatalogPolicy.AllowedCategoriesAsync(items, ct))) return NotFound();
-            return await previews.PreviewAsync(id, ct, revision) is { } bytes ? File(bytes, "image/png") : NotFound();
+            var bytes = await previews.PreviewAsync(id, ct, revision);
+            if (automatic?.Enabled == true && !await automatic.CanExposeAsync(id, revision, ct)) return NotFound();
+            return bytes is not null ? File(bytes, "image/png") : NotFound();
         }
-        catch (Exception e) when (e is not OperationCanceledException) { return StatusCode(503); }
+        catch (Exception e) when (e is not OperationCanceledException) { logger.LogError(e, "Public catalog preview read failed; answering 503."); return StatusCode(503); }
     }
 
-    private async Task<PublicProduct?> PublicItem(Item item, string category, string? revision, CancellationToken ct, bool showPrices)
+    private async Task<PublicProduct?> PublicItem(Item item, string category, string? revision, CancellationToken ct, bool showPrices, bool listPage = false)
     {
         var asset = await assets.GetAsync(item.Id, ct);
         if (revision is null || asset is not { State: "ready", QualityReview: "approved" } || asset.RevisionId != revision) return null;
         var prefix = policy.IsPreview ? $"/api/businesses/{policy.Business.Slug}/portal/products"
             : Request.RouteValues.ContainsKey("slug") ? $"/api/shops/{policy.Business.Slug}/products" : "/api/storefront/products";
+        var price = showPrices ? await items.GetPriceAsync(item.Id, ct) : null;
+        if (automatic?.Enabled == true && !await (listPage ? automatic.StillPublishedAsync(item.Id, revision, ct) : automatic.CanExposeAsync(item.Id, revision, ct))) return null;
         return new(item.Id, item.Code, item.Name, category, item.MetalType, item.Purity,
-            item.GrossWt, item.NetWt, item.ImageUrl, item.Storefront, showPrices ? await items.GetPriceAsync(item.Id, ct) : null,
+            item.GrossWt, item.NetWt, item.ImageUrl, item.Storefront, price,
             $"{prefix}/{item.Id}/preview?v={asset.RevisionId}",
             asset is { Width: > 0 } ? (decimal)asset.Height / asset.Width : null,
             category == "necklace" ? await previews.ReadCameraTrimAsync(asset, ct) : null);
