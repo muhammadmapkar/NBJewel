@@ -141,6 +141,28 @@ public sealed class SqlItemRepository(string connectionString) : IItemRepository
         return await GetLatestRatesAsync(connection, cancellationToken);
     }
 
+    // Prepared, not executed here: inserts one row into dbo.MetalRate. Same checks as the Sample repository.
+    public async Task<MetalRate> AddRateAsync(MetalRateRequest request, CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            var metal = request.MetalType?.Trim() ?? ""; var purity = request.Purity?.Trim() ?? "";
+            var purityId = await FindPurityAsync(connection, transaction, metal, purity, cancellationToken);
+            var latest = await QueryAsync(connection, transaction, "SELECT MAX(EffectiveAt) FROM dbo.MetalRate WHERE PurityId = @id", [new("@id", purityId)],
+                r => r.IsDBNull(0) ? (DateOnly?)null : DateOnly.FromDateTime(r.GetDateTime(0)), cancellationToken);
+            var (value, date) = ItemWriteRules.ValidateRate(request.RatePerGram, request.EffectiveDate, DateOnly.FromDateTime(DateTime.UtcNow), latest.FirstOrDefault());
+            var id = await ScalarAsync<int>(connection, transaction, """
+                INSERT dbo.MetalRate (PurityId, RatePerGram, Currency, EffectiveAt) OUTPUT INSERTED.RateId
+                VALUES (@purity, @rate, N'AED', @at)
+                """, [new("@purity", purityId), new("@rate", value), new("@at", date.ToDateTime(TimeOnly.MinValue))], cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return new MetalRate { Id = id, MetalType = metal, Purity = purity, RatePerGram = value, Currency = "AED", EffectiveDate = date };
+        }
+        catch (SqlException error) { throw Translate(error); }
+    }
+
     public async Task<Item> CreateAsync(ItemCreateRequest request, CancellationToken cancellationToken)
     {
         var valid = ItemWriteRules.Validate(request.Code, request.Name, request.GrossWt, request.StoneWt, request.MakingType, request.MakingValue, request.Huid, request.ImageUrl, request.Storefront, request.StoneValue ?? 0, request.VatPercent ?? 0);

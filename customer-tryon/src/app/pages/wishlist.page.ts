@@ -25,7 +25,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
     :host { display: block; min-height: 100vh; }
     .page { max-width: 1080px; margin: 0 auto; padding: 16px 16px 40px; }
     h1 { margin: 4px 0 14px; font-size: 32px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
     .empty { padding: 40px 0; text-align: center; color: var(--muted); display: grid; gap: 14px; justify-items: center; }
   `]
 })

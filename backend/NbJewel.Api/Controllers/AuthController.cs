@@ -47,11 +47,17 @@ public sealed class AuthController(UserManager<ApplicationUser> users, SignInMan
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> Register(LoginRequest request, CancellationToken cancellationToken)
     {
+        signIn.AuthenticationScheme = SessionLanes.For(HttpContext); // Shop and ERP sign in and out of their own cookie.
         if (sampleIdentity.Enabled && !sampleIdentity.AllowCustomers) return StatusCode(403, new { message = "Customer registration is unavailable in local sample staff mode." });
         if (!availability.Configured) return StatusCode(503, new { message = "Identity is not configured." });
         if (verification.Required && !verification.SenderConfigured) return VerificationUnavailable();
         var user = new ApplicationUser { UserName = request.Email.Trim(), Email = request.Email.Trim(), AccountType = "customer" };
         var result = await users.CreateAsync(user, request.Password);
+        // With email verification on, a taken email gets the same "check your email" answer as a new one, so sign-up cannot be used to
+        // find out who has an account. Nothing is sent to the existing owner. A bad password still gets the normal error below.
+        // Without verification the caller is signed in at once, so a duplicate cannot be hidden there.
+        if (!result.Succeeded && verification.Required && result.Errors.Any() && result.Errors.All(e => e.Code is "DuplicateUserName" or "DuplicateEmail"))
+        { verification.DummyWork(request.Password); return VerificationAccepted(); }
         if (!result.Succeeded) return BadRequest(new { message = "Registration failed. Use a unique email and a password of at least 12 characters with upper case, lower case, a digit and a symbol." });
         if (verification.Required)
         {
@@ -68,6 +74,7 @@ public sealed class AuthController(UserManager<ApplicationUser> users, SignInMan
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {
+        signIn.AuthenticationScheme = SessionLanes.For(HttpContext); // Shop and ERP sign in and out of their own cookie.
         if (!availability.Configured) return StatusCode(503, new { message = "Identity is not configured." });
         var user = await users.FindByEmailAsync(request.Email.Trim());
         if (user is null) { verification.DummyWork(request.Password); return Unauthorized(new { message = "Invalid email or password." }); }
@@ -113,6 +120,7 @@ public sealed class AuthController(UserManager<ApplicationUser> users, SignInMan
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
+        signIn.AuthenticationScheme = SessionLanes.For(HttpContext); // Shop and ERP sign in and out of their own cookie.
         await signIn.SignOutAsync();
         return NoContent();
     }

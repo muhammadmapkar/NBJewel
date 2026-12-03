@@ -8,13 +8,15 @@ export const menuItems: MenuItem[] = [
   { label: 'Gold Scheme', icon: '▣', children: ['Masters', 'Chit Discount Setup', 'Registration Master list', 'Scheme Master', 'Chit Master', 'Transactions', 'Reports'] },
   { label: 'Finance', icon: '◉' }, { label: 'Inventory', icon: '▣', children: ['Item Catalog'] }, { label: 'Purchase', icon: '◇' },
   { label: 'Sales', icon: '▤' }, { label: 'General', icon: '⠿' },
+  { label: 'Reservations', icon: '▤', route: '/reservations' },
+  { label: 'Metal Rates', icon: '◈', route: '/rates' },
   { label: 'Web Portal', icon: '▣', route: '/web-portal' },
+  { label: 'Shop QR', icon: '▦', route: '/shop-qr' },
   { label: 'Try-On Jewelry', icon: '◈', route: '/owner/jewelry' },
   { label: 'Change Financial Year', icon: '▦', route: '/change-financial-year' },
   { label: 'Change Password', icon: '⚿', route: '/change-password' }, { label: 'Other Settings', icon: '⚙' }
 ];
 
-export const rates = ['DIAMOND (18K): 13,000', 'DIAMOND (22K): 14,000', 'GOLD (18K): 13,000', 'GOLD (22K): 14,000', 'PLATINUM (950): 3,650'];
 export const years = ['2025 - 2026', '2024 - 2025', '2023 - 2024', '2022 - 2023', '2021 - 2022', '2020 - 2021', '2019 - 2020', '2018 - 2019'];
 export const saleBars = [
   { label: 'BANGLE', value: 69.539, color: '#a71932' }, { label: 'CHAIN', value: 135.97, color: '#dc3b2d' },

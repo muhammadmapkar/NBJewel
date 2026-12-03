@@ -6,8 +6,7 @@ import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
 import { Routes, provideRouter, withInMemoryScrolling } from '@angular/router';
 
-import { legacyPortalRedirect, previewContextGuard, shopContextGuard } from './catalog/business-routing';
-import { customerGuard } from './customer/customer-session';
+import { legacyPortalRedirect, previewContextGuard, shopContextGuard, tryOnGuard } from './catalog/business-routing';
 import { STOREFRONT_CONFIG, loadStorefrontConfig } from './config/storefront-config';
 
 const home = () => import('./pages/home.page').then(m => m.HomePage);
@@ -27,7 +26,7 @@ export const storefrontRoutes: Routes = [
     { path: 'bag', canActivate: [shopContextGuard], runGuardsAndResolvers: 'paramsOrQueryParamsChange', loadComponent: () => import('./pages/bag.page').then(m => m.BagPage) },
     { path: 'wishlist', canActivate: [shopContextGuard], runGuardsAndResolvers: 'paramsOrQueryParamsChange', loadComponent: () => import('./pages/wishlist.page').then(m => m.WishlistPage) },
     { path: 'reserved', canActivate: [shopContextGuard], runGuardsAndResolvers: 'paramsOrQueryParamsChange', loadComponent: () => import('./pages/reserved.page').then(m => m.ReservedPage) },
-    { path: 'try/:id', canActivate: [shopContextGuard, customerGuard], runGuardsAndResolvers: 'paramsOrQueryParamsChange', loadComponent: () => import('./pages/tryon.page').then(m => m.TryonPage) },
+    { path: 'try/:id', canActivate: [shopContextGuard, tryOnGuard], runGuardsAndResolvers: 'paramsOrQueryParamsChange', loadComponent: () => import('./pages/tryon.page').then(m => m.TryonPage) },
     { path: 'stores', canActivate: [shopContextGuard], loadComponent: () => import('./pages/stores.page').then(m => m.StoresPage) },
     { path: 'profile', canActivate: [shopContextGuard], loadComponent: () => import('./pages/profile.page').then(m => m.ProfilePage) },
     { path: '**', redirectTo: '' }

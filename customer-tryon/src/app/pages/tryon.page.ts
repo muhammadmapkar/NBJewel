@@ -156,6 +156,7 @@ export class TryonPage implements OnDestroy {
   private tracker: LandmarkTracker | null = null;
   private images: PieceImages = {};
   private imagesFor = '';
+  private selectionFor = '';
   private photoBlob: Blob | null = null;
   private readonly smoother = new LandmarkSmoother<Point3>();
   private readonly renderer = new JewelryRenderer();
@@ -221,17 +222,24 @@ export class TryonPage implements OnDestroy {
   private applyProduct(): void {
     if (this.catalog.state().status === 'loading') return;
     const product = this.product();
-    if (!product) { this.stopCamera(); this.phase.set('missing'); return; }
-    this.parts.set(parseParts(this.partsQuery(), product));
-    if (this.imagesFor !== product.id) {
-      this.imagesFor = product.id;
-      void this.loadImages(product);
+    if (!product || !this.catalog.actionEnabled('tryOn')) { ++this.run; this.imagesFor = ''; this.images = {}; this.stopCamera(); this.phase.set('missing'); return; }
+    const selection = JSON.stringify([this.catalog.shopSlug(), this.catalog.storeId(), this.catalog.preview(), product.id, this.partsQuery()]);
+    if (this.selectionFor !== selection) {
+      this.selectionFor = selection; this.parts.set(parseParts(this.partsQuery(), product));
+    } else {
+      const retained = this.parts().filter(kind => product.kinds.includes(kind));
+      this.parts.set(retained);
+    }
+    const signature = JSON.stringify([product.id, product.parts]);
+    if (this.imagesFor !== signature) {
+      this.imagesFor = signature; this.images = {};
+      void this.loadImages(product, signature);
       this.resetMotion();
     }
     if (!this.cameraStarted || this.phase() === 'missing') { this.cameraStarted = true; void this.startCamera(); }
   }
 
-  private async loadImages(product: Product): Promise<void> {
+  private async loadImages(product: Product, signature: string): Promise<void> {
     const load = (path?: string) => path ? new Promise<HTMLImageElement | undefined>(resolve => {
       const img = new Image();
       img.crossOrigin = 'anonymous'; // Public API previews need CORS for camera export.
@@ -241,7 +249,7 @@ export class TryonPage implements OnDestroy {
     }) : Promise.resolve(undefined);
     const p = product.parts;
     const [necklace, earringLeft, earringRight, tikka] = await Promise.all([load(p.necklace?.image), load(p.earringLeft?.image), load(p.earringRight?.image), load(p.tikka?.image)]);
-    if (this.imagesFor === product.id) this.images = { necklace, earringLeft, earringRight, tikka };
+    if (!this.destroyed && this.imagesFor === signature) this.images = { necklace, earringLeft, earringRight, tikka };
   }
 
   private async startCamera(): Promise<void> {

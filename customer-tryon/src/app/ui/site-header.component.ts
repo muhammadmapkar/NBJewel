@@ -33,6 +33,7 @@ import { IconComponent } from './icon.component';
       @else if (!catalog.preview()) { <button class="link signin" type="button" (click)="session.require()">Sign In</button> }
     </header>
     @if (catalog.showPrices() && catalog.portal()?.showMarketRates !== false) { <ct-market-rates /> }
+    @if (catalog.staleRate(); as stale) { <p class="rates stale" role="status">Prices use the metal rate recorded on {{ stale.date }} ({{ stale.days }} days ago) and may differ at the counter.</p> }
     @if (rates().length) {
       <details class="rates">
         <summary>Recorded sample metal rates</summary>
@@ -48,6 +49,7 @@ import { IconComponent } from './icon.component';
     .rates { padding: 10px 18px; background: var(--cream); color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); }
     .rates summary { cursor: pointer; }
     .rates p { margin: 8px 0 0; }
+    p.stale { margin: 0; color: var(--maroon); font-weight: 500; }
     .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 10px 0 14px; background: rgba(250, 246, 239, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); color: var(--ink); }
     .bar.dark { background: rgba(42, 13, 18, 0.92); border-color: transparent; color: var(--ivory); }
     .logo { font-size: 17px; color: inherit; text-decoration: none; }

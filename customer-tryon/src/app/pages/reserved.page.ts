@@ -1,5 +1,5 @@
 // Role: The reservation confirmation (/reserved): reference number, store, date and the designs.
-// Demo only: nothing was sent to a store.
+// The request is visible to the shop's staff in the ERP; the store still confirms the visit.
 
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -27,7 +27,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
           <ul class="items">
             @for (p of items(); track p.id) { <li><img [src]="catalog.url(p.card)" alt="" /><span>{{ p.name }}</span></li> }
           </ul>
-          <p class="muted small">Bring your try-on photos to compare in store. Demo: this reservation was not sent to a real store.</p>
+          <p class="muted small">Bring your try-on photos to compare in store. The store can see this request and will contact you to confirm. It does not hold the piece or take payment.</p>
           <a class="btn" [routerLink]="catalog.link('shop')" [queryParams]="catalog.linkParams()">Continue browsing</a>
         </div>
       } @else {

@@ -32,6 +32,7 @@ public class ScanCostTests
         public Task<IReadOnlyList<Store>> GetStoresAsync(CancellationToken ct) => inner.GetStoresAsync(ct);
         public Task<IReadOnlyList<Design>> GetDesignsAsync(CancellationToken ct) => inner.GetDesignsAsync(ct);
         public Task<IReadOnlyList<MetalRate>> GetLatestRatesAsync(CancellationToken ct) => inner.GetLatestRatesAsync(ct);
+        public Task<MetalRate> AddRateAsync(MetalRateRequest request, CancellationToken ct) => inner.AddRateAsync(request, ct);
         public Task<Item> CreateAsync(ItemCreateRequest request, CancellationToken ct) => inner.CreateAsync(request, ct);
         public Task<Item?> UpdateAsync(int id, ItemUpdateRequest request, CancellationToken ct) => inner.UpdateAsync(id, request, ct);
         public Task<Item?> UpdateStatusAsync(int id, string status, CancellationToken ct) => inner.UpdateStatusAsync(id, status, ct);

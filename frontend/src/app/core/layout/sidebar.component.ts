@@ -50,7 +50,16 @@ export class SidebarComponent {
   @Input() collapsed = false;
   @Output() collapseChange = new EventEmitter<boolean>();
   private readonly auth = inject(AuthService);
-  readonly items = computed(() => menuItems.filter(item => item.route === '/owner/jewelry' ? this.auth.identity()?.business?.slug === 'nb-jewel-demo' && this.auth.identity()?.allStores && this.auth.identity()?.permissions.includes('jewelry.manage') : item.route === '/web-portal' ? !!this.auth.identity()?.business && this.auth.identity()?.permissions.includes('portal.manage') : true));
+  // Menu entries that need a permission are hidden from staff who lack it. The API enforces the same rules.
+  private visible(item: MenuItem): boolean {
+    const me = this.auth.identity();
+    if (item.route === '/owner/jewelry') return me?.business?.slug === 'nb-jewel-demo' && !!me.allStores && me.permissions.includes('jewelry.manage');
+    if (item.route === '/web-portal' || item.route === '/shop-qr') return !!me?.business && !!me.permissions.includes('portal.manage');
+    if (item.route === '/reservations') return !!me && ['items.read', 'stock.read'].every(p => me.permissions.includes(p));
+    if (item.route === '/rates') return !!me?.allStores && ['reference.read', 'prices.read', 'items.write'].every(p => me.permissions.includes(p));
+    return true;
+  }
+  readonly items = computed(() => menuItems.filter(item => this.visible(item)));
   readonly expanded = signal('Gold Scheme');
   currentPage = '';
   toggle(label: string): void { this.expanded.set(this.expanded() === label ? '' : label); }

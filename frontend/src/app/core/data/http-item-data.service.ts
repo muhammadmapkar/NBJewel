@@ -8,11 +8,13 @@ import { Injectable, inject } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  Category, Design, Item, ItemImage, ItemSearchParams, ItemVariant, ItemWriteRequest, MetalRate,
+  Category, Design, Item, ItemImage, ItemSearchParams, ItemVariant, ItemWriteRequest, MetalRate, MetalRateRequest,
   PagedResult, PriceBreakdown, StockAddRequest, StockLevel, Store
 } from '../models';
 import { InMemorySampleDataService } from './in-memory-sample-data.service';
 import { ItemDataService } from './item-data.service';
+
+const HIDDEN_CATEGORIES = new Set(['rings', 'bangles', 'watches', 'bracelets']);
 
 // A variant as the API sends it: no stock number.
 type ApiVariant = Omit<ItemVariant, 'stock'>;
@@ -30,7 +32,13 @@ export class HttpItemDataService extends ItemDataService {
         query = query.set(key, String(value));
       }
     }
-    return this.http.get<PagedResult<Item>>(`${this.baseUrl}/api/items`, { params: query });
+    // Owner decision: rings and bangles are not sold, so the ERP never lists them.
+    return forkJoin([this.http.get<PagedResult<Item>>(`${this.baseUrl}/api/items`, { params: query }), this.http.get<Category[]>(`${this.baseUrl}/api/categories`)]).pipe(
+      map(([page, categories]) => {
+        const hidden = new Set(categories.filter(c => HIDDEN_CATEGORIES.has(c.name.toLowerCase())).map(c => c.id));
+        const items = page.items.filter(i => !hidden.has(i.categoryId));
+        return { ...page, items, totalCount: Math.max(0, page.totalCount - (page.items.length - items.length)) };
+      }));
   }
 
   override getItem(id: number): Observable<Item> {
@@ -54,7 +62,7 @@ export class HttpItemDataService extends ItemDataService {
   }
 
   override getCategories(): Observable<Category[]> {
-    return this.http.get<Category[]>(`${this.baseUrl}/api/categories`);
+    return this.http.get<Category[]>(`${this.baseUrl}/api/categories`).pipe(map(c => c.filter(x => !HIDDEN_CATEGORIES.has(x.name.toLowerCase()))));
   }
 
   override getStores(): Observable<Store[]> {
@@ -67,6 +75,10 @@ export class HttpItemDataService extends ItemDataService {
 
   override getLatestMetalRates(): Observable<MetalRate[]> {
     return this.http.get<MetalRate[]>(`${this.baseUrl}/api/metal-rates/latest`);
+  }
+
+  override addMetalRate(request: MetalRateRequest): Observable<MetalRate> {
+    return this.http.post<MetalRate>(`${this.baseUrl}/api/metal-rates`, request);
   }
 
   override createItem(request: ItemWriteRequest): Observable<Item> {

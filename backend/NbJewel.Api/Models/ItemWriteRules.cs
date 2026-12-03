@@ -67,6 +67,21 @@ public static class ItemWriteRules
         };
     }
 
+    // Shared by both repositories so a staff-entered rate is accepted or refused the same way everywhere.
+    // "today" is passed in (UTC date); one extra day is allowed so a Gulf-time morning is not "the future".
+    public static (decimal Rate, DateOnly Date) ValidateRate(decimal rate, DateOnly? date, DateOnly today, DateOnly? latest)
+    {
+        var value = Math.Round(rate, 2, MidpointRounding.AwayFromZero); // column is DECIMAL(12,2)
+        if (value <= 0) throw new DomainValidationException("Rate per gram must be greater than 0.");
+        if (value > 100_000m) throw new DomainValidationException("Rate per gram is too large.");
+        var effective = date ?? today;
+        if (effective > today.AddDays(1)) throw new DomainValidationException("The rate date cannot be in the future.");
+        // An older date would never become the latest rate, so staff would see no change. Refuse instead of hiding it.
+        if (latest is { } last && effective < last)
+            throw new DomainValidationException($"A rate dated {last:yyyy-MM-dd} is already recorded. Use that date or a later one.");
+        return (value, effective);
+    }
+
     private static string Text(string? value, int limit, string field)
     {
         if (value is { Length: var length } && length > limit)

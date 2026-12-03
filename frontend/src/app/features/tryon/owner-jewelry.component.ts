@@ -1,5 +1,5 @@
-// Role: The shop owner page (/owner/jewelry) for the customer try-on. After the owner enters
-// the PIN (checked by the backend against OWNER_PIN, assumed demo gate), it lists all jewelry
+// Role: The shop owner page (/owner/jewelry) for the customer try-on. Access is the ERP sign in
+// (the API checks the jewelry.manage permission), so there is no separate PIN. It lists all jewelry
 // with an Active toggle and a delete button (with a confirm step), and uploads new images.
 // PNG with transparency is preferred; for other images it offers in-browser background
 // removal with a before and after preview. Shows the customer link as a QR code to scan with
@@ -37,15 +37,6 @@ type CutoutState = 'idle' | 'working' | 'ready' | 'failed';
         @if (qr()) { <img class="qr" [src]="qr()" alt="QR code for the customer try-on link" /> }
         <div><b>Customer link</b><p>Scan with a phone, or share this link. The camera needs https.</p><a [href]="customerUrl" target="_blank" rel="noopener">{{ customerUrl }}</a></div>
       </div>
-    } @else if (!unlocked()) {
-      <form class="card pin-card" (ngSubmit)="unlock()">
-        <label class="required">Owner PIN
-          <input type="password" name="pin" autocomplete="off" [(ngModel)]="pinInput" [disabled]="checkingPin()" />
-        </label>
-        @if (pinError()) { <p class="err">{{ pinError() }}</p> }
-        <div class="buttons"><button type="submit" class="save" [disabled]="checkingPin() || !pinInput.trim()">{{ checkingPin() ? 'Checking...' : 'Open' }}</button></div>
-        <p class="note">Assumed demo gate. Replace with real sign in later.</p>
-      </form>
     } @else {
       <form class="form-card" (ngSubmit)="save()">
         <label class="required">Name
@@ -146,7 +137,6 @@ type CutoutState = 'idle' | 'working' | 'ready' | 'failed';
     h1 { margin:0 0 5px; font-size:25px; }
     p { margin:0; color:var(--muted); font-size:12px; }
     .card { background:white; padding:16px; border-radius:8px; margin-bottom:14px; }
-    .pin-card { max-width:360px; display:grid; gap:12px; }
     .note { font-size:11px; }
     .form-card { display:grid; grid-template-columns:1fr 1fr; gap:15px 22px; background:white; padding:20px 16px; border-radius:8px; margin-bottom:14px; }
     .wide { grid-column:1 / -1; }
@@ -199,11 +189,6 @@ export class OwnerJewelryComponent implements OnDestroy {
   readonly types = JEWELRY_TYPES;
   readonly maxName = MAX_NAME_LENGTH;
 
-  pinInput = '';
-  readonly unlocked = computed(() => this.jewelry.pin() !== null);
-  readonly checkingPin = signal(false);
-  readonly pinError = signal<string | null>(null);
-
   readonly items = signal<JewelryItem[]>([]);
   readonly activeCount = computed(() => this.items().filter(x => x.active).length);
   readonly loading = signal(false);
@@ -233,7 +218,7 @@ export class OwnerJewelryComponent implements OnDestroy {
   readonly deleteError = signal<string | null>(null);
 
   constructor() {
-    if (this.jewelry.pin() !== null && !this.jewelry.sampleMode) this.load();
+    if (!this.jewelry.sampleMode) this.load();
     QRCode.toDataURL(this.customerUrl, { margin: 1, width: 220 }).then(url => this.qr.set(url)).catch(() => this.qr.set(''));
   }
 
@@ -241,23 +226,10 @@ export class OwnerJewelryComponent implements OnDestroy {
 
   typeLabel(type: JewelryType): string { return this.types.find(t => t.value === type)?.label ?? type; }
 
-  unlock(): void {
-    const pin = this.pinInput.trim();
-    if (!pin) return;
-    this.checkingPin.set(true);
-    this.pinError.set(null);
-    this.jewelry.listAll(pin).subscribe({
-      next: items => { this.jewelry.pin.set(pin); this.items.set(items); this.checkingPin.set(false); this.pinInput = ''; },
-      error: (error: unknown) => { this.checkingPin.set(false); this.pinError.set(this.pinMessage(error)); }
-    });
-  }
-
   load(): void {
-    const pin = this.jewelry.pin();
-    if (pin === null) return;
     this.loading.set(true);
     this.listError.set(null);
-    this.jewelry.listAll(pin).subscribe({
+    this.jewelry.listAll().subscribe({
       next: items => { this.items.set(items); this.loading.set(false); },
       error: (error: unknown) => { this.loading.set(false); this.handleAuthError(error) || this.listError.set(this.message(error)); }
     });
@@ -364,19 +336,11 @@ export class OwnerJewelryComponent implements OnDestroy {
     });
   }
 
-  // A wrong or missing PIN locks the page again. Returns true when it handled the error.
+  // 401 or 403 means the ERP session ended or the account lacks jewelry.manage. Returns true when it handled the error.
   private handleAuthError(error: unknown): boolean {
-    if (!(error instanceof ApiError) || (error.status !== 401 && error.status !== 503)) return false;
-    this.jewelry.pin.set(null);
-    this.pinError.set(this.pinMessage(error));
+    if (!(error instanceof ApiError) || (error.status !== 401 && error.status !== 403)) return false;
+    this.listError.set('You are signed out or cannot manage try-on jewelry. Sign in again with an owner account.');
     return true;
-  }
-
-  private pinMessage(error: unknown): string {
-    if (error instanceof ApiError && error.status === 401) return 'Wrong PIN.';
-    if (error instanceof ApiError && error.status === 429) return 'Too many tries. Wait a minute and try again.';
-    if (error instanceof ApiError && error.status === 503) return 'The owner PIN is not set on the server. Set OWNER_PIN for the API.';
-    return this.message(error);
   }
 
   private message(error: unknown): string {

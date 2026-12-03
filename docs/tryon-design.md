@@ -1,5 +1,7 @@
 # Virtual try-on: design notes
 
+> **Update:** the shared owner PIN (`OWNER_PIN`, `X-Owner-Pin`) has been removed. The owner page at `/owner/jewelry` now uses the ERP staff sign in and the `jewelry.manage` permission. Ignore the PIN steps below. They are kept as history of the legacy flow.
+
 A customer facing 2D jewelry try-on, separate from the ERP chatbot. A shop owner uploads jewelry images at `/owner/jewelry`. A customer opens `/tryon` on a phone, picks a piece, allows the camera, and sees the piece on their face or hand in real time.
 
 Sample data only. The 6 seeded items are generated placeholder drawings (`scripts/generate-jewelry-seed.py`), not real products or brand images.

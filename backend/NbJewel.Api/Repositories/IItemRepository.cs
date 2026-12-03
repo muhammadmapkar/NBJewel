@@ -27,6 +27,8 @@ public interface IItemRepository
     Task<IReadOnlyList<Store>> GetStoresAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<Design>> GetDesignsAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<MetalRate>> GetLatestRatesAsync(CancellationToken cancellationToken);
+    // Records a new rate (newest date wins, higher id wins a tie). Throws DomainValidationException for an unknown metal/purity or a bad rate.
+    Task<MetalRate> AddRateAsync(MetalRateRequest request, CancellationToken cancellationToken);
     Task<Item> CreateAsync(ItemCreateRequest request, CancellationToken cancellationToken);
     Task<Item?> UpdateAsync(int id, ItemUpdateRequest request, CancellationToken cancellationToken);
     Task<Item?> UpdateStatusAsync(int id, string status, CancellationToken cancellationToken);

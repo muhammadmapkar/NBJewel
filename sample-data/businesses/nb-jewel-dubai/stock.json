@@ -1,0 +1,58 @@
+[
+  {
+    "itemId": 1,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 3,
+    "reserved": 0
+  },
+  {
+    "itemId": 1,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 1,
+    "reserved": 0
+  },
+  {
+    "itemId": 2,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 1,
+    "reserved": 0
+  },
+  {
+    "itemId": 2,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 3,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 1,
+    "reserved": 0
+  },
+  {
+    "itemId": 3,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 4,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 4,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 4,
+    "reserved": 0
+  }
+]

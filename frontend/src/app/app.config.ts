@@ -29,6 +29,9 @@ const routes: Routes = [
     { path: 'catalog', loadChildren: () => import('./features/catalog/catalog.routes').then(m => m.CATALOG_ROUTES) },
     { path: 'change-financial-year', loadComponent: () => import('./features/settings/financial-year.component').then(m => m.FinancialYearComponent) },
     { path: 'change-password', loadComponent: () => import('./features/settings/change-password.component').then(m => m.ChangePasswordComponent) },
+    { path: 'reservations', loadComponent: () => import('./features/reservations/reservations.component').then(m => m.ReservationsComponent) },
+    { path: 'rates', loadComponent: () => import('./features/catalog/metal-rates.component').then(m => m.MetalRatesComponent) },
+    { path: 'shop-qr', loadComponent: () => import('./features/web-portal/shop-qr.component').then(m => m.ShopQrComponent) },
     { path: 'web-portal', loadComponent: () => import('./features/web-portal/web-portal.component').then(m => m.WebPortalComponent) },
     { path: 'owner/jewelry', loadComponent: () => import('./features/tryon/owner-jewelry.component').then(m => m.OwnerJewelryComponent) }
   ]

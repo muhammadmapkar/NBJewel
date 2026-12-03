@@ -76,6 +76,7 @@ public sealed class StorefrontMetadataTests
         payload["storefront"]!["description"] = "Revised sample description";
         payload["storefront"]!["occasions"] = new JsonArray("Wedding");
         payload["storefront"]!["badge"] = null;
+        payload["storefront"]!["tryOnRequiresLogin"] = true;
         await repository.UpdateAsync(created.Id, payload.Deserialize<ItemUpdateRequest>(Web)!, Ct);
         var read = (await repository.GetItemAsync(created.Id, Ct))!;
         Assert.Equal("Changed ERP name", read.Name);
@@ -84,6 +85,7 @@ public sealed class StorefrontMetadataTests
         Assert.Equal("Revised sample description", metadata["description"]!.GetValue<string>());
         Assert.Equal("Wedding", Assert.Single(metadata["occasions"]!.AsArray())!.GetValue<string>());
         Assert.Null(metadata["badge"]);
+        Assert.True(metadata["tryOnRequiresLogin"]!.GetValue<bool>());
     }
 
     [Theory]

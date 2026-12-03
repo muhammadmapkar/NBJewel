@@ -42,6 +42,8 @@ public sealed record StorefrontMetadata
     public int Popularity { get; init; }
     public DateOnly? AddedOn { get; init; }
     public bool IsSample { get; init; } = true;
+    // Seller flag: customers must sign in before trying this piece on. Default is free try-on.
+    public bool TryOnRequiresLogin { get; init; }
 }
 
 public sealed class Category { public int Id { get; set; } public string Name { get; set; } = ""; public int? ParentId { get; set; } }
@@ -57,8 +59,10 @@ public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSi
 // NetWt is kept in both requests for compatibility, but the API ignores it: net weight is always GrossWt minus StoneWt (see ItemWriteRules).
 // Omitted/null Storefront on an update preserves existing metadata for older ERP clients.
 // New items always start as Draft, and an update never changes status. Status moves only through the status endpoint.
-public sealed record ItemCreateRequest(string Code, string Name, int CategoryId, int DesignId, string MetalType, string Purity, decimal GrossWt, decimal NetWt, decimal StoneWt, string MakingType, decimal MakingValue, string? Huid, string? ImageUrl, StorefrontMetadata? Storefront = null, decimal? StoneValue = null, decimal? VatPercent = null);
+public sealed record ItemCreateRequest(string Code, string Name, int CategoryId, int DesignId, string MetalType, string Purity, decimal GrossWt, decimal NetWt, decimal StoneWt, string MakingType, decimal MakingValue, string? Huid, string? ImageUrl, StorefrontMetadata? Storefront = null, decimal? StoneValue = null, decimal? VatPercent = null, bool AutoPublishWhenReady = false);
 public sealed record ItemUpdateRequest(string Code, string Name, int CategoryId, int DesignId, string MetalType, string Purity, decimal GrossWt, decimal NetWt, decimal StoneWt, string MakingType, decimal MakingValue, string? Huid, string? ImageUrl, StorefrontMetadata? Storefront = null, decimal? StoneValue = null, decimal? VatPercent = null);
 public sealed record StatusUpdateRequest(string Status);
+// Staff-entered daily rate in the shop's currency (AED unless the sample shop uses another); the date defaults to today. See ItemWriteRules.ValidateRate.
+public sealed record MetalRateRequest(string MetalType, string Purity, decimal RatePerGram, DateOnly? EffectiveDate = null);
 // Adds Quantity to the on-hand stock for this item, variant, and store.
 public sealed record StockAddRequest(int? VariantId, int StoreId, int Quantity);

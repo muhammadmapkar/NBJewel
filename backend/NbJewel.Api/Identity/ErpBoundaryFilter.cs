@@ -28,7 +28,9 @@ public sealed class ErpBoundaryFilter(BusinessContext business) : IAsyncAuthoriz
             ("Items", _) => ["items.read", "prices.read", "status.read"],
             ("ReferenceData", "GetLowStock") => ["reference.read", "stock.read"],
             ("ReferenceData", "GetLatestRates") => ["reference.read", "prices.read"],
+            ("ReferenceData", "AddRate") => ["reference.read", "prices.read", "items.write"],
             ("ReferenceData", _) => ["reference.read"],
+            ("Reservations", _) => ["items.read", "stock.read"],
             ("Chat", _) => ["chat.read"],
             ("Jewelry", _) when name != "GetActive" => ["jewelry.manage"],
             _ => []
@@ -57,7 +59,7 @@ public sealed class ErpBoundaryFilter(BusinessContext business) : IAsyncAuthoriz
         if (controller == "Jewelry" && business.Business?.Slug != BusinessRegistry.DemoSlug)
         { context.Result = new ForbidResult(); return; }
         var access = business.Access;
-        var requiresAllStores = controller is "Jewelry" or "ItemImages" || (controller == "Items" &&
+        var requiresAllStores = controller is "Jewelry" or "ItemImages" || (controller == "ReferenceData" && name == "AddRate") || (controller == "Items" &&
             !HttpMethods.IsGet(context.HttpContext.Request.Method) && name != "AddStock");
         if (access is null || access.AccountType != "erp" || (requiresAllStores && !access.AllStores) || !required.All(access.Permissions.Contains))
             context.Result = new ForbidResult();

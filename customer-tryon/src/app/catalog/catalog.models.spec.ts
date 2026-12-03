@@ -2,7 +2,7 @@
 // AND across groups), sorting, similar designs and the try-on "parts" query.
 
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FILTERS, Filters, Product, activeFilterCount, formatMoney, effectiveDateLabel, recordedRates, filterValues, matchesFilters, parseParts, priceOf, similarProducts, sortProducts } from './catalog.models';
+import { EMPTY_FILTERS, Filters, Product, activeFilterCount, formatMoney, effectiveDateLabel, recordedRates, filterValues, matchesFilters, parseParts, priceOf, rateAgeDays, rateIsStale, similarProducts, sortProducts } from './catalog.models';
 
 function product(over: Partial<Product>): Product {
   return {
@@ -133,3 +133,19 @@ it('labels only recorded dates and keeps unknown bundled dates explicit', () => 
 });
 
 it('keeps cents visible so price components reconcile', () => { expect(formatMoney(814.8, 'AED')).toBe('AED 814.80'); });
+
+describe('rate age', () => {
+  const noon = new Date(2026, 10, 19, 12, 0);
+  it('counts calendar days and ignores missing or invalid dates', () => {
+    expect(rateAgeDays('2026-11-19', noon)).toBe(0);
+    expect(rateAgeDays('2026-09-30', noon)).toBe(50);
+    expect(rateAgeDays('2026-11-25', noon)).toBe(0);
+    expect(rateAgeDays(undefined, noon)).toBeNull();
+    expect(rateAgeDays('19/11/2026', noon)).toBeNull();
+  });
+  it('is stale only beyond the allowed number of days', () => {
+    expect(rateIsStale('2026-11-16', 3, noon)).toBe(false);
+    expect(rateIsStale('2026-11-15', 3, noon)).toBe(true);
+    expect(rateIsStale(undefined, 3, noon)).toBe(false);
+  });
+});

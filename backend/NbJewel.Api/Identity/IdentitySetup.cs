@@ -1,9 +1,21 @@
 // Role: Configures SQL Identity, secure cookies, CSRF, and an explicit development bootstrap command.
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NbJewel.Api.Businesses;
 
 namespace NbJewel.Api.Identity;
+
+// The shop sends "X-NB-Session: shop" to use its own customer cookie. Every other request uses the staff cookie.
+// The header only picks which of the browser's own cookies is read; ERP endpoints still require an ERP account.
+public static class SessionLanes
+{
+    public const string Auto = "nbjewel.lane";
+    public const string Shop = "nbjewel.shop";
+    public const string Header = "X-NB-Session";
+    public static string For(HttpContext context) =>
+        context.Request.Headers[Header] == "shop" ? Shop : IdentityConstants.ApplicationScheme;
+}
 
 public static class IdentitySetup
 {
@@ -28,9 +40,9 @@ public static class IdentitySetup
             options.Lockout.MaxFailedAccessAttempts = 5;
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         }).AddEntityFrameworkStores<IdentityDatabase>().AddDefaultTokenProviders();
-        builder.Services.ConfigureApplicationCookie(options =>
+        void Session(CookieAuthenticationOptions options, string name)
         {
-            options.Cookie.Name = "nbjewel.session";
+            options.Cookie.Name = name;
             options.Cookie.HttpOnly = true;
             options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
                 ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
@@ -39,7 +51,26 @@ public static class IdentitySetup
             options.SlidingExpiration = false;
             options.Events.OnRedirectToLogin = context => { context.Response.StatusCode = 401; return Task.CompletedTask; };
             options.Events.OnRedirectToAccessDenied = context => { context.Response.StatusCode = 403; return Task.CompletedTask; };
-        });
+        }
+        builder.Services.ConfigureApplicationCookie(options => Session(options, "nbjewel.session"));
+        // Staff and shop customers keep separate cookies, so a shop sign-in in the same browser never replaces the ERP session.
+        builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = SessionLanes.Auto;
+            options.DefaultChallengeScheme = SessionLanes.Auto;
+            options.DefaultForbidScheme = SessionLanes.Auto;
+        })
+        .AddCookie(SessionLanes.Shop, options =>
+        {
+            Session(options, "nbjewel.shop");
+            options.Events.OnValidatePrincipal = context =>
+            {
+                // The stamp validator signs out through SignInManager, so point it at this cookie, not the staff one.
+                context.HttpContext.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>().AuthenticationScheme = SessionLanes.Shop;
+                return SecurityStampValidator.ValidatePrincipalAsync(context);
+            };
+        })
+        .AddPolicyScheme(SessionLanes.Auto, null, options => options.ForwardDefaultSelector = SessionLanes.For);
         builder.Services.AddAntiforgery(options =>
         {
             options.HeaderName = "X-CSRF-TOKEN";

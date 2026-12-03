@@ -1,0 +1,130 @@
+[
+  {
+    "id": 1,
+    "code": "MAA-NKL-101",
+    "name": "Gold Bead Temple Necklace",
+    "categoryId": 3,
+    "designId": 1,
+    "designCode": "MAA-DSN-101",
+    "metalType": "Gold",
+    "purity": "22K",
+    "grossWt": 36.5,
+    "netWt": 36.5,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 12,
+    "stoneValue": 0,
+    "vatPercent": 3,
+    "status": "Complete",
+    "storefront": {
+      "description": "Temple-style 22K gold necklace with carved beads and a coin pendant.",
+      "collection": "Temple",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [],
+      "badge": "bestseller",
+      "popularity": 1,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": false
+    }
+  },
+  {
+    "id": 2,
+    "code": "MAA-NKL-102",
+    "name": "Gold Fringe Choker",
+    "categoryId": 3,
+    "designId": 2,
+    "designCode": "MAA-DSN-102",
+    "metalType": "Gold",
+    "purity": "22K",
+    "grossWt": 22.8,
+    "netWt": 22.8,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 14,
+    "stoneValue": 0,
+    "vatPercent": 3,
+    "status": "Complete",
+    "storefront": {
+      "description": "Delicate 22K gold choker with a fine fringe of drops.",
+      "collection": "Bridal",
+      "occasions": [
+        "Wedding",
+        "Festive"
+      ],
+      "stones": [],
+      "badge": "new",
+      "popularity": 2,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": true
+    }
+  },
+  {
+    "id": 3,
+    "code": "MAA-NKL-103",
+    "name": "Silver Amulet Necklace",
+    "categoryId": 3,
+    "designId": 3,
+    "designCode": "MAA-DSN-103",
+    "metalType": "Silver",
+    "purity": "925",
+    "grossWt": 48.0,
+    "netWt": 48.0,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 20,
+    "stoneValue": 0,
+    "vatPercent": 3,
+    "status": "Complete",
+    "storefront": {
+      "description": "Sterling silver amulet necklace on a black cord.",
+      "collection": "Everyday",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [],
+      "badge": null,
+      "popularity": 3,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": false
+    }
+  },
+  {
+    "id": 4,
+    "code": "MAA-EAR-104",
+    "name": "Gold Crescent Earrings",
+    "categoryId": 6,
+    "designId": 4,
+    "designCode": "MAA-DSN-104",
+    "metalType": "Gold",
+    "purity": "22K",
+    "grossWt": 8.2,
+    "netWt": 8.2,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 15,
+    "stoneValue": 0,
+    "vatPercent": 3,
+    "status": "Complete",
+    "storefront": {
+      "description": "Granulated 22K gold crescent hoop earrings.",
+      "collection": "Heritage",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [],
+      "badge": null,
+      "popularity": 4,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": false
+    }
+  }
+]

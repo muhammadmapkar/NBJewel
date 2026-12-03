@@ -5,9 +5,16 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 namespace NbJewel.Api.Identity;
 
+// One demo shop owner for this API run: an existing Sample business slug, a login email and a generated password.
+public sealed record SampleOwner(string Slug, string Email, string Password)
+{
+    public override string ToString() => $"SampleOwner {{ Slug = {Slug}, Email = {Email}, Password = [redacted] }}";
+}
+
 public sealed record SampleIdentityOptions(bool Enabled, string Password, string DatabaseName)
 {
     public bool AllowCustomers { get; init; }
+    public IReadOnlyList<SampleOwner> Owners { get; init; } = [];
     public override string ToString() => $"SampleIdentityOptions {{ Enabled = {Enabled}, Password = [redacted] }}";
     public const string Email = "sample.staff@nbjewel.invalid";
     public static bool LocalHost(string host) => host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
@@ -28,7 +35,12 @@ public sealed record SampleIdentityOptions(bool Enabled, string Password, string
                 throw new InvalidOperationException("Sample identity cannot bind a nonloopback address.");
         var password = configuration["SampleIdentity:StaffPassword"] ?? "";
         if (password.Length is < 16 or > 128) throw new InvalidOperationException("Supply a strong runtime-only sample staff password of 16 to 128 characters.");
-        return new(true, password, "sample-identity-" + Guid.NewGuid().ToString("N")) { AllowCustomers = configuration.GetValue<bool>("SampleIdentity:AllowCustomers") };
+        var owners = configuration.GetSection("SampleIdentity:Owners").GetChildren()
+            .Select(x => new SampleOwner(x["Slug"] ?? "", x["Email"] ?? "", x["Password"] ?? "")).ToArray();
+        if (owners.Any(x => !Businesses.BusinessRegistry.ValidSlug(x.Slug) || !System.Net.Mail.MailAddress.TryCreate(x.Email, out var mail) || mail.Address != x.Email || x.Password.Length is < 16 or > 128)
+            || owners.Select(x => x.Slug).Distinct().Count() != owners.Length || owners.Select(x => x.Email.ToLowerInvariant()).Append(Email).Distinct().Count() != owners.Length + 1)
+            throw new InvalidOperationException("Each sample owner needs a unique business slug, a unique email and a strong runtime-only password.");
+        return new(true, password, "sample-identity-" + Guid.NewGuid().ToString("N")) { AllowCustomers = configuration.GetValue<bool>("SampleIdentity:AllowCustomers"), Owners = owners };
     }
 }
 
@@ -67,6 +79,15 @@ public sealed class SampleIdentityBootstrap(IServiceProvider services) : IHosted
         foreach (var permission in new[] { "items.read", "items.write", "prices.read", "stock.read", "status.read", "status.write", "reference.read", "knowledge.manage" })
             database.PermissionGrants.Add(new PermissionGrant { UserId = user.Id, Permission = permission });
         await database.SaveChangesAsync(ct);
+        // Demo shop owners: one owner membership each, so they only see and manage their own shop.
+        var memberships = scope.ServiceProvider.GetRequiredService<Businesses.BusinessMemberships>();
+        foreach (var owner in options.Owners)
+        {
+            var account = new ApplicationUser { Email = owner.Email, UserName = owner.Email, AccountType = "erp", AllStores = true, EmailConfirmed = true };
+            if (!(await users.CreateAsync(account, owner.Password)).Succeeded)
+                throw new InvalidOperationException("A sample owner password failed Identity validation.");
+            await memberships.AssignAsync(account.Id, owner.Slug, "owner", ct);
+        }
         started = true;
     }
     public Task StopAsync(CancellationToken ct) => Task.CompletedTask;

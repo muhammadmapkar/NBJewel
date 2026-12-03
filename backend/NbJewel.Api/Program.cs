@@ -146,6 +146,9 @@ builder.Services.AddScoped<KnowledgeDatabase>(sp => sp.GetRequiredService<Busine
 // Sample product decisions persist on disk without enabling SQL or bypassing ERP identity.
 if (provider.Equals("Sample", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(platformConnection))
     builder.Services.AddTransient<IProductPublicationStore>(sp => sp.GetRequiredService<BusinessStorage>().For(BusinessStorage.Current(sp)).Publications);
+builder.Services.AddScoped<ProductReadiness>();
+builder.Services.AddScoped<AutomaticPublicationService>();
+builder.Services.AddHostedService<AutomaticPublicationWorker>();
 builder.Services.AddScoped<KnowledgeService>();
 builder.Services.AddScoped<IKnowledgeRetriever>(services => services.GetRequiredService<KnowledgeService>());
 builder.Services.AddScoped<IKnowledgeEvidenceValidator>(services => services.GetRequiredService<KnowledgeService>());
@@ -171,8 +174,7 @@ jewelryStorage = Path.GetFullPath(string.IsNullOrWhiteSpace(jewelryStorage)
 var jewelryOptions = new JewelryStorageOptions(jewelryStorage);
 builder.Services.AddSingleton(jewelryOptions);
 builder.Services.AddSingleton<IJewelryRepository, FileJewelryRepository>();
-builder.Services.AddSingleton<OwnerPin>();
-// Slows down PIN guessing: at most 30 owner calls per minute per client address (assumed limit).
+// Owner jewelry calls: at most 30 per minute per client address (assumed limit).
 // Behind a hosting proxy all clients may share one address; that is fine for a one-owner demo.
 builder.Services.AddRateLimiter(options =>
 {
@@ -180,6 +182,28 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("ai-ip", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
         { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Public shop JSON reads (not preview images). Behind Vercel and a tunnel many shoppers can share one address, so the
+    // default is generous. Raise or lower it with PUBLIC_READ_LIMIT_PER_MINUTE.
+    options.AddPolicy("public-read", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = int.TryParse(context.RequestServices.GetRequiredService<IConfiguration>()["PUBLIC_READ_LIMIT_PER_MINUTE"], out var limit) && limit > 0 ? limit : 600,
+            Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+        }));
+    // Gemini photo analysis for ERP staff. Its own bucket, per signed-in staff member, so it never uses up the sign-in allowance
+    // of a shared address. 20 a minute is assumed.
+    options.AddPolicy("analyze", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Shows which address a limit was applied to. If every customer appears as the same address (a proxy or tunnel in the way),
+    // the per-address limits are shared by everyone and TRUSTED_PROXIES needs fixing.
+    options.OnRejected = (context, _) =>
+    {
+        context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("RateLimit")
+            .LogWarning("Rate limit rejected {Method} {Path} for address {Address}.", context.HttpContext.Request.Method, context.HttpContext.Request.Path, context.HttpContext.Connection.RemoteIpAddress);
+        return ValueTask.CompletedTask;
+    };
     options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
@@ -191,6 +215,7 @@ builder.Services.AddRateLimiter(options =>
 var app = builder.Build();
 privateRuntime |= PublicDemoSetup.Enabled(app.Configuration);
 PublicDemoSetup.Validate(app.Configuration, app.Environment);
+AutomaticPublicationService.Validate(app.Configuration);
 app.Services.GetRequiredService<BusinessStorage>().Validate();
 app.ConfigureSampleIdentityRuntime();
 if (args.Contains("--bootstrap-identity")) return await IdentitySetup.BootstrapAsync(app);

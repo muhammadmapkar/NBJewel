@@ -53,7 +53,7 @@ class PublicDemoTests(unittest.TestCase):
             command=execute.call_args.args[1];env=execute.call_args.args[2]
             self.assertIn('--bootstrap-identity',command);self.assertNotIn('SyntheticPassword12!',str(command))
             self.assertEqual('Development',env['DOTNET_ENVIRONMENT']);self.assertEqual('SyntheticPassword12!',env['NBJEWEL_BOOTSTRAP_PASSWORD'])
-            self.assertNotIn('SyntheticPassword12!',output.getvalue());self.assertEqual('false',env['PublicDemo__Enabled'])
+            self.assertNotIn('SyntheticPassword12!',output.getvalue());self.assertEqual('false',env['PublicDemo__Enabled']);self.assertEqual('false',env['AutoPublication__Enabled'])
     def test_reset_requires_exact_confirmation_and_no_child_on_mismatch(self):
         with patch.object(self.tool,'read_keychain',return_value=self.settings),patch.object(self.tool.sys.stdin,'isatty',return_value=True),patch('builtins.input',side_effect=['owner@example.test','wrong']),patch.object(self.tool.os,'execvpe') as execute,contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(1,self.tool.main(['reset-owner']));execute.assert_not_called()
@@ -63,7 +63,7 @@ class PublicDemoTests(unittest.TestCase):
             self.tool.main(['serve'])
             args=execute.call_args.args[1];env=execute.call_args.args[2]
             self.assertIn('--no-launch-profile',args);self.assertNotIn('--bootstrap-identity',args);self.assertNotIn('--setup-db',args)
-            self.assertEqual('Production',env['DOTNET_ENVIRONMENT']);self.assertNotIn('NBJEWEL_BOOTSTRAP_PASSWORD',env)
+            self.assertEqual('Production',env['DOTNET_ENVIRONMENT']);self.assertEqual('true',env['AutoPublication__Enabled']);self.assertNotIn('NBJEWEL_BOOTSTRAP_PASSWORD',env)
     def test_reset_uses_only_the_explicit_local_reset_command(self):
         with patch.object(self.tool,'read_keychain',return_value=self.settings),patch.object(self.tool.sys.stdin,'isatty',return_value=True),patch('builtins.input',side_effect=['owner@example.test','RESET owner@example.test']),patch.object(self.tool.getpass,'getpass',side_effect=['SyntheticPassword12!','SyntheticPassword12!']),patch.object(self.tool.os,'execvpe') as execute,patch.object(self.tool.os,'chdir'),contextlib.redirect_stdout(io.StringIO()):
             self.tool.main(['reset-owner'])

@@ -42,6 +42,7 @@ export interface Product {
   badge: Badge;
   popularity: number; // 1 is the most popular
   addedOn: string; // ISO date
+  tryOnRequiresLogin?: boolean; // Seller flag: sign in before trying this piece on
   parts: { necklace?: PieceImage; earringLeft?: PieceImage; earringRight?: PieceImage; tikka?: PieceImage };
 }
 
@@ -68,6 +69,17 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 // Dates come only from the data. Legacy bundled Gold rates have no recorded effective date.
 export function effectiveDateLabel(date?: string): string {
   return date ? `Effective ${date}` : 'Effective date not recorded';
+}
+// Prices follow the newest recorded rate, so an old rate must be called indicative. Calendar days in local time; null when no valid date.
+export const DEFAULT_MAX_RATE_AGE_DAYS = 3; // assumed demo threshold, overridable with maxRateAgeDays in storefront-config.json
+export function rateAgeDays(date?: string, now: Date = new Date()): number | null {
+  const m = date ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(date) : null;
+  if (!m) return null;
+  return Math.max(0, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86_400_000));
+}
+export function rateIsStale(date: string | undefined, maxDays: number, now: Date = new Date()): boolean {
+  const age = rateAgeDays(date, now);
+  return age !== null && age > maxDays;
 }
 export function recordedRates(catalog: Catalog): { metalType: string; purity: string; ratePerGram: number; currency: string; effectiveDate?: string }[] {
   return catalog.metalRates ?? Object.entries(catalog.rates).map(([purity, ratePerGram]) => ({ metalType: 'Gold', purity, ratePerGram, currency: catalog.currency }));

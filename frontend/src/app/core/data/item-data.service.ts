@@ -3,7 +3,7 @@
 
 import { Observable } from 'rxjs';
 import {
-  Category, Design, Item, ItemImage, ItemSearchParams, ItemVariant, ItemWriteRequest, MetalRate,
+  Category, Design, Item, ItemImage, ItemSearchParams, ItemVariant, ItemWriteRequest, MetalRate, MetalRateRequest,
   PagedResult, PriceBreakdown, StockAddRequest, StockLevel, Store
 } from '../models';
 
@@ -20,6 +20,8 @@ export abstract class ItemDataService {
   abstract getStores(): Observable<Store[]>;
   abstract getDesigns(): Observable<Design[]>;
   abstract getLatestMetalRates(): Observable<MetalRate[]>;
+  // Staff-entered daily rate. Needs items.write and all-store scope; the API returns 400 with a message for a bad rate.
+  abstract addMetalRate(request: MetalRateRequest): Observable<MetalRate>;
   abstract createItem(request: ItemWriteRequest): Observable<Item>;
   abstract updateItem(id: number, request: ItemWriteRequest): Observable<Item>;
   // Any of the four statuses can be set at any time. An unknown status returns 400.

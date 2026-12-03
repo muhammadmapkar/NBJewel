@@ -22,3 +22,14 @@ it('loads configuration independently of the build and reports a missing config 
     http.verify();
   } finally { injector.destroy(); }
 });
+
+it('reads an optional rate age limit and ignores unsafe values', async () => {
+  const injector = createEnvironmentInjector([provideZonelessChangeDetection(), { provide: ɵINJECTOR_SCOPE, useValue: 'root' }, provideHttpClient(), provideHttpClientTesting()], null as unknown as EnvironmentInjector);
+  const http = injector.get(HttpTestingController); const config: StorefrontConfig = { apiBaseUrl: null };
+  for (const [value, expected] of [[5, 5], [0, undefined], [1.5, undefined], [400, undefined], ['3', undefined]] as const) {
+    const load = loadStorefrontConfig(injector.get(HttpClient), config, 'https://shop.example.test/');
+    http.expectOne('https://shop.example.test/storefront-config.json').flush({ apiBaseUrl: 'https://api.example.test', maxRateAgeDays: value });
+    await load; expect(config.maxRateAgeDays).toBe(expected);
+  }
+  http.verify(); injector.destroy();
+});

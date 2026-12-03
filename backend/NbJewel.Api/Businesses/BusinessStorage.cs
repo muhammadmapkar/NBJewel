@@ -56,7 +56,8 @@ public sealed class BusinessStorage(IConfiguration configuration, IWebHostEnviro
     {
         var http = services.GetRequiredService<IHttpContextAccessor>().HttpContext;
         // Explicit host/test preparation adopts the demo; web requests must resolve before controller construction.
-        return http is null ? services.GetRequiredService<BusinessRegistry>().Find(BusinessRegistry.DemoSlug)!
+        return services.GetRequiredService<BusinessContext>().Business is { } bound ? bound
+            : http is null ? services.GetRequiredService<BusinessRegistry>().Find(BusinessRegistry.DemoSlug)!
             : http.RequestServices.GetRequiredService<BusinessContext>().Business ?? throw new InvalidOperationException("Business context is missing.");
     }
 }

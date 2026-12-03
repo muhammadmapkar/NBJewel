@@ -80,6 +80,21 @@ public sealed class SampleItemRepository : IItemRepository
             .Select(g => g.OrderByDescending(r => r.EffectiveDate).ThenByDescending(r => r.Id).First())
             .OrderBy(x => x.Id).ToList());
 
+    // Memory only, like every other Sample edit. Metal and purity must already exist, as in the SQL Purity table.
+    public Task<MetalRate> AddRateAsync(MetalRateRequest request, CancellationToken cancellationToken)
+    {
+        lock (sync)
+        {
+            var pair = purities.FirstOrDefault(x => x.Metal.Equals(request.MetalType?.Trim(), StringComparison.OrdinalIgnoreCase) && x.Purity.Equals(request.Purity?.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (pair.Metal is null) throw new DomainValidationException($"No purity '{request.Purity}' exists for metal '{request.MetalType}'.");
+            var same = rates.Where(x => x.MetalType.Equals(pair.Metal, StringComparison.OrdinalIgnoreCase) && x.Purity.Equals(pair.Purity, StringComparison.OrdinalIgnoreCase)).ToList();
+            var (value, date) = ItemWriteRules.ValidateRate(request.RatePerGram, request.EffectiveDate, DateOnly.FromDateTime(DateTime.UtcNow), same.Count == 0 ? null : same.Max(x => x.EffectiveDate));
+            var rate = new MetalRate { Id = rates.Count == 0 ? 1 : rates.Max(x => x.Id) + 1, MetalType = pair.Metal, Purity = pair.Purity, RatePerGram = value, Currency = rates.FirstOrDefault()?.Currency ?? "AED", EffectiveDate = date }; // Each sample shop keeps its own currency.
+            rates.Add(rate);
+            return Task.FromResult(rate);
+        }
+    }
+
     public Task<ItemPrice?> GetPriceAsync(int itemId, CancellationToken cancellationToken)
     {
         var item = items.FirstOrDefault(x => x.Id == itemId);

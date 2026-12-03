@@ -12,5 +12,26 @@
     "name": "Assumed sample wholesale",
     "kind": "wholesaler",
     "createdAt": "1970-01-01T00:00:00+00:00"
+  },
+  {
+    "id": "nb-jewel-dubai",
+    "slug": "nb-jewel-dubai",
+    "name": "NB Jewel Dubai",
+    "kind": "retailer",
+    "createdAt": "1970-01-01T00:00:00+00:00"
+  },
+  {
+    "id": "nb-jewel-chennai",
+    "slug": "nb-jewel-chennai",
+    "name": "NB Jewel Chennai",
+    "kind": "retailer",
+    "createdAt": "1970-01-01T00:00:00+00:00"
+  },
+  {
+    "id": "nb-jewel-bangalore",
+    "slug": "nb-jewel-bangalore",
+    "name": "NB Jewel Bangalore",
+    "kind": "retailer",
+    "createdAt": "1970-01-01T00:00:00+00:00"
   }
 ]

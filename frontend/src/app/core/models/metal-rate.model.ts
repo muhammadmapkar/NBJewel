@@ -9,3 +9,11 @@ export interface MetalRate {
   // The API sends a date only, formatted as yyyy-MM-dd.
   effectiveDate: string;
 }
+
+// Body for POST /api/metal-rates. Currency is the shop's own (AED or INR); the API defaults the date to today.
+export interface MetalRateRequest {
+  metalType: string;
+  purity: string;
+  ratePerGram: number;
+  effectiveDate?: string;
+}

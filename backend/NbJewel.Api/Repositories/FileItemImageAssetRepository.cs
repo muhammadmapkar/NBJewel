@@ -7,7 +7,7 @@ namespace NbJewel.Api.Repositories;
 public sealed class FileItemImageAssetRepository(ItemCutoutOptions options) : IItemImageAssetRepository
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
-    private readonly SemaphoreSlim gate = new(1, 1);
+    private SemaphoreSlim gate => ItemAssetFileGate.For(options.StoragePath);
     private string Link(int itemId) => Path.Combine(options.StoragePath, "links", $"item-{itemId}.json");
 
     public async Task<ItemImageAsset?> GetAsync(int itemId, CancellationToken ct)
@@ -24,6 +24,7 @@ public sealed class FileItemImageAssetRepository(ItemCutoutOptions options) : II
         await gate.WaitAsync(ct);
         try
         {
+            using var fileLock = ItemAssetFileGate.Lock(options.StoragePath);
             var asset = await GetAsync(itemId, ct);
             if (asset is null) return null;
             if (asset.RevisionId != revisionId || asset.State != "ready") throw new ItemAssetConflictException();
@@ -46,6 +47,7 @@ public sealed class FileItemImageAssetRepository(ItemCutoutOptions options) : II
         await gate.WaitAsync(ct);
         try
         {
+            using var fileLock = ItemAssetFileGate.Lock(options.StoragePath);
             var current = await GetAsync(asset.ItemId, ct);
             if (current is not { State: "ready" } || current.RevisionId != expectedRevision) throw new ItemAssetConflictException();
             await WriteAsync(asset, ct);
@@ -60,6 +62,7 @@ public sealed class FileItemImageAssetRepository(ItemCutoutOptions options) : II
         await gate.WaitAsync(ct);
         try
         {
+            using var fileLock = ItemAssetFileGate.Lock(options.StoragePath);
             await WriteAsync(asset, ct);
         }
         finally { gate.Release(); }

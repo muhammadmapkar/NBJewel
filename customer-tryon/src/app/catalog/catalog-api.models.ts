@@ -12,7 +12,7 @@ export interface ApiProduct {
   grossWeight: number; netWeight: number; previewUrl: string; previewAspect: number; price?: ApiPrice | null;
   cameraTrimPercent?: number | null;
   storefront?: { description?: string; collection?: string; note?: string; occasions?: string[]; stones?: string[]; size?: string;
-    badge?: 'new' | 'bestseller' | null; popularity?: number; addedOn?: string | null; isSample?: boolean } | null;
+    badge?: 'new' | 'bestseller' | null; popularity?: number; addedOn?: string | null; isSample?: boolean; tryOnRequiresLogin?: boolean } | null;
 }
 export interface ApiPage { items: ApiProduct[]; totalCount: number; page: number; pageSize: number; }
 function date(value: string): boolean { return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value); }
@@ -46,7 +46,7 @@ export function catalogFromApi(rows: ApiProduct[], rates: PublicMetalRate[], bas
       makingPercent: p?.makingType === 'percent' ? p.makingValue : 0,
       makingLabel: !p ? '' : p.makingType === 'percent' ? `${p.makingValue}% of metal value` : p.makingType === 'perGram' ? `${p.currency} ${p.makingValue} per gram` : `${p.currency} ${p.makingValue} fixed`,
       stones: m?.stones ?? [], stoneValue: p?.stoneValue ?? 0, size: m?.size ?? '', badge: m?.badge ?? null,
-      popularity: m?.popularity ?? 0, addedOn: m?.addedOn ?? '',
+      popularity: m?.popularity ?? 0, addedOn: m?.addedOn ?? '', tryOnRequiresLogin: m?.tryOnRequiresLogin === true,
       // Assumed: an approved earring image is one earring, used for both placements. Fit/quality needs manual review.
       parts: row.category === 'necklace' ? { necklace: image } : { earringLeft: image, earringRight: image },
       apiPrice: !p ? undefined : { gold: p.metalValue, making: p.makingCharge, stones: p.stoneValue, vat: p.vatAmount, total: p.totalPrice,

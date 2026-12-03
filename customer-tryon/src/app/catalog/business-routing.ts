@@ -4,6 +4,7 @@ import { inject } from '@angular/core';
 import { CatalogService } from './catalog.service';
 import { StoreService } from './store.service';
 import { StoreDirectoryService } from '../customer/store-directory.service';
+import { CustomerSession } from '../customer/customer-session';
 export function legacyShopUrl(url: string): UrlTree {
   const serializer = new DefaultUrlSerializer(); const original = serializer.parse(url);
   const serialized = serializer.serialize(original); const path = serialized.split(/[?#]/, 1)[0];
@@ -22,6 +23,14 @@ export const shopContextGuard: CanActivateFn = async route => {
   if (slug !== catalog.shopSlug()) return false;
   if (route.routeConfig?.path?.startsWith('try/') && !catalog.actionEnabled('tryOn')) return router.createUrlTree(catalog.link('shop'), { queryParams: catalog.linkParams() });
   return true;
+};
+
+// Only pieces the seller flagged ask for sign-in; every other try-on stays free.
+export const tryOnGuard: CanActivateFn = async route => {
+  const catalog = inject(CatalogService); const session = inject(CustomerSession);
+  await catalog.whenReady(); // Guards run alongside shopContextGuard, so wait for the catalog here too.
+  return catalog.find(route.paramMap.get('id') ?? '')?.tryOnRequiresLogin
+    ? session.require('This is an exclusive piece. Sign in or create an account to try it on') : true;
 };
 
 export const previewContextGuard: CanActivateFn = async route => {

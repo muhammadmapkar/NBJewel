@@ -34,7 +34,7 @@ WITH Expected(TableName) AS
         (N'ItemVariant'), (N'ItemImage'), (N'StockByStore'), (N'MetalRate'),
         (N'ItemImageAsset'), (N'AspNetUsers'), (N'PermissionGrants'), (N'StoreGrants'),
         (N'CustomerPortals'), (N'AiDataProtectionKeys'), (N'AiPublicationProducts'),
-        (N'AiKnowledgeAudit'), (N'AiConversations')) AS names(TableName)
+        (N'AiKnowledgeAudit'), (N'AiConversations'), (N'StorefrontLocation'), (N'AiProductPublicationIntents')) AS names(TableName)
 )
 SELECT e.TableName, CASE WHEN t.object_id IS NULL THEN N'MISSING: review schema' ELSE N'present' END AS Status
 FROM Expected AS e LEFT JOIN sys.tables AS t ON t.name = e.TableName AND t.schema_id = SCHEMA_ID(N'dbo')

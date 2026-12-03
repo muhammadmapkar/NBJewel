@@ -10,6 +10,7 @@ import { map } from 'rxjs';
 import { effectiveDateLabel, PriceBreakdown, KIND_LABELS, PieceKind, Product, similarProducts } from '../catalog/catalog.models';
 import { CatalogService } from '../catalog/catalog.service';
 import { StoreService } from '../catalog/store.service';
+import { CustomerSession } from '../customer/customer-session';
 import { IconComponent } from '../ui/icon.component';
 import { ProductCardComponent } from '../ui/product-card.component';
 import { SiteHeaderComponent } from '../ui/site-header.component';
@@ -43,11 +44,12 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
               <p class="collection">{{ p.collection }} collection</p>
               <h1 class="serif">{{ p.name }}</h1>
               <p class="code">Item code {{ p.code }}</p>
-              @if (catalog.showPrices()) { <p class="price">{{ catalog.money(price().total) }} <span>incl. VAT</span></p>
-              <p class="rate">Price based on the {{ p.metal.toLowerCase() }} rate of {{ catalog.money(price().rate) }} per gram ({{ p.purity }}, sample). {{ dateLabel(price().effectiveDate) }}.</p> }
+              @if (catalog.showPrices()) { <p class="price">{{ catalog.money(price().total) }} <span>incl. VAT@if (catalog.isRateStale(price().effectiveDate)) {, indicative}</span></p>
+              <p class="rate">Price based on the {{ p.metal.toLowerCase() }} rate of {{ catalog.money(price().rate) }} per gram ({{ p.purity }}, sample). {{ dateLabel(price().effectiveDate) }}.</p>
+              @if (catalog.isRateStale(price().effectiveDate)) { <p class="rate stale" role="status">Indicative price: this rate is not from today and may differ at the counter.</p> } }
 
               <div class="actions">
-                @if (catalog.actionEnabled('tryOn')) { <a class="btn try" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.kinds.length > 1 ? 'Try the full set' : 'Try it on' }}</a> }
+                @if (catalog.actionEnabled('tryOn')) { <a class="btn try" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : p.kinds.length > 1 ? 'Try the full set' : 'Try it on' }}</a> }
                 @if (catalog.actionEnabled('bag')) { <button type="button" class="btn ghost" (click)="addToBag(p)">{{ store.inBag(p.id) ? 'In your bag' : 'Add to bag' }}</button> }
               </div>
               @if (store.error()) { <p role="alert">{{ store.error() }}</p> }
@@ -110,7 +112,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
 
           <div class="sticky">
             @if (catalog.showPrices()) { <div class="sp"><b>{{ catalog.money(price().total) }}</b><span>incl. VAT</span></div> }
-            @if (catalog.actionEnabled('tryOn')) { <a class="btn" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> Try on</a> }
+            @if (catalog.actionEnabled('tryOn')) { <a class="btn" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : 'Try on' }}</a> }
             @if (catalog.actionEnabled('bag')) { <button type="button" class="btn ghost" (click)="addToBag(p)" [attr.aria-label]="'Add ' + p.name + ' to bag'"><ct-icon name="bag" /></button> }
           </div>
 
@@ -147,6 +149,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
     .price { margin: 14px 0 2px; font-size: 26px; font-weight: 600; color: var(--maroon); }
     .price span { font-size: 13px; font-weight: 500; color: var(--muted); }
     .rate { margin: 0; color: var(--muted); font-size: 12px; }
+    .rate.stale { color: var(--maroon); font-weight: 500; }
     .actions { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; margin: 18px 0 10px; }
     .actions ct-icon, .sticky ct-icon { width: 19px; height: 19px; }
     .toast { margin: 0 0 8px; padding: 10px 14px; border-radius: 12px; background: #e6f2e6; color: #245b2a; font-size: 13px; }
@@ -202,6 +205,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
 export class ProductPage {
   readonly catalog = inject(CatalogService);
   readonly store = inject(StoreService);
+  readonly session = inject(CustomerSession);
   private readonly id = toSignal(inject(ActivatedRoute).paramMap.pipe(map(p => p.get('id') ?? '')), { initialValue: '' });
   readonly product = computed(() => this.catalog.find(this.id()));
   readonly dateLabel = effectiveDateLabel;

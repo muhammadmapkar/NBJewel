@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "metalType": "Gold",
+    "purity": "24K",
+    "ratePerGram": 320,
+    "currency": "AED",
+    "effectiveDate": "2026-11-30"
+  },
+  {
+    "id": 2,
+    "metalType": "Gold",
+    "purity": "22K",
+    "ratePerGram": 300,
+    "currency": "AED",
+    "effectiveDate": "2026-11-30"
+  },
+  {
+    "id": 3,
+    "metalType": "Gold",
+    "purity": "18K",
+    "ratePerGram": 245,
+    "currency": "AED",
+    "effectiveDate": "2026-11-30"
+  },
+  {
+    "id": 4,
+    "metalType": "Silver",
+    "purity": "925",
+    "ratePerGram": 3.6,
+    "currency": "AED",
+    "effectiveDate": "2026-11-30"
+  },
+  {
+    "id": 5,
+    "metalType": "Platinum",
+    "purity": "950",
+    "ratePerGram": 120,
+    "currency": "AED",
+    "effectiveDate": "2026-11-30"
+  }
+]

@@ -11,7 +11,7 @@ namespace NbJewel.Api.Controllers;
 
 [ApiController]
 [Route("api/ai/knowledge")]
-public sealed class KnowledgeController(KnowledgeDatabase db, KnowledgeService service, IItemRepository items, BusinessContext business) : ControllerBase
+public sealed class KnowledgeController(KnowledgeDatabase db, KnowledgeService service, IItemRepository items, BusinessContext business, ProductReadiness readiness, AutomaticPublicationService automatic) : ControllerBase
 {
     public sealed record Confirmation(bool Confirm, string? VersionId = null, string? AssetRevisionId = null);
     private async Task<bool> Authorized(CancellationToken ct)
@@ -45,7 +45,30 @@ public sealed class KnowledgeController(KnowledgeDatabase db, KnowledgeService s
     public async Task<IActionResult> ProductStatus(int itemId, CancellationToken ct)
     {
         if (!await Authorized(ct)) return User.Identity?.IsAuthenticated == true ? Forbid() : Unauthorized();
-        try { var decision = await service.ProductDecisionAsync(itemId, ct); return Ok(new { itemId, published = (await service.PublishedItemIdsAsync(ct)).Contains(itemId), assetRevisionId = decision?.AssetRevisionId }); }
+        try { if (automatic.Enabled) return Ok(await automatic.StatusAsync(itemId, ct)); var decision = await service.ProductDecisionAsync(itemId, ct); return Ok(new { itemId, published = (await service.PublishedItemIdsAsync(ct)).Contains(itemId), assetRevisionId = decision?.AssetRevisionId, autoPublicationEnabled = false, autoPublishWhenReady = false, intentGeneration = 0L, readinessReason = (await readiness.EvaluateAsync(itemId, ct)).Reason }); }
+        catch (Exception e) when (e is not OperationCanceledException) { return StatusCode(503); }
+    }
+    [HttpGet("products/capabilities")]
+    public async Task<IActionResult> ProductCapabilities(CancellationToken ct)
+    {
+        if (!await Authorized(ct)) return User.Identity?.IsAuthenticated == true ? Forbid() : Unauthorized();
+        return Ok(new { enabled = automatic.Enabled, canAutoPublish = automatic.Enabled });
+    }
+    public sealed record AutomaticInput(bool Enabled, bool Confirm, long ExpectedGeneration);
+    [HttpPost("products/{itemId:int}/automatic")]
+    public async Task<IActionResult> AutomaticProduct(int itemId, AutomaticInput input, CancellationToken ct)
+    {
+        if (!await Authorized(ct)) return User.Identity?.IsAuthenticated == true ? Forbid() : Unauthorized();
+        if (!input.Confirm || input.ExpectedGeneration < 0) return BadRequest();
+        if (!automatic.Enabled) return Conflict(new { message = "Automatic publication is disabled." });
+        try
+        {
+            if (await items.GetItemAsync(itemId, ct) is null) return NotFound();
+            await automatic.SetIntentAsync(itemId, input.Enabled, input.ExpectedGeneration, User.FindFirstValue(ClaimTypes.NameIdentifier)!, ct);
+            return Ok(await automatic.StatusAsync(itemId, ct));
+        }
+        catch (PublicationConflictException) { return Conflict(new { message = "Publication intent changed. Refresh before trying again." }); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
         catch (Exception e) when (e is not OperationCanceledException) { return StatusCode(503); }
     }
     private async Task<IActionResult> ProductState(int id, Confirmation confirmation, bool published, CancellationToken ct)
@@ -58,8 +81,8 @@ public sealed class KnowledgeController(KnowledgeDatabase db, KnowledgeService s
             {
                 var item = await items.GetItemAsync(id, ct);
                 if (item is null) return NotFound();
-                if (!PublicCatalogPolicy.Allows(item, await PublicCatalogPolicy.AllowedCategoriesAsync(items, ct)) ||
-                    item.Storefront is null || await items.GetPriceAsync(id, ct) is null || string.IsNullOrWhiteSpace(confirmation.AssetRevisionId))
+                var ready = await readiness.EvaluateAsync(id, ct);
+                if (!ready.Ready || ready.AssetRevisionId != confirmation.AssetRevisionId)
                     return Conflict(new { message = "Complete the item, storefront description and current preview review before publishing." });
             }
             await service.SetProductAsync(id, published, ct, User.FindFirstValue(ClaimTypes.NameIdentifier), confirmation.AssetRevisionId);

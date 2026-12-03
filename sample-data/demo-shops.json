@@ -1,0 +1,204 @@
+{
+  "_role": "Demo shop owners, photos and daily rates used by scripts/run-sample-api.py --demo-shops. Sample values only. Item 1 in Chennai and Bangalore has no photo on purpose: its museum photo has a grey background the cutout cannot remove, so it is left for a live upload.",
+  "shops": {
+    "nb-jewel-dubai": {
+      "name": "NB Jewel Dubai",
+      "currency": "AED",
+      "rates": [
+        {
+          "id": 1,
+          "metalType": "Gold",
+          "purity": "24K",
+          "ratePerGram": 320,
+          "currency": "AED",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 2,
+          "metalType": "Gold",
+          "purity": "22K",
+          "ratePerGram": 300,
+          "currency": "AED",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 3,
+          "metalType": "Gold",
+          "purity": "18K",
+          "ratePerGram": 245,
+          "currency": "AED",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 4,
+          "metalType": "Silver",
+          "purity": "925",
+          "ratePerGram": 3.6,
+          "currency": "AED",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 5,
+          "metalType": "Platinum",
+          "purity": "950",
+          "ratePerGram": 120,
+          "currency": "AED",
+          "effectiveDate": "2026-11-30"
+        }
+      ],
+      "photos": [
+        {
+          "itemId": 1,
+          "image": "sample-data/Jewellery Images/public-domain/met-39436.jpg"
+        },
+        {
+          "itemId": 2,
+          "image": "sample-data/Jewellery Images/public-domain/met-446763.jpg"
+        },
+        {
+          "itemId": 3,
+          "image": "sample-data/Jewellery Images/public-domain/met-454064.jpg"
+        },
+        {
+          "itemId": 4,
+          "image": "sample-data/Jewellery Images/public-domain/met-706073.jpg"
+        }
+      ],
+      "portal": {
+        "introduction": "Gold, silver and bridal pieces from our three Dubai showrooms.",
+        "story": "Sample shop for the demo. Prices follow the daily gold rate in AED, and every piece can be reserved for a showroom visit.",
+        "openingHours": "10:00 to 22:00, every day"
+      }
+    },
+    "nb-jewel-chennai": {
+      "name": "NB Jewel Chennai",
+      "currency": "INR",
+      "rates": [
+        {
+          "id": 1,
+          "metalType": "Gold",
+          "purity": "24K",
+          "ratePerGram": 7800,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 2,
+          "metalType": "Gold",
+          "purity": "22K",
+          "ratePerGram": 7150,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 3,
+          "metalType": "Gold",
+          "purity": "18K",
+          "ratePerGram": 5850,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 4,
+          "metalType": "Silver",
+          "purity": "925",
+          "ratePerGram": 95,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 5,
+          "metalType": "Platinum",
+          "purity": "950",
+          "ratePerGram": 3200,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        }
+      ],
+      "photos": [
+        {
+          "itemId": 2,
+          "image": "sample-data/Jewellery Images/public-domain/met-446764.jpg"
+        },
+        {
+          "itemId": 3,
+          "image": "sample-data/Jewellery Images/public-domain/met-446757.jpg"
+        },
+        {
+          "itemId": 4,
+          "image": "sample-data/Jewellery Images/public-domain/met-452939.jpg"
+        }
+      ],
+      "portal": {
+        "introduction": "Temple, bridal and everyday jewellery from our Chennai showrooms.",
+        "story": "Sample shop for the demo. Prices follow the daily gold rate in rupees, and every piece can be reserved for a showroom visit.",
+        "openingHours": "10:00 to 21:00, every day"
+      }
+    },
+    "nb-jewel-bangalore": {
+      "name": "NB Jewel Bangalore",
+      "currency": "INR",
+      "rates": [
+        {
+          "id": 1,
+          "metalType": "Gold",
+          "purity": "24K",
+          "ratePerGram": 7800,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 2,
+          "metalType": "Gold",
+          "purity": "22K",
+          "ratePerGram": 7150,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 3,
+          "metalType": "Gold",
+          "purity": "18K",
+          "ratePerGram": 5850,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 4,
+          "metalType": "Silver",
+          "purity": "925",
+          "ratePerGram": 95,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 5,
+          "metalType": "Platinum",
+          "purity": "950",
+          "ratePerGram": 3200,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        }
+      ],
+      "photos": [
+        {
+          "itemId": 2,
+          "image": "sample-data/Jewellery Images/public-domain/met-446767.jpg"
+        },
+        {
+          "itemId": 3,
+          "image": "sample-data/Jewellery Images/public-domain/met-447084.jpg"
+        },
+        {
+          "itemId": 4,
+          "image": "sample-data/Jewellery Images/public-domain/met-452415.jpg"
+        }
+      ],
+      "portal": {
+        "introduction": "Heritage gold and silver jewellery from our Bengaluru showrooms.",
+        "story": "Sample shop for the demo. Prices follow the daily gold rate in rupees, and every piece can be reserved for a showroom visit.",
+        "openingHours": "10:30 to 21:00, every day"
+      }
+    }
+  }
+}

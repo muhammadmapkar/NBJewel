@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "code": "DXB-NKL-101",
+    "name": "Filigree Pendant Necklace",
+    "categoryId": 3,
+    "designId": 1,
+    "designCode": "DXB-DSN-101",
+    "metalType": "Gold",
+    "purity": "22K",
+    "grossWt": 28.4,
+    "netWt": 28.4,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 12,
+    "stoneValue": 0,
+    "vatPercent": 5,
+    "status": "Complete",
+    "storefront": {
+      "description": "Handcrafted 22K gold filigree necklace with a drop pendant.",
+      "collection": "Heritage",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [],
+      "badge": "bestseller",
+      "popularity": 1,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": false
+    }
+  },
+  {
+    "id": 2,
+    "code": "DXB-NKL-102",
+    "name": "Emerald Drop Necklace",
+    "categoryId": 3,
+    "designId": 2,
+    "designCode": "DXB-DSN-102",
+    "metalType": "Gold",
+    "purity": "22K",
+    "grossWt": 41.2,
+    "netWt": 39.2,
+    "stoneWt": 2.0,
+    "makingType": "percent",
+    "makingValue": 14,
+    "stoneValue": 450,
+    "vatPercent": 5,
+    "status": "Complete",
+    "storefront": {
+      "description": "Bridal 22K gold necklace with enamel medallions and emerald drops.",
+      "collection": "Bridal",
+      "occasions": [
+        "Wedding",
+        "Festive"
+      ],
+      "stones": [
+        "Emerald"
+      ],
+      "badge": "new",
+      "popularity": 2,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": true
+    }
+  },
+  {
+    "id": 3,
+    "code": "DXB-NKL-103",
+    "name": "Braided Silver Torque",
+    "categoryId": 3,
+    "designId": 3,
+    "designCode": "DXB-DSN-103",
+    "metalType": "Silver",
+    "purity": "925",
+    "grossWt": 62.0,
+    "netWt": 62.0,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 18,
+    "stoneValue": 0,
+    "vatPercent": 5,
+    "status": "Complete",
+    "storefront": {
+      "description": "Heavy braided sterling silver torque with a classic clasp.",
+      "collection": "Everyday",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [],
+      "badge": null,
+      "popularity": 3,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": false
+    }
+  },
+  {
+    "id": 4,
+    "code": "DXB-EAR-104",
+    "name": "Gold Bird Crescent Earrings",
+    "categoryId": 6,
+    "designId": 4,
+    "designCode": "DXB-DSN-104",
+    "metalType": "Gold",
+    "purity": "22K",
+    "grossWt": 9.6,
+    "netWt": 9.6,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 15,
+    "stoneValue": 0,
+    "vatPercent": 5,
+    "status": "Complete",
+    "storefront": {
+      "description": "Crescent 22K gold earrings with twin bird detailing.",
+      "collection": "Heritage",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [],
+      "badge": null,
+      "popularity": 4,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": true
+    }
+  }
+]

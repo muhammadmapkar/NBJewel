@@ -26,7 +26,7 @@ public sealed class PlatformMaintenance(IServiceScopeFactory scopes, IConfigurat
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
-            catch (Exception error) { logger.LogWarning("Assistant maintenance failed: {ErrorType}", error.GetType().Name); }
+            catch (Exception error) { logger.LogWarning(error, "Assistant maintenance failed: {ErrorType}", error.GetType().Name); }
             await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
         }
     }

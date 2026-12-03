@@ -1,6 +1,7 @@
 // Role: ERP-authorized item image upload, processing metadata and private preview reads.
 // Generation does not publish the item; pending quality review and open licensing remain explicit.
 using Microsoft.AspNetCore.Mvc;
+using NbJewel.Api.Knowledge;
 using NbJewel.Api.Jewelry;
 using NbJewel.Api.Models;
 using NbJewel.Api.Repositories;
@@ -9,7 +10,7 @@ namespace NbJewel.Api.Controllers;
 [ApiController]
 [Route("api/items/{itemId:int}/image")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class ItemImagesController(IItemRepository items, IItemImageAssetRepository assets, ItemCutoutPipeline pipeline, IJewelryVision vision) : ControllerBase
+public sealed class ItemImagesController(IItemRepository items, IItemImageAssetRepository assets, ItemCutoutPipeline pipeline, IJewelryVision vision, AutomaticPublicationService? automatic = null) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAsset(int itemId, CancellationToken ct)
@@ -37,6 +38,7 @@ public sealed class ItemImagesController(IItemRepository items, IItemImageAssetR
         {
             var asset = await pipeline.ProcessAsync(itemId, stream.ToArray(), ct);
             if (asset is null) return NotFound();
+            if (automatic is not null) await automatic.TryReconcileAsync(itemId, ct);
             return asset.State == "ready" ? Created($"/api/items/{itemId}/image", asset) : UnprocessableEntity(asset);
         }
         catch (DomainValidationException error) { return BadRequest(new ErrorMessage(error.Message)); }
@@ -44,7 +46,7 @@ public sealed class ItemImagesController(IItemRepository items, IItemImageAssetR
 
     public sealed record AnalyzeRequest(string RevisionId);
     [HttpPost("analyze")]
-    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("analyze")]
     public async Task<IActionResult> Analyze(int itemId, AnalyzeRequest request, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(request.RevisionId) || request.RevisionId.Length != 32) return BadRequest();
@@ -79,7 +81,7 @@ public sealed class ItemImagesController(IItemRepository items, IItemImageAssetR
     {
         if (!request.Confirm || string.IsNullOrWhiteSpace(request.RevisionId)) return BadRequest();
         if (await pipeline.PreviewAsync(itemId, ct) is null) return Conflict(new ErrorMessage("Generate a ready preview before reviewing it."));
-        try { return await assets.ReviewAsync(itemId, request.RevisionId, request.Approve, ct) is { } asset ? Ok(asset) : NotFound(); }
+        try { var asset = await assets.ReviewAsync(itemId, request.RevisionId, request.Approve, ct); if (asset is null) return NotFound(); if (automatic is not null) await automatic.TryReconcileAsync(itemId, ct); return Ok(asset); }
         catch (ItemAssetConflictException) { return Conflict(new ErrorMessage("The image changed. Review the current preview.")); }
     }
 

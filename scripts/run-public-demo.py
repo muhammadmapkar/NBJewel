@@ -18,7 +18,7 @@ OPTIONAL = ('CUTOUT_PYTHON_PATH', 'GEMINI_API_KEY', 'GEMINI_MODEL', 'GEMINI_THIN
             'GEMINI_ERP_API_KEY', 'GEMINI_ERP_MODEL', 'METAL_RATES_API_KEY',
             'SMTP_HOST', 'SMTP_FROM', 'SMTP_PORT', 'SMTP_USERNAME', 'SMTP_PASSWORD')
 FIXED = {'Repository__Provider': 'Sql', 'SampleIdentity__Enabled': 'false',
-         'PublicDemo__Enabled': 'true', 'ASPNETCORE_ENVIRONMENT': 'Production',
+         'PublicDemo__Enabled': 'true', 'AutoPublication__Enabled': 'true', 'ASPNETCORE_ENVIRONMENT': 'Production',
          'DOTNET_ENVIRONMENT': 'Production', 'ASPNETCORE_URLS': 'http://127.0.0.1:5157',
          'TRUSTED_PROXIES': '127.0.0.1', 'APP_PUBLIC_ORIGIN': 'https://nb-jewel.vercel.app',
          'CORS_ORIGINS': 'https://nb-jewel.vercel.app', 'AllowedHosts': 'nb-jewel.vercel.app;localhost;127.0.0.1'}
@@ -90,7 +90,7 @@ def main(argv=None):
             if password != confirmation or len(password) < 12:
                 raise ValueError('Passwords must match and contain at least 12 characters.')
             env.update(ASPNETCORE_ENVIRONMENT='Development', DOTNET_ENVIRONMENT='Development',
-                       PublicDemo__Enabled='false', NBJEWEL_BOOTSTRAP_EMAIL=email, NBJEWEL_BOOTSTRAP_PASSWORD=password)
+                       PublicDemo__Enabled='false', AutoPublication__Enabled='false', NBJEWEL_BOOTSTRAP_EMAIL=email, NBJEWEL_BOOTSTRAP_PASSWORD=password)
             command += ['--', '--reset-owner-password' if args.command == 'reset-owner' else '--bootstrap-identity']
         else:
             with socket.socket() as probe:

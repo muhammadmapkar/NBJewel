@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "code": "BLR-NKL-101",
+    "name": "Gold Spike Collar Necklace",
+    "categoryId": 3,
+    "designId": 1,
+    "designCode": "BLR-DSN-101",
+    "metalType": "Gold",
+    "purity": "22K",
+    "grossWt": 52.3,
+    "netWt": 52.3,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 13,
+    "stoneValue": 0,
+    "vatPercent": 3,
+    "status": "Complete",
+    "storefront": {
+      "description": "Statement 22K gold collar of graduated spikes on a silk cord.",
+      "collection": "Bridal",
+      "occasions": [
+        "Wedding",
+        "Festive"
+      ],
+      "stones": [],
+      "badge": "bestseller",
+      "popularity": 1,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": false
+    }
+  },
+  {
+    "id": 2,
+    "code": "BLR-NKL-102",
+    "name": "Ruby Medallion Necklace",
+    "categoryId": 3,
+    "designId": 2,
+    "designCode": "BLR-DSN-102",
+    "metalType": "Gold",
+    "purity": "22K",
+    "grossWt": 33.1,
+    "netWt": 30.7,
+    "stoneWt": 2.4,
+    "makingType": "percent",
+    "makingValue": 14,
+    "stoneValue": 14040,
+    "vatPercent": 3,
+    "status": "Complete",
+    "storefront": {
+      "description": "22K gold necklace with ruby-set links and a round medallion.",
+      "collection": "Heritage",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [
+        "Ruby"
+      ],
+      "badge": "new",
+      "popularity": 2,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": false
+    }
+  },
+  {
+    "id": 3,
+    "code": "BLR-NKL-103",
+    "name": "Silver Floral Collar",
+    "categoryId": 3,
+    "designId": 3,
+    "designCode": "BLR-DSN-103",
+    "metalType": "Silver",
+    "purity": "925",
+    "grossWt": 74.5,
+    "netWt": 74.5,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 18,
+    "stoneValue": 0,
+    "vatPercent": 3,
+    "status": "Complete",
+    "storefront": {
+      "description": "Sterling silver collar of floral plaques with a large medallion.",
+      "collection": "Heritage",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [],
+      "badge": null,
+      "popularity": 3,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": true
+    }
+  },
+  {
+    "id": 4,
+    "code": "BLR-EAR-104",
+    "name": "Silver Bead Hoops",
+    "categoryId": 6,
+    "designId": 4,
+    "designCode": "BLR-DSN-104",
+    "metalType": "Silver",
+    "purity": "925",
+    "grossWt": 12.4,
+    "netWt": 12.4,
+    "stoneWt": 0,
+    "makingType": "percent",
+    "makingValue": 20,
+    "stoneValue": 0,
+    "vatPercent": 3,
+    "status": "Complete",
+    "storefront": {
+      "description": "Sterling silver hoop earrings strung with ribbed beads.",
+      "collection": "Everyday",
+      "occasions": [
+        "Daily wear",
+        "Gifting"
+      ],
+      "stones": [],
+      "badge": null,
+      "popularity": 4,
+      "addedOn": "2026-11-20",
+      "isSample": true,
+      "tryOnRequiresLogin": false
+    }
+  }
+]

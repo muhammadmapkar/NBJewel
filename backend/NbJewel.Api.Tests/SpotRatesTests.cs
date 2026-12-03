@@ -30,8 +30,13 @@ public sealed class SpotRatesTests
         var first = await service.ReadAsync(default);
         Assert.Equal("live", first.Status); Assert.Equal(3, first.Quotes.Count); Assert.All(first.Quotes, q => Assert.Equal(100m, q.PerGram));
         await service.ReadAsync(default); Assert.Equal(3, handler.Calls);
-        clock.Now = clock.Now.AddMinutes(6); handler.Fail = true;
-        Assert.Equal("stale", (await service.ReadAsync(default)).Status);
+        clock.Now = clock.Now.AddHours(11); // still inside the 12 hour cache: no new provider calls, still live
+        Assert.Equal("live", (await service.ReadAsync(default)).Status); Assert.Equal(3, handler.Calls);
+        clock.Now = clock.Now.AddHours(2); handler.Fail = true; // past 12 hours: refresh is tried and fails
         Assert.Equal("stale", (await service.ReadAsync(default)).Status); Assert.Equal(4, handler.Calls);
+        clock.Now = clock.Now.AddMinutes(10); // failure back-off: no hammering the provider
+        Assert.Equal("stale", (await service.ReadAsync(default)).Status); Assert.Equal(4, handler.Calls);
+        clock.Now = clock.Now.AddMinutes(25); handler.Fail = false; // back-off over and the provider is back
+        Assert.Equal("live", (await service.ReadAsync(default)).Status); Assert.Equal(7, handler.Calls);
     }
 }

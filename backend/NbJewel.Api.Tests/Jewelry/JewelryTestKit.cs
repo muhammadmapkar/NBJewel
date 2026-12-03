@@ -1,6 +1,5 @@
 // Role: Test helpers for the try-on jewelry feature: tiny valid PNG and JPEG byte arrays,
-// a fresh temp storage folder per test,
-// and a controller built with a chosen OWNER_PIN.
+// a fresh temp storage folder per test, and a controller with a default HTTP context.
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -36,9 +35,6 @@ internal static class JewelryTestKit
         var folder = Path.Combine(Path.GetTempPath(), "nbjewel-jewelry-" + Guid.NewGuid().ToString("N"));
         return new JewelryStorageOptions(folder);
     }
-
-    public static OwnerPin Pin(string? value) =>
-        new(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["OWNER_PIN"] = value }).Build());
 
     public static JewelryController Controller(IJewelryRepository repository) =>
         new(repository) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };

@@ -49,6 +49,20 @@ public sealed class CustomerPortal(IdentityDatabase db)
         var shop = document.Shops.GetValueOrDefault(slug) ?? new([], []);
         return (row, new(document.Profile.Name, document.Profile.Phone, shop.Bag, shop.Reservations));
     }
+    // Staff view: every customer's reservation requests for one shop, newest first. A customer row that cannot be read is
+    // counted rather than hidden, so one bad row never blanks the list and is never silently lost.
+    // shortcut: reads every customer row, fine up to a few thousand customers, move to a reservations table before that.
+    public async Task<(IReadOnlyList<CustomerReservation> Reservations, int Skipped)> ListReservationsAsync(string slug, CancellationToken ct)
+    {
+        if (!BusinessRegistry.ValidSlug(slug)) throw new ArgumentException("Invalid shop.");
+        var found = new List<CustomerReservation>(); var skipped = 0;
+        foreach (var raw in await db.CustomerPortals.AsNoTracking().Select(x => x.Json).ToListAsync(ct))
+        {
+            try { found.AddRange(Decode(raw, out _).Shops.GetValueOrDefault(slug)?.Reservations ?? []); }
+            catch (Exception e) when (e is JsonException or InvalidDataException) { skipped++; }
+        }
+        return (found.OrderByDescending(x => x.CreatedAt).ToList(), skipped);
+    }
     public async Task SaveAsync(string id, CustomerPortalRecord? row, CustomerState state, CancellationToken ct, string slug = BusinessRegistry.DemoSlug)
     {
         if (!BusinessRegistry.ValidSlug(slug) || (row is not null && row.Id != id)) throw new ArgumentException("Invalid customer state owner or shop.");

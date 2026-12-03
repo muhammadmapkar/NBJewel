@@ -1,0 +1,41 @@
+[
+  {
+    "id": "1",
+    "name": "NB Jewel Jayanagar",
+    "city": "Jayanagar, Bengaluru",
+    "latitude": 12.925,
+    "longitude": 77.5938,
+    "source": "erp",
+    "isSample": true,
+    "erpEnabled": false,
+    "inventorySyncedAt": null,
+    "imagesSyncedAt": null,
+    "productIds": []
+  },
+  {
+    "id": "2",
+    "name": "NB Jewel Commercial Street",
+    "city": "Shivajinagar, Bengaluru",
+    "latitude": 12.9822,
+    "longitude": 77.6083,
+    "source": "erp",
+    "isSample": true,
+    "erpEnabled": false,
+    "inventorySyncedAt": null,
+    "imagesSyncedAt": null,
+    "productIds": []
+  },
+  {
+    "id": "3",
+    "name": "NB Jewel Indiranagar",
+    "city": "Indiranagar, Bengaluru",
+    "latitude": 12.9719,
+    "longitude": 77.6412,
+    "source": "erp",
+    "isSample": true,
+    "erpEnabled": false,
+    "inventorySyncedAt": null,
+    "imagesSyncedAt": null,
+    "productIds": []
+  }
+]

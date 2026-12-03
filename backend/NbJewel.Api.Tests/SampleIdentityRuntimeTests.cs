@@ -28,6 +28,54 @@ public sealed class SampleIdentityRuntimeTests
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/customer/profile")).StatusCode);
     }
 
+    [Fact]
+    public async Task ShopCustomerAndErpStaffKeepSeparateSessionsInOneBrowser()
+    {
+        await using var factory = new SampleRuntimeFactory { AllowCustomers = true };
+        using var client = factory.CreateClient(); // One cookie jar, like one browser window.
+        async Task<HttpResponseMessage> Send(HttpMethod method, string path, bool shop, object? body = null)
+        {
+            using var csrf = new HttpRequestMessage(HttpMethod.Get, "/api/auth/csrf");
+            if (shop) csrf.Headers.Add("X-NB-Session", "shop");
+            var token = (await (await client.SendAsync(csrf)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+            var request = new HttpRequestMessage(method, path) { Content = body is null ? null : JsonContent.Create(body) };
+            request.Headers.Add("X-CSRF-TOKEN", token);
+            if (shop) request.Headers.Add("X-NB-Session", "shop");
+            return await client.SendAsync(request);
+        }
+        async Task<string?> Me(bool shop)
+        {
+            var response = await Send(HttpMethod.Get, "/api/auth/me", shop);
+            return response.IsSuccessStatusCode ? (await response.Content.ReadFromJsonAsync<AccountAccess>())!.AccountType : null;
+        }
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/auth/login", false, new { email = Email, password = Password })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Post, "/api/auth/register", true, new { email = "shopper@sample.invalid", password = Password })).StatusCode);
+        Assert.Equal("erp", await Me(shop: false));
+        Assert.Equal("customer", await Me(shop: true));
+        Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Get, "/api/items/7", false)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(HttpMethod.Get, "/api/items/7", true)).StatusCode); // The header never grants ERP access.
+        Assert.Equal(HttpStatusCode.NoContent, (await Send(HttpMethod.Post, "/api/auth/logout", true)).StatusCode);
+        Assert.Null(await Me(shop: true));
+        Assert.Equal("erp", await Me(shop: false)); // Shop sign-out leaves the staff session alone.
+    }
+
+    [Fact]
+    public async Task DemoShopOwnerSignsInToOnlyTheirOwnShop()
+    {
+        const string owner = "owner.chennai@sample.invalid";
+        await using var factory = new SampleRuntimeFactory { Extra = new() {
+            ["SampleIdentity:Owners:0:Slug"] = "nb-jewel-chennai", ["SampleIdentity:Owners:0:Email"] = owner, ["SampleIdentity:Owners:0:Password"] = Password } };
+        using var client = factory.CreateClient(); await Token(client);
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/auth/login", new { email = owner, password = Password })).StatusCode);
+        await Token(client);
+        var me = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
+        Assert.Equal("nb-jewel-chennai", me.GetProperty("business").GetProperty("slug").GetString());
+        Assert.StartsWith("MAA-", (await client.GetFromJsonAsync<JsonElement>("/api/items/1")).GetProperty("code").GetString());
+        Assert.All((await client.GetFromJsonAsync<JsonElement>("/api/metal-rates/latest")).EnumerateArray(), r => Assert.Equal("INR", r.GetProperty("currency").GetString()));
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/businesses/nb-jewel-chennai/portal/draft")).StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, (await client.GetAsync("/api/businesses/nb-jewel-dubai/portal/draft")).StatusCode);
+    }
+
     private const string Email = "sample.staff@nbjewel.invalid";
     private const string Password = "OnlySyntheticTest!12345";
     private static async Task Token(HttpClient client)
@@ -162,6 +210,7 @@ public sealed class SampleIdentityRuntimeTests
         public bool AllowCustomers { get; init; }
         public bool Enabled { get; init; } = true;
         public string Peer { get; init; } = "127.0.0.1";
+        public Dictionary<string, string?> Extra { get; init; } = new();
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             var path = Path.Combine(Path.GetTempPath(), "nbjewel-sample-runtime-" + Guid.NewGuid().ToString("N"));
@@ -170,7 +219,7 @@ public sealed class SampleIdentityRuntimeTests
                 ["SampleIdentity:AllowCustomers"] = AllowCustomers.ToString(), ["SampleIdentity:Enabled"] = Enabled.ToString(), ["SampleIdentity:StaffPassword"] = PasswordOverride,
                 ["NBJEWEL_IDENTITY_CONNECTION"] = "", ["AI_PLATFORM_CONNECTION"] = "", ["NBJEWEL_SQL_CONNECTION"] = "",
                 ["Repository:Provider"] = "Sample", ["ITEM_ASSET_STORAGE_PATH"] = path, ["JEWELRY_STORAGE_PATH"] = Path.Combine(path, "legacy")
-            }));
+            }).AddInMemoryCollection(Extra));
             builder.ConfigureServices(services => services.AddSingleton<IStartupFilter>(new PeerFilter(Peer)));
         }
     }

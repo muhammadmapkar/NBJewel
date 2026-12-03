@@ -1,9 +1,10 @@
 // Role: Uses server cookie sessions and CSRF; a single cancellable sign-in prompt resumes pending customer intents.
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { CanActivateFn } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { STOREFRONT_CONFIG } from '../config/storefront-config';
+// Picks the API's shop cookie, kept apart from the staff ERP cookie on the same API.
+const SHOP = { 'X-NB-Session': 'shop' };
 export interface CustomerIdentity { id: string; email: string; accountType: string; }
 @Injectable({ providedIn: 'root' })
 export class CustomerSession {
@@ -18,7 +19,7 @@ export class CustomerSession {
   async refresh(): Promise<boolean> {
     if (!this.base || this.config.error) { this.identity.set(null); return false; }
     const revision = this.revision;
-    try { const user = await firstValueFrom(this.http.get<CustomerIdentity>(`${this.base}/api/auth/me`, { withCredentials: true }));
+    try { const user = await firstValueFrom(this.http.get<CustomerIdentity>(`${this.base}/api/auth/me`, { withCredentials: true, headers: SHOP }));
       if (revision !== this.revision) return false;
       if (user.accountType !== 'customer') this.identity.set(null);
       else if (this.identity()?.id !== user.id) this.identity.set(user);
@@ -37,8 +38,8 @@ export class CustomerSession {
   async mutate<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body: unknown = {}): Promise<T> {
     if (!this.base || this.config.error) throw new Error('Customer services are not configured. Browsing remains available.');
     const revision = this.revision;
-    const { token } = await firstValueFrom(this.http.get<{ token: string }>(`${this.base}/api/auth/csrf`, { withCredentials: true }));
-    try { return await firstValueFrom(this.http.request<T>(method, `${this.base}${path}`, { body, withCredentials: true, headers: { 'X-CSRF-TOKEN': token } })); }
+    const { token } = await firstValueFrom(this.http.get<{ token: string }>(`${this.base}/api/auth/csrf`, { withCredentials: true, headers: SHOP }));
+    try { return await firstValueFrom(this.http.request<T>(method, `${this.base}${path}`, { body, withCredentials: true, headers: { ...SHOP, 'X-CSRF-TOKEN': token } })); }
     catch (error) { if ((error as { status?: number }).status === 401 && revision === this.revision) this.identity.set(null); throw error; }
   }
   async authenticate(mode: 'login' | 'register', email: string, password: string): Promise<void> {
@@ -56,7 +57,7 @@ export class CustomerSession {
   async logout(): Promise<void> { await this.mutate('POST', '/api/auth/logout'); this.revision++; this.identity.set(null); this.resolve(false); }
   async read<T>(path: string): Promise<T> {
     if (!this.base) throw new Error('Customer services are not configured.');
-    return firstValueFrom(this.http.get<T>(`${this.base}${path}`, { withCredentials: true }));
+    return firstValueFrom(this.http.get<T>(`${this.base}${path}`, { withCredentials: true, headers: SHOP }));
   }
 }
 export function customerError(error: unknown): string {
@@ -68,4 +69,3 @@ export function customerError(error: unknown): string {
   if (status === 400) return 'Check your details. New passwords need 12 characters, upper and lower case, a number and a symbol.';
   return 'This service is unavailable. You can keep browsing and try again later.';
 }
-export const customerGuard: CanActivateFn = () => inject(CustomerSession).require('Sign in to try this design on');

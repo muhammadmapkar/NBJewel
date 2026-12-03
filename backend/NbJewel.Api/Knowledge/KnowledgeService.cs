@@ -7,7 +7,7 @@ using NbJewel.Api.Jewelry;
 using NbJewel.Api.Repositories;
 namespace NbJewel.Api.Knowledge;
 
-public sealed class KnowledgeService(KnowledgeDatabase db, IProductPublicationStore? productStore = null, IItemImageAssetRepository? assets = null, ItemCutoutPipeline? previews = null) : IKnowledgeRetriever, IPublicationReader, IKnowledgeEvidenceValidator
+public sealed class KnowledgeService(KnowledgeDatabase db, IProductPublicationStore? productStore = null, IItemImageAssetRepository? assets = null, ItemCutoutPipeline? previews = null, AutomaticPublicationService? automatic = null) : IKnowledgeRetriever, IPublicationReader, IKnowledgeEvidenceValidator
 {
     private static string Id() => Guid.NewGuid().ToString("N");
     private void Audit(string? actor, string operation, string target) => db.Audits.Add(new KnowledgeAudit
@@ -61,6 +61,7 @@ public sealed class KnowledgeService(KnowledgeDatabase db, IProductPublicationSt
     public async Task SetProductAsync(int id, bool published, CancellationToken ct, string? actor = null, string? assetRevisionId = null)
     {
         if (id <= 0) throw new ArgumentException("Invalid item ID.");
+        if (automatic?.Enabled == true) { await automatic.ManualAsync(id, published, actor ?? "", assetRevisionId, ct); return; }
         if (published && assets is not null)
         {
             var asset = await assets.GetAsync(id, ct);
@@ -82,7 +83,8 @@ public sealed class KnowledgeService(KnowledgeDatabase db, IProductPublicationSt
     }
     public async Task<ProductPublication?> ProductDecisionAsync(int id, CancellationToken ct) =>
         (await ProductRows(ct)).FirstOrDefault(x => x.ItemId == id);
-    private async Task<IReadOnlyList<ProductPublication>> ProductRows(CancellationToken ct) => productStore is not null
+    private async Task<IReadOnlyList<ProductPublication>> ProductRows(CancellationToken ct) => automatic?.Enabled == true
+        ? await automatic.Store.ListAsync(ct) : productStore is not null
         ? await productStore.ListAsync(ct) : await db.Products.AsNoTracking().ToListAsync(ct);
     public async Task<IReadOnlySet<int>> PublishedItemIdsAsync(CancellationToken ct) =>
         (await PublishedItemRevisionsAsync(ct)).Keys.ToHashSet();
@@ -99,6 +101,7 @@ public sealed class KnowledgeService(KnowledgeDatabase db, IProductPublicationSt
                     if (asset is not { State: "ready", QualityReview: "approved" } || asset.RevisionId != row.AssetRevisionId ||
                         (previews is not null && await previews.PreviewAsync(row.ItemId, ct, row.AssetRevisionId) is null)) continue;
                 }
+                if (automatic?.Enabled == true && !await automatic.CanExposeAsync(row.ItemId, row.AssetRevisionId, ct)) continue;
                 result.Add(row.ItemId, row.AssetRevisionId);
             }
             return result;

@@ -5,6 +5,8 @@
 // set at any time, and choosing the current one is a harmless 200.
 
 using Microsoft.AspNetCore.Mvc;
+using NbJewel.Api.Knowledge;
+using System.Security.Claims;
 using NbJewel.Api.Models;
 using NbJewel.Api.Repositories;
 using NbJewel.Api.Chat;
@@ -15,7 +17,7 @@ namespace NbJewel.Api.Controllers;
 
 [ApiController]
 [Route("api/items")]
-public sealed class ItemsController(IItemRepository repository) : ControllerBase
+public sealed class ItemsController(IItemRepository repository, AutomaticPublicationService? automatic = null) : ControllerBase
 {
     private AccountAccess? Access => HttpContext?.Items["ErpAccess"] as AccountAccess;
     private IChatDataReader Reader => Access is { } a
@@ -60,14 +62,24 @@ public sealed class ItemsController(IItemRepository repository) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Item>> Create(ItemCreateRequest request, CancellationToken cancellationToken)
     {
-        try { var item = await repository.CreateAsync(request, cancellationToken); return CreatedAtAction(nameof(GetItem), new { id = item.Id }, item); }
+        if (request.AutoPublishWhenReady && (automatic?.Enabled != true || !await automatic.AuthorizedAsync(User.FindFirstValue(ClaimTypes.NameIdentifier), cancellationToken))) return Forbid();
+        try
+        {
+            var item = await repository.CreateAsync(request, cancellationToken);
+            if (request.AutoPublishWhenReady)
+            {
+                try { await automatic!.SetIntentAsync(item.Id, true, 0, User.FindFirstValue(ClaimTypes.NameIdentifier)!, cancellationToken); }
+                catch (Exception e) when (e is not OperationCanceledException) { return StatusCode(503, new { itemId = item.Id, message = "Item saved; automatic publication status could not be confirmed. Open this item before retrying." }); }
+            }
+            return CreatedAtAction(nameof(GetItem), new { id = item.Id }, item);
+        }
         catch (DomainValidationException ex) { return BadRequest(ex.Message); }
     }
 
     [HttpPut("{id:int}")]
     public async Task<ActionResult<Item>> Update(int id, ItemUpdateRequest request, CancellationToken cancellationToken)
     {
-        try { return (await repository.UpdateAsync(id, request, cancellationToken)) is { } item ? Ok(item) : NotFound(); }
+        try { var item = await repository.UpdateAsync(id, request, cancellationToken); if (item is null) return NotFound(); if (automatic is not null) await automatic.TryReconcileAsync(id, cancellationToken); return Ok(item); }
         catch (DomainValidationException ex) { return BadRequest(ex.Message); }
     }
 
@@ -75,7 +87,7 @@ public sealed class ItemsController(IItemRepository repository) : ControllerBase
     public async Task<ActionResult<Item>> UpdateStatus(int id, StatusUpdateRequest request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Status)) return BadRequest("status is required.");
-        try { return (await repository.UpdateStatusAsync(id, request.Status, cancellationToken)) is { } item ? Ok(item) : NotFound(); }
+        try { var item = await repository.UpdateStatusAsync(id, request.Status, cancellationToken); if (item is null) return NotFound(); if (automatic is not null) await automatic.TryReconcileAsync(id, cancellationToken); return Ok(item); }
         catch (DomainValidationException ex) { return BadRequest(ex.Message); }
     }
 }

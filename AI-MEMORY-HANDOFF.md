@@ -2,9 +2,9 @@
 # AI memory handoff
 
 ## Lock
-- Agent: codex-portal-impl.
-- Since: 2026-11-18T14:19:54+04:00
-- Status: released in this checkpoint. Existing L2/L3 changes remain pending.
+- Agent: claude.
+- Since: 2026-12-04T00:37:01+04:00
+- Status: held. Muhammad asked in chat (2026-12-04) for push, Docker SQL, three-shop SQL support and Vercel deployment, overriding the AGENTS.md hold on Docker/SQL/deploy for this scope.
 
 ## Branch and last commit
 - Necklace fit follow-up predecessor: ba5f524 aligned after fetch and ff-only pull.
@@ -382,6 +382,7 @@ Historical phase-2 checklist:
 - Real browser CORS and cookies.
 
 ## Agent log (newest first)
+- 2026-12-04T00:37:01+04:00 claude: committed all tested work (try-on login flag, separate shop/staff cookies, three demo shops Dubai/Chennai/Bangalore with owners, Shop QR page, INR labels, pre-demo checklist) together with the previously pending L2/L3 work it depends on, at Muhammad's choice. Gates: backend 518 passed/7 skipped, ERP 86, storefront 119, both ng builds. Owner files excluded. Next: one SQL database per shop, Docker SQL flow, Vercel.
 - 2026-11-18T14:20:43+04:00 codex-portal-impl: lowered default necklace placement after camera feedback, verified localhost update and released the Lock.
 - 2026-11-18T14:07:27+04:00 codex-portal-impl: verified the modest necklace raise and bundled code, checkpointed storefront-only files and released the Lock.
 - 2026-11-18T13:51:02+04:00 codex-portal-impl: implemented and verified revision-bound camera trim in ERP and storefront. Tested the exact staged snapshot, preserved owner services and excluded pending L2/L3 work. Lock released.

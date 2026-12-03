@@ -1,5 +1,7 @@
 # Virtual try-on: deploy and test on a phone
 
+> **Update:** the shared owner PIN (`OWNER_PIN`, `X-Owner-Pin`) has been removed. The owner page at `/owner/jewelry` now uses the ERP staff sign in and the `jewelry.manage` permission. Ignore the PIN steps below. They are kept as history of the legacy flow.
+
 Document only. Nothing here has been deployed.
 
 ## Fastest: everything from your phone (no laptop)

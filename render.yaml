@@ -1,7 +1,7 @@
-# Role: Render Blueprint for the .NET API, so it can be deployed from the Render website
-# (phone friendly): New, Blueprint, pick this repo. Secrets are asked for in the Render
-# dashboard (sync: false) and never stored here. Free plan disks are temporary: owner uploads
-# are lost on restart (known limit, see docs/tryon-deploy.md).
+# Role: Render Blueprint for a throwaway .NET API (phone friendly): New, Blueprint, pick this repo.
+# Secrets are asked for in the Render dashboard (sync: false) and never stored here.
+# Free plan disks are temporary: everything below is lost on restart or sleep, including uploads
+# and publish choices. For the supported demo setup use docs/combined-hosting.md instead.
 services:
   - type: web
     name: nbjewel-api
@@ -9,11 +9,14 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     plan: free
-    healthCheckPath: /api/jewelry
+    healthCheckPath: /health/live
     envVars:
-      - key: OWNER_PIN
-        sync: false
       - key: CORS_ORIGINS
         sync: false
+      # The Dockerfile points these at /var/data, which the free plan does not mount.
       - key: JEWELRY_STORAGE_PATH
         value: /tmp/nbjewel-jewelry
+      - key: ITEM_ASSET_STORAGE_PATH
+        value: /tmp/nbjewel-item-assets
+      - key: BUSINESS_STORAGE_PATH
+        value: /tmp/nbjewel-businesses

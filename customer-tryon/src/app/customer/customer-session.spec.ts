@@ -14,8 +14,8 @@ afterEach(() => { http?.verify(); injector?.destroy(); });
 it('resumes the pending intent only after a customer login with CSRF and cookies', async () => {
   setup(); const { intent } = await guest(); expect(session.prompt()).toBe(true);
   const login = session.authenticate('login', 'sample@example.test', 'synthetic');
-  const token = http.expectOne('http://localhost:5155/api/auth/csrf'); expect(token.request.withCredentials).toBe(true); token.flush({ token: 'test-token' }); await Promise.resolve();
-  const request = http.expectOne('http://localhost:5155/api/auth/login'); expect(request.request.headers.get('X-CSRF-TOKEN')).toBe('test-token'); expect(request.request.withCredentials).toBe(true);
+  const token = http.expectOne('http://localhost:5155/api/auth/csrf'); expect(token.request.withCredentials).toBe(true); expect(token.request.headers.get('X-NB-Session')).toBe('shop'); token.flush({ token: 'test-token' }); await Promise.resolve();
+  const request = http.expectOne('http://localhost:5155/api/auth/login'); expect(request.request.headers.get('X-CSRF-TOKEN')).toBe('test-token'); expect(request.request.withCredentials).toBe(true); expect(request.request.headers.get('X-NB-Session')).toBe('shop');
   request.flush({ id: 'customer-1', email: 'sample@example.test', accountType: 'customer' }); await login;
   expect(await intent).toBe(true); expect(session.prompt()).toBe(false);
 });

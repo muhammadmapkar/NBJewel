@@ -33,5 +33,7 @@ export class PortalAdminService {
   publish(slug: string, revision: number): Observable<PortalDraft> { return this.http.post<PortalDraft>(this.root(slug) + '/publish', { revision }); }
   offline(slug: string, revision: number): Observable<PortalDraft> { return this.http.post<PortalDraft>(this.root(slug) + '/offline', { revision }); }
   upload(slug: string, file: File): Observable<{ id: string }> { const body = new FormData(); body.set('file', file); return this.http.post<{ id: string }>(this.root(slug) + '/assets', body); }
+  // The public address customers use. The Shop QR page encodes this same link.
+  shopUrl(slug: string): string { this.root(slug); if (!this.storefront) throw new Error('Shop address is unavailable.'); return `${this.storefront}/shops/${slug}`; }
   previewUrl(slug: string): string { this.root(slug); if (!this.storefront) throw new Error('Preview address is unavailable.'); return `${this.storefront}/shops/${slug}/preview`; }
 }

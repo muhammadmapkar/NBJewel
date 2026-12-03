@@ -57,6 +57,7 @@ import { detectCameraTrimPercent, isCameraTrimPercent, MAX_CAMERA_TRIM_PERCENT }
       @if (aiNotice()) { <p class="hint" role="status">{{ aiNotice() }}</p> }
       <label>Description <textarea [(ngModel)]="description" maxlength="4000" [disabled]="busy() || !canUpload()"></textarea></label>
       <label>Collection <input [(ngModel)]="collection" maxlength="100" [disabled]="busy() || !canUpload()" /></label>
+      <label><input type="checkbox" [(ngModel)]="tryOnRequiresLogin" [disabled]="busy() || !canUpload()" /> Exclusive piece: customers must sign in to try it on</label>
       <div class="toolbar">
         <button type="button" [disabled]="busy() || !canUpload() || !description.trim()" (click)="saveCopy()">Save storefront details</button>
         <label><input type="checkbox" [(ngModel)]="reviewChecked" [disabled]="busy() || !canManage() || asset()?.state !== 'ready' || !reviewablePreview()" /> I checked this preview's visual quality</label>
@@ -118,7 +119,7 @@ export class StorefrontPanelComponent implements OnDestroy {
     const asset = this.asset(); const trim = this.cameraTrim();
     return asset && asset.height > 0 && trim !== null ? asset.width / (asset.height * (1 - trim / 100)) : null;
   });
-  description = ''; collection = ''; reviewChecked = false;
+  description = ''; collection = ''; tryOnRequiresLogin = false; reviewChecked = false;
   readonly canUpload = computed(() => { const u = this.auth.identity(); return u?.accountType === 'erp' && u.allStores && ['items.read', 'items.write', 'prices.read', 'status.read'].every(p => u.permissions.includes(p)); });
   readonly canManage = computed(() => this.canUpload() && this.auth.identity()!.permissions.includes('knowledge.manage'));
   readonly ready = computed(() => publicationReady(this.saved() ?? this.item(), this.asset(), this.categoryName()));
@@ -127,7 +128,7 @@ export class StorefrontPanelComponent implements OnDestroy {
   private clearPreview(): void { const value = this.preview(); if (value) URL.revokeObjectURL(value); this.preview.set(null); this.cameraTrim.set(null); this.baselineTrim.set(null); }
   load(): void {
     const generation = ++this.generation; this.analysis++; this.analyzing.set(false);
-    const item = this.saved() ?? this.item(); this.description = item.storefront?.description ?? ''; this.collection = item.storefront?.collection ?? '';
+    const item = this.saved() ?? this.item(); this.description = item.storefront?.description ?? ''; this.collection = item.storefront?.collection ?? ''; this.tryOnRequiresLogin = item.storefront?.tryOnRequiresLogin === true;
     this.error.set(''); this.reviewChecked = false; this.clearPreview();
     forkJoin({ asset: this.api.asset(item.id), publication: this.canManage() ? this.api.state(item.id) : of({ published: false }) }).subscribe({
       next: result => { if (generation !== this.generation || item.id !== this.item().id) return; this.asset.set(result.asset); this.published.set(result.publication.published); if (result.asset?.state === 'ready') this.api.preview(item.id, result.asset.revisionId).subscribe({ next: blob => { if (generation === this.generation && item.id === this.item().id) this.preview.set(URL.createObjectURL(blob)); }, error: e => { if (generation === this.generation) this.error.set(errorMessage(e)); } }); },
@@ -186,7 +187,7 @@ export class StorefrontPanelComponent implements OnDestroy {
   }
   saveCopy(): void {
     const item = this.saved() ?? this.item();
-    this.run(this.api.saveCopy(item, { ...item.storefront, description: this.description, collection: this.collection, isSample: item.storefront?.isSample ?? true }), 'Storefront details saved.', value => { this.saved.set(value as Item); this.itemSaved.emit(value as Item); });
+    this.run(this.api.saveCopy(item, { ...item.storefront, description: this.description, collection: this.collection, tryOnRequiresLogin: this.tryOnRequiresLogin, isSample: item.storefront?.isSample ?? true }), 'Storefront details saved.', value => { this.saved.set(value as Item); this.itemSaved.emit(value as Item); });
   }
   approve(): void { if (this.reviewChecked && this.asset() && this.reviewablePreview()) this.run(this.api.review(this.item().id, this.asset()!.revisionId), 'Preview quality approval saved.'); }
   publish(): void { if (this.ready() && this.asset() && this.reviewablePreview()) this.run(this.api.publish(this.item().id, this.asset()!.revisionId), 'Item published.'); }

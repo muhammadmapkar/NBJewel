@@ -1,5 +1,6 @@
 // Role: Checks read-only core data access and durable storage availability without requiring AI, rates or email providers.
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using NbJewel.Api.Businesses;
 using NbJewel.Api.Identity;
 using NbJewel.Api.Knowledge;
@@ -38,6 +39,18 @@ public sealed class CoreReadiness(IServiceProvider services, IConfiguration conf
             _ = await partition.Items.GetCategoriesAsync(ct);
             _ = await partition.Items.GetLatestRatesAsync(ct);
             _ = await partition.Assets.GetAsync(1, ct);
+            if (string.Equals(configuration["Repository:Provider"], "Sql", StringComparison.OrdinalIgnoreCase))
+            {
+                await using var connection = new SqlConnection(configuration["NBJEWEL_SQL_CONNECTION"]);
+                await connection.OpenAsync(ct);
+                await using (var locations = new SqlCommand("SELECT TOP (1) StoreId,Latitude,Longitude,IsSample,ErpEnabled,InventorySyncedAt,ImagesSyncedAt FROM dbo.StorefrontLocation", connection))
+                await using (var rows = await locations.ExecuteReaderAsync(ct)) { while (await rows.ReadAsync(ct)) { } }
+                if (configuration.GetValue<bool>("AutoPublication:Enabled"))
+                {
+                    await using var intents = new SqlCommand("SELECT TOP (1) ItemId,BusinessId,Enabled,AuthorId,Generation,UpdatedAt FROM dbo.AiProductPublicationIntents", connection);
+                    await using var rows = await intents.ExecuteReaderAsync(ct); while (await rows.ReadAsync(ct)) { }
+                }
+            }
             return true;
         }
         catch (Exception) { return false; }

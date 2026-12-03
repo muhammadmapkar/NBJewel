@@ -21,7 +21,7 @@ The explicit development bootstrap is `dotnet run --project backend/NbJewel.Api 
 | Verify email | `POST /api/auth/confirm-email` with userId/token; CSRF protected |
 | Resend | `POST /api/auth/resend-verification` with email; generic response and throttling |
 
-Mutations require the matching `X-CSRF-TOKEN`. Authentication uses HttpOnly cookies; the UI stores no bearer token or password in browser storage. Production cookies require HTTPS. SameSite Strict assumes same-site browser/API deployment; a different cross-site deployment needs explicit review rather than merely enabling credentials or broadening CORS. Login and registration are throttled; account lockout is additional protection.
+Mutations require the matching `X-CSRF-TOKEN`. Authentication uses HttpOnly cookies; the UI stores no bearer token or password in browser storage. Staff (ERP) and shop customers use separate cookies: `nbjewel.session` for staff and `nbjewel.shop` for customers. The shop sends the header `X-NB-Session: shop` on its auth and customer requests to pick its cookie, so signing in or out on the shop never changes the ERP session in the same browser. The header only picks a cookie; ERP endpoints still require an ERP account. Production cookies require HTTPS. SameSite Strict assumes same-site browser/API deployment; a different cross-site deployment needs explicit review rather than merely enabling credentials or broadening CORS. Login and registration are throttled; account lockout is additional protection.
 
 ## Assumed permission matrix
 Permissions are capabilities, not business roles. No actual NB Jewel role hierarchy has been established.

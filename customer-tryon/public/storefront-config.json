@@ -1,5 +1,6 @@
 {
   "_role": "Nonsecret backend address for the single ERP catalog, store directory and customer portal. Missing API configuration shows an error, never bundled products.",
   "apiBaseUrl": "http://localhost:5155",
-  "portalApiBaseUrl": "http://localhost:5155"
+  "portalApiBaseUrl": "http://localhost:5155",
+  "maxRateAgeDays": 3
 }

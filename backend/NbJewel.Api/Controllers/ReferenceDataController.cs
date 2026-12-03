@@ -21,6 +21,13 @@ public sealed class ReferenceDataController(IItemRepository repository) : Contro
     public async Task<ActionResult<IReadOnlyList<Design>>> GetDesigns(CancellationToken cancellationToken) => Ok(await repository.GetDesignsAsync(cancellationToken));
     [HttpGet("metal-rates/latest")]
     public async Task<ActionResult<IReadOnlyList<MetalRate>>> GetLatestRates(CancellationToken cancellationToken) => Ok(await repository.GetLatestRatesAsync(cancellationToken));
+    // Staff enter today's rate here. Every price recalculates from the newest rate, so the shop changes on its next read.
+    [HttpPost("metal-rates")]
+    public async Task<ActionResult<MetalRate>> AddRate(MetalRateRequest request, CancellationToken cancellationToken)
+    {
+        try { return Created("/api/metal-rates/latest", await repository.AddRateAsync(request, cancellationToken)); }
+        catch (DomainValidationException ex) { return BadRequest(new ErrorMessage(ex.Message)); }
+    }
     // Stock rows with fewer than "threshold" units available. The default of 2 is assumed.
     [HttpGet("stock/low")]
     public async Task<ActionResult<IReadOnlyList<StockRecord>>> GetLowStock(int threshold = 2, CancellationToken cancellationToken = default) =>

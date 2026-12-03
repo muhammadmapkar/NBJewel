@@ -1,6 +1,6 @@
 // Role: The bag (/bag): chosen designs with prices and the total, then two ways to buy without
 // online payment: reserve in a store (name, phone, branch, date) or enquire on WhatsApp.
-// Demo only: the reservation stays on this phone and is not sent to the shop (assumed).
+// A reservation is a visit request the shop's staff can see in the ERP. It does not hold stock or take payment.
 
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -56,7 +56,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
         </div> }
 
         @if (catalog.actionEnabled('reservations')) { <form class="reserve" (ngSubmit)="reserve()" #f="ngForm">
-          <h2 class="serif">Reserve in store</h2>
+          <h2 class="serif">Request a store visit</h2>
           <p class="muted">Request a store visit for these designs. The store must confirm availability; no payment or stock hold is made.</p>
           <label>Full name<input name="name" [(ngModel)]="name" required autocomplete="name" /></label>
           <label>Mobile number<input name="phone" [(ngModel)]="phone" required type="tel" inputmode="tel" autocomplete="tel" /></label>
@@ -68,8 +68,8 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
           </label>
           <label>Visit date<input name="date" [(ngModel)]="date" required type="date" [min]="today" /></label>
           @if (error()) { <p class="error">{{ error() }}</p> }
-          <button type="submit" class="btn" [disabled]="store.working()">Reserve {{ items().length }} {{ items().length === 1 ? 'design' : 'designs' }}</button>
-          <p class="muted small">Demo: the reservation is not sent to a real store.</p>
+          <button type="submit" class="btn" [disabled]="store.working()">Request a visit for {{ items().length }} {{ items().length === 1 ? 'design' : 'designs' }}</button>
+          <p class="muted small">The store sees your request and will contact you to confirm. A request does not hold the piece or take payment.</p>
         </form> }
         @if (catalog.actionEnabled('enquiries')) { <a class="btn wa" [href]="whatsapp()" target="_blank" rel="noopener"><ct-icon name="chat" /> Enquire on WhatsApp</a> }
       }

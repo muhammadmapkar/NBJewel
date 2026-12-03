@@ -43,6 +43,27 @@ public class AccountVerificationTests
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/auth/login", credentials)).StatusCode);
     }
     [Fact]
+    public async Task DuplicateEmailGetsTheSameAnswerAsANewOneWhenVerificationIsOn()
+    {
+        await using var baseFactory = new IdentityTestFactory();
+        await using var factory = baseFactory.WithWebHostBuilder(builder => {
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?> { ["AiSecurity:RequireEmailVerification"] = "true" }));
+            builder.ConfigureTestServices(s => { s.RemoveAll<IAccountVerificationSender>(); s.AddSingleton<IAccountVerificationSender>(new FakeSender()); });
+        });
+        using var client = factory.CreateClient();
+        var csrf = await client.GetFromJsonAsync<JsonElement>("/api/auth/csrf");
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", csrf.GetProperty("token").GetString());
+        var credentials = new { email = "twice@example.test", password = "PasswordExample123!" };
+        var first = await client.PostAsJsonAsync("/api/auth/register", credentials);
+        var again = await client.PostAsJsonAsync("/api/auth/register", credentials);
+        Assert.Equal(HttpStatusCode.Accepted, first.StatusCode);
+        Assert.Equal(first.StatusCode, again.StatusCode);
+        Assert.Equal(await first.Content.ReadAsStringAsync(), await again.Content.ReadAsStringAsync());
+        // A weak password is still refused, for new and existing emails alike.
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/auth/register", new { email = "twice@example.test", password = "short" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/auth/register", new { email = "fresh@example.test", password = "short" })).StatusCode);
+    }
+    [Fact]
     public async Task MissingSenderRejectsRegistrationBeforeAccountCreation()
     {
         await using var baseFactory = new IdentityTestFactory();

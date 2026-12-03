@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { Product } from '../catalog/catalog.models';
 import { CatalogService } from '../catalog/catalog.service';
 import { StoreService } from '../catalog/store.service';
+import { CustomerSession } from '../customer/customer-session';
 import { IconComponent } from './icon.component';
 
 @Component({
@@ -25,7 +26,7 @@ import { IconComponent } from './icon.component';
         <a class="name serif" [routerLink]="catalog.link('p', p.id)" [queryParams]="catalog.linkParams()">{{ p.name }}</a>
         <span class="meta">{{ p.purity }} {{ p.metal }} · {{ p.grossWeight }} g</span>
         @if (catalog.showPrices()) { <span class="price">{{ catalog.money(total()) }}</span> }
-        @if (catalog.actionEnabled('tryOn')) { <a class="btn try" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> Try on</a> }
+        @if (catalog.actionEnabled('tryOn')) { <a class="btn try" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : 'Try on' }}</a> }
       </div>
     </article>
   `,
@@ -33,8 +34,8 @@ import { IconComponent } from './icon.component';
     :host { display: block; min-width: 0; }
     .card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
     /* Out-of-flow images cannot stretch the frame when source dimensions differ. */
-    .pic { position: relative; width: 100%; aspect-ratio: 4 / 5; flex: none; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff 0%, var(--cream) 75%); }
-    .pic img { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); object-fit: contain; filter: drop-shadow(0 6px 10px rgba(80, 50, 10, 0.18)); }
+    .pic { position: relative; width: 100%; aspect-ratio: 1 / 1; flex: none; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff 0%, var(--cream) 75%); }
+    .pic img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; filter: drop-shadow(0 6px 10px rgba(80, 50, 10, 0.18)); }
     .badge { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: var(--gold-soft); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
     .badge.new { background: var(--gold); color: #fff; }
     .heart { position: absolute; top: 6px; right: 6px; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,0.85); color: var(--maroon); }
@@ -50,6 +51,7 @@ import { IconComponent } from './icon.component';
 export class ProductCardComponent {
   readonly catalog = inject(CatalogService);
   readonly store = inject(StoreService);
+  readonly session = inject(CustomerSession);
   readonly product = input.required<Product>();
   readonly total = computed(() => this.catalog.price(this.product()).total);
 }

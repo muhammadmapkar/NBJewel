@@ -98,7 +98,7 @@ type Group = Exclude<keyof Filters, 'collections'>;
     .sort select { border: 0; background: transparent; font: inherit; color: var(--maroon); font-weight: 600; max-width: 150px; }
     .active { margin: 6px 0; }
     .count-line { margin: 8px 0 12px; color: var(--muted); font-size: 13px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
     .empty { padding: 30px 0; text-align: center; color: var(--muted); }
     .link { border: 0; background: none; color: var(--maroon); font-weight: 600; text-decoration: underline; padding: 0; }
     .foot { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12px; }
