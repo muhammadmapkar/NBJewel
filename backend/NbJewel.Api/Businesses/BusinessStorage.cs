@@ -1,5 +1,6 @@
-// Role: Resolves assumed per-business Sample partitions and pins every existing SQL adapter to the sole demo business.
+// Role: Resolves per-business partitions. Sample mode uses one folder per shop; SQL mode uses one database per shop.
 using System.Collections.Concurrent;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using NbJewel.Api.Jewelry;
 using NbJewel.Api.Knowledge;
@@ -17,9 +18,20 @@ public sealed class BusinessStorage(IConfiguration configuration, IWebHostEnviro
     {
         var provider = configuration["Repository:Provider"];
         if (!string.IsNullOrWhiteSpace(provider) && !string.Equals(provider, "Sample", StringComparison.OrdinalIgnoreCase) && !Sql) throw new InvalidOperationException("Unknown repository provider.");
-        if (Sql && (registry.All.Count != 1 || registry.All[0].Slug != BusinessRegistry.DemoSlug)) throw new InvalidOperationException("SQL mode supports exactly nb-jewel-demo. Multi-business requires Sample mode.");
         if (Sql && string.IsNullOrWhiteSpace(configuration["NBJEWEL_SQL_CONNECTION"])) throw new InvalidOperationException("SQL repository connection is not configured.");
     }
+    // The demo shop keeps the configured database. Every other shop gets its own database with the same tables,
+    // named after the demo one, for example NBJewelDemo_nb_jewel_dubai. Its rows can never mix with another shop's.
+    public static string ShopDatabase(string demoDatabase, string slug) => slug == BusinessRegistry.DemoSlug ? demoDatabase : $"{demoDatabase}_{slug.Replace('-', '_')}";
+    public static string ShopConnection(string connection, string slug)
+    {
+        var builder = new SqlConnectionStringBuilder(connection);
+        if (string.IsNullOrWhiteSpace(builder.InitialCatalog)) throw new InvalidOperationException("SQL connections need a database name.");
+        builder.InitialCatalog = ShopDatabase(builder.InitialCatalog, slug);
+        return builder.ConnectionString;
+    }
+    // Catalog, image assets, store locations and publication intents.
+    public string SqlConnection(Business business) => ShopConnection(configuration["NBJEWEL_SQL_CONNECTION"]!, business.Slug);
     public string Root(Business business)
     {
         if (registry.Find(business.Slug) != business) throw new InvalidOperationException("Unknown business partition.");
@@ -35,22 +47,25 @@ public sealed class BusinessStorage(IConfiguration configuration, IWebHostEnviro
     public BusinessPartition For(Business business)
     {
         Validate();
-        if (registry.Find(business.Slug) != business || (Sql && business.Slug != BusinessRegistry.DemoSlug)) throw new InvalidOperationException("Business partition unavailable.");
+        if (registry.Find(business.Slug) != business) throw new InvalidOperationException("Business partition unavailable.");
         return partitions.GetOrAdd(business.Slug, _ => new Lazy<BusinessPartition>(() => Create(business))).Value;
     }
     private BusinessPartition Create(Business business)
     {
         var options = business.Slug == BusinessRegistry.DemoSlug ? defaults.Value : defaults.Value with { StoragePath = Path.Combine(Root(business), "item-assets") };
-        IItemRepository items = Sql ? new SqlItemRepository(configuration["NBJEWEL_SQL_CONNECTION"]!) : new SampleItemRepository(SampleDirectory(business), options, allowEmpty: business.Slug != BusinessRegistry.DemoSlug);
-        IItemImageAssetRepository assets = Sql ? new SqlItemImageAssetRepository(new DbContextOptionsBuilder<ItemAssetDatabase>().UseSqlServer(configuration["NBJEWEL_SQL_CONNECTION"]).Options) : new FileItemImageAssetRepository(options);
+        IItemRepository items = Sql ? new SqlItemRepository(SqlConnection(business)) : new SampleItemRepository(SampleDirectory(business), options, allowEmpty: business.Slug != BusinessRegistry.DemoSlug);
+        IItemImageAssetRepository assets = Sql ? new SqlItemImageAssetRepository(new DbContextOptionsBuilder<ItemAssetDatabase>().UseSqlServer(SqlConnection(business)).Options) : new FileItemImageAssetRepository(options);
         return new(items, assets, options, new FileProductPublicationStore(options), new ItemCutoutPipeline(items, assets, options));
     }
     public KnowledgeDatabase Knowledge(DbContextOptions<KnowledgeDatabase> original, Business business)
     {
         Validate();
-        if (registry.Find(business.Slug) != business || (Sql && business.Slug != BusinessRegistry.DemoSlug)) throw new InvalidOperationException("Business partition unavailable.");
-        return business.Slug == BusinessRegistry.DemoSlug ? new(original)
-            : new(new DbContextOptionsBuilder<KnowledgeDatabase>().UseInMemoryDatabase(databasePrefix + ":" + business.Slug).Options);
+        if (registry.Find(business.Slug) != business) throw new InvalidOperationException("Business partition unavailable.");
+        if (business.Slug == BusinessRegistry.DemoSlug) return new(original);
+        var platform = configuration["AI_PLATFORM_CONNECTION"] ?? configuration["NBJEWEL_IDENTITY_CONNECTION"];
+        return new(Sql && !string.IsNullOrWhiteSpace(platform)
+            ? new DbContextOptionsBuilder<KnowledgeDatabase>().UseSqlServer(ShopConnection(platform, business.Slug)).Options
+            : new DbContextOptionsBuilder<KnowledgeDatabase>().UseInMemoryDatabase(databasePrefix + ":" + business.Slug).Options);
     }
     public static Business Current(IServiceProvider services)
     {

@@ -40,12 +40,13 @@ public sealed class BusinessSqlBoundaryTests
         Assert.NotNull(new CustomerPortal(scope.ServiceProvider.GetRequiredService<IdentityDatabase>()));
     }
     [Fact]
-    public void SqlStartupRejectsASecondBusinessBeforeAnyDataAccess()
+    public void SqlStartupAcceptsSeveralShops()
     {
         using var factory = new KnowledgeHttpFactory { TestConfiguration = new() {
             ["Repository:Provider"] = "Sql", ["NBJEWEL_SQL_CONNECTION"] = "Server=unused.invalid;Database=model_only;Integrated Security=True",
             ["BUSINESSES_PATH"] = Path.Combine(SampleRepositoryFactory.FindRoot(), "sample-data", "businesses.json") } };
-        var error = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
-        Assert.Contains("SQL mode supports exactly nb-jewel-demo", error.ToString());
+        // Each shop gets its own database (see ShopDatabaseTests), so a multi-shop registry now starts in SQL mode.
+        using var client = factory.CreateClient();
+        Assert.NotNull(client);
     }
 }

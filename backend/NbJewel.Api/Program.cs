@@ -26,7 +26,9 @@ if (args.Contains("--setup-db"))
     var root = Directory.GetCurrentDirectory();
     while (root is not null && !File.Exists(Path.Combine(root, "docs", "item_catalog_schema.sql"))) root = Directory.GetParent(root)?.FullName;
     if (root is null) { Console.Error.WriteLine("Run this from inside the repository so docs/item_catalog_schema.sql can be found."); return 1; }
-    await SqlDatabaseSetup.RunAsync(connection, Path.Combine(root, "docs", "item_catalog_schema.sql"), Path.Combine(root, "sample-data"), reset: args.Contains("--reset"), reseed: false, Console.WriteLine);
+    // --all-shops builds one complete database per shop (catalog, login and assistant tables) for the Docker SQL demo.
+    if (args.Contains("--all-shops")) await SqlDatabaseSetup.RunAllShopsAsync(connection, root, reset: args.Contains("--reset"), Console.WriteLine);
+    else await SqlDatabaseSetup.RunAsync(connection, Path.Combine(root, "docs", "item_catalog_schema.sql"), Path.Combine(root, "sample-data"), reset: args.Contains("--reset"), reseed: false, Console.WriteLine);
     return 0;
 }
 
@@ -39,7 +41,7 @@ if (args.Contains("--identity-schema"))
     return 0;
 }
 
-var credentialCommand = args.Contains("--bootstrap-identity") || args.Contains("--reset-owner-password");
+var credentialCommand = args.Contains("--bootstrap-identity") || args.Contains("--reset-owner-password") || args.Contains("--bootstrap-shop-owners");
 var privateRuntime = credentialCommand;
 try
 {
@@ -220,6 +222,7 @@ app.Services.GetRequiredService<BusinessStorage>().Validate();
 app.ConfigureSampleIdentityRuntime();
 if (args.Contains("--bootstrap-identity")) return await IdentitySetup.BootstrapAsync(app);
 if (args.Contains("--reset-owner-password")) return await IdentitySetup.ResetOwnerPasswordAsync(app);
+if (args.Contains("--bootstrap-shop-owners")) return await IdentitySetup.BootstrapShopOwnersAsync(app);
 if (PublicDemoSetup.Enabled(app.Configuration))
 {
     using var scope = app.Services.CreateScope();

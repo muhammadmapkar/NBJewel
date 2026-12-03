@@ -86,24 +86,12 @@ public sealed class BusinessContextTests
         Assert.Equal(allowed, ProvisioningCommand.Allowed(config, new Microsoft.Extensions.Hosting.Internal.HostingEnvironment { EnvironmentName = environment }));
     }
     [Fact]
-    public async Task SqlMembershipIsImplicitAndNeedsNoNewTableOrConnection()
+    public void SqlMembershipLivesInTheBusinessMembershipsTable()
     {
-        await using var factory = new IdentityTestFactory();
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Repository:Provider"] = "Sql" }).Build();
+        // Several shops share one login database; dbo.BusinessMemberships says which shop each staff account belongs to.
         using var db = new IdentityDatabase(new DbContextOptionsBuilder<IdentityDatabase>().UseSqlServer("Server=unused.invalid;Database=model_only;Integrated Security=True").Options);
-        var registry = factory.Services.GetRequiredService<BusinessRegistry>();
-        using var services = new ServiceCollection().AddSingleton(db).AddSingleton<IConfiguration>(config)
-            .AddSingleton(registry).AddScoped<BusinessMemberships>().AddScoped<BusinessContext>()
-            .AddScoped<IPermissionAdapter, DatabasePermissionAdapter>().AddSingleton(new IdentityAvailability(true))
-            .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-        using var sqlScope = services.CreateScope();
-        Assert.NotNull(sqlScope.ServiceProvider.GetRequiredService<BusinessContext>());
-        var members = sqlScope.ServiceProvider.GetRequiredService<BusinessMemberships>();
-        Assert.Equal("owner", (await members.ResolveAsync(new("u", "", "erp", [], [], true), default))!.Role);
-        Assert.Equal("staff", (await members.ResolveAsync(new("u", "", "erp", [], [1], false), default))!.Role);
-        Assert.Null(await members.ResolveAsync(new("u", "", "customer", [], [], true), default));
-        await members.MigrateAsync(default);
-        Assert.Null(db.Model.FindEntityType(typeof(BusinessMembership)));
-        Assert.DoesNotContain("BusinessMembership", db.Database.GenerateCreateScript());
+        Assert.Equal("BusinessMemberships", db.Model.FindEntityType(typeof(BusinessMembership))!.GetTableName());
+        Assert.Contains("CREATE TABLE [BusinessMemberships]", db.Database.GenerateCreateScript());
+        Assert.Contains("CREATE TABLE dbo.BusinessMemberships", File.ReadAllText(Path.Combine(SampleRepositoryFactory.FindRoot(), "docs", "business-membership-schema.sql")));
     }
 }

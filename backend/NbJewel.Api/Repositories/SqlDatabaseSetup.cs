@@ -44,6 +44,47 @@ public static class SqlDatabaseSetup
         else log($"Database already holds {itemCount} items, seed skipped. Use --reset to reload the sample data.");
     }
 
+    // Builds one complete database per shop listed in sample-data/businesses.json, for the Docker SQL demo.
+    // The demo shop keeps the configured database name and also holds the login tables; other shops get <name>_<slug>.
+    public static async Task RunAllShopsAsync(string connectionString, string root, bool reset, Action<string> log, CancellationToken cancellationToken = default)
+    {
+        var docs = Path.Combine(root, "docs");
+        var data = Path.Combine(root, "sample-data");
+        using var registry = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(data, "businesses.json"), cancellationToken));
+        foreach (var slug in registry.RootElement.EnumerateArray().Select(x => x.GetProperty("slug").GetString()!))
+        {
+            var demo = slug == Businesses.BusinessRegistry.DemoSlug;
+            var folder = demo ? data : Path.Combine(data, "businesses", slug);
+            if (!File.Exists(Path.Combine(folder, "items.json"))) { log($"Skipped {slug}: it has no sample data."); continue; }
+            var connection = Businesses.BusinessStorage.ShopConnection(connectionString, slug);
+            await RunAsync(connection, Path.Combine(docs, "item_catalog_schema.sql"), folder, reset, reseed: false, log, cancellationToken);
+            await using var sql = new SqlConnection(connection);
+            await sql.OpenAsync(cancellationToken);
+            // Each file is additive and is skipped once its first table exists. Login tables are only used in the demo database.
+            var files = new List<(string Table, string File)> { ("AspNetUsers", "sql-demo-schema.sql"), ("AiProductPublicationIntents", "automatic-publication-schema.sql") };
+            if (demo) files.Add(("BusinessMemberships", "business-membership-schema.sql"));
+            foreach (var (table, file) in files)
+                if (await ScalarAsync(sql, $"SELECT CASE WHEN OBJECT_ID(N'dbo.{table}', N'U') IS NULL THEN 0 ELSE 1 END", cancellationToken) == 0) // table comes from the fixed list above
+                { await ApplySchemaAsync(sql, Path.Combine(docs, file), cancellationToken); log($"Applied {file} to {sql.Database}."); }
+            if (await ScalarAsync(sql, "SELECT COUNT(*) FROM dbo.StorefrontLocation", cancellationToken) == 0)
+                await SeedLocationsAsync(sql, Path.Combine(folder, "store-locations.json"), cancellationToken);
+            log($"{slug} is ready in database {sql.Database}.");
+        }
+    }
+
+    // Map pins for the shop's ERP stores. Only rows whose store exists in dbo.Store are added.
+    private static async Task SeedLocationsAsync(SqlConnection connection, string path, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(path)) return;
+        using var json = JsonDocument.Parse(await File.ReadAllTextAsync(path, cancellationToken));
+        foreach (var row in json.RootElement.EnumerateArray())
+        {
+            if (row.GetProperty("source").GetString() != "erp" || !int.TryParse(row.GetProperty("id").GetString(), out var store)) continue;
+            await ExecAsync(connection, null, "IF EXISTS (SELECT 1 FROM dbo.Store WHERE StoreId = @store) INSERT dbo.StorefrontLocation (StoreId, Latitude, Longitude, IsSample, ErpEnabled) VALUES (@store, @lat, @lng, 1, 1)",
+                [P("@store", store), P("@lat", row.GetProperty("latitude").GetDouble()), P("@lng", row.GetProperty("longitude").GetDouble())], cancellationToken);
+        }
+    }
+
     // Drops the whole database. Used by --reset and by the tests (which only ever touch their own test database).
     public static async Task DropDatabaseAsync(string connectionString, CancellationToken cancellationToken = default)
     {

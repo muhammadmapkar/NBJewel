@@ -39,7 +39,7 @@ public sealed class StoreDirectory(IConfiguration configuration, IItemRepository
     }
     private async Task<StoreLocation[]> SqlLocations(CancellationToken ct)
     {
-        await using var connection = new SqlConnection(configuration["NBJEWEL_SQL_CONNECTION"]);
+        await using var connection = new SqlConnection(storage is not null && business?.Business is { } shop ? storage.SqlConnection(shop) : configuration["NBJEWEL_SQL_CONNECTION"]);
         await connection.OpenAsync(ct);
         await using var command = new SqlCommand("SELECT TOP (101) s.StoreId,s.Name,COALESCE(s.City,N'Unknown'),l.Latitude,l.Longitude,l.IsSample,l.ErpEnabled,l.InventorySyncedAt,l.ImagesSyncedAt FROM dbo.Store s JOIN dbo.StorefrontLocation l ON s.StoreId=l.StoreId ORDER BY s.StoreId", connection);
         await using var reader = await command.ExecuteReaderAsync(ct);

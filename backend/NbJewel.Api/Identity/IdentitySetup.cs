@@ -109,6 +109,34 @@ public static class IdentitySetup
         { Console.Error.WriteLine("Owner reset failed. Check private SQL configuration locally."); return 1; }
     }
 
+    // Local CLI only: creates one owner per shop from ShopOwners:{n}:Slug/Email/Password (scripts/run-sql-demo.py passes them).
+    // An existing account is never changed or elevated; it is reported and skipped.
+    public static async Task<int> BootstrapShopOwnersAsync(WebApplication app)
+    {
+        if (!OwnerCommandAllowed(app.Configuration, app.Environment)) return 1;
+        var owners = app.Configuration.GetSection("ShopOwners").GetChildren()
+            .Select(x => new SampleOwner(x["Slug"] ?? "", x["Email"] ?? "", x["Password"] ?? "")).ToArray();
+        var registry = app.Services.GetRequiredService<BusinessRegistry>();
+        if (owners.Length == 0 || owners.Any(x => registry.Find(x.Slug) is null || !System.Net.Mail.MailAddress.TryCreate(x.Email, out _) || x.Password.Length is < 16 or > 128))
+        { Console.Error.WriteLine("Each shop owner needs a known shop, a valid email and a password of 16 to 128 characters."); return 1; }
+        using var scope = app.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var database = scope.ServiceProvider.GetRequiredService<IdentityDatabase>();
+        var memberships = scope.ServiceProvider.GetRequiredService<BusinessMemberships>();
+        foreach (var owner in owners)
+        {
+            if (await users.FindByEmailAsync(owner.Email) is not null) { Console.WriteLine($"Owner for {owner.Slug} already exists, left unchanged."); continue; }
+            var user = new ApplicationUser { Email = owner.Email, UserName = owner.Email, AccountType = "erp", AllStores = true, EmailConfirmed = true };
+            if (!(await users.CreateAsync(user, owner.Password)).Succeeded) { Console.Error.WriteLine("A shop owner failed Identity validation."); return 1; }
+            foreach (var permission in BusinessMemberships.OwnerPermissions)
+                database.PermissionGrants.Add(new PermissionGrant { UserId = user.Id, Permission = permission });
+            await database.SaveChangesAsync();
+            await memberships.AssignAsync(user.Id, owner.Slug, "owner", default);
+            Console.WriteLine($"Created owner for {owner.Slug}.");
+        }
+        return 0;
+    }
+
     public static bool OwnerCommandAllowed(IConfiguration configuration, IHostEnvironment environment) =>
         environment.IsDevelopment() &&
         string.Equals(configuration["Repository:Provider"], "Sql", StringComparison.OrdinalIgnoreCase) &&

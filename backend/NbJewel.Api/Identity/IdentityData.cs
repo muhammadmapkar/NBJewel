@@ -41,9 +41,10 @@ public sealed class IdentityDatabase(DbContextOptions<IdentityDatabase> options)
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        // Assumed Sample membership is memory-only; the existing SQL schema needs no table.
-        if (Database.IsInMemory()) { builder.Entity<BusinessMembership>().HasKey(x => x.UserId); }
-        else builder.Ignore<BusinessMembership>();
+        // Which shop each staff account belongs to. In SQL it is dbo.BusinessMemberships (docs/business-membership-schema.sql).
+        builder.Entity<BusinessMembership>().ToTable("BusinessMemberships").HasKey(x => x.UserId);
+        builder.Entity<BusinessMembership>().Property(x => x.BusinessId).HasMaxLength(40);
+        builder.Entity<BusinessMembership>().Property(x => x.Role).HasMaxLength(20);
         builder.Entity<CustomerPortalRecord>().HasKey(x => x.Id);
         builder.Entity<CustomerPortalRecord>().Property(x => x.Revision).IsConcurrencyToken();
         builder.Entity<CustomerPortalRecord>().HasOne<ApplicationUser>().WithOne().HasForeignKey<CustomerPortalRecord>(x => x.Id);

@@ -9,7 +9,7 @@ public sealed class AutomaticPublicationService(IConfiguration configuration,Bus
 {
     public bool Enabled => configuration.GetValue<bool>("AutoPublication:Enabled");
     private Business Business => context.Business??registry.Find(BusinessRegistry.DemoSlug)!;
-    public IAutomaticPublicationStore Store => storage.Sql ? new SqlAutomaticPublicationStore(configuration["NBJEWEL_SQL_CONNECTION"]!) : storage.For(Business).Publications;
+    public IAutomaticPublicationStore Store => storage.Sql ? new SqlAutomaticPublicationStore(storage.SqlConnection(Business)) : storage.For(Business).Publications;
     public static void Validate(IConfiguration configuration)
     {
         if(!configuration.GetValue<bool>("AutoPublication:Enabled") || !string.Equals(configuration["Repository:Provider"],"Sql",StringComparison.OrdinalIgnoreCase))return;

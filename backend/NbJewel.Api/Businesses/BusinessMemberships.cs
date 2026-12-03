@@ -18,14 +18,17 @@ public sealed class BusinessMemberships(IdentityDatabase database, IConfiguratio
     public async Task<BusinessAccess?> ResolveAsync(AccountAccess access, CancellationToken ct)
     {
         if (access.AccountType != "erp") return null;
-        if (Sql) return new(BusinessRegistry.DemoSlug, registry.Find(BusinessRegistry.DemoSlug)!.Name, access.AllStores ? "owner" : "staff");
-        var member = await database.Set<BusinessMembership>().AsNoTracking().SingleOrDefaultAsync(x => x.UserId == access.Id, ct);
+        BusinessMembership? member;
+        try { member = await database.Set<BusinessMembership>().AsNoTracking().SingleOrDefaultAsync(x => x.UserId == access.Id, ct); }
+        // An older SQL database without dbo.BusinessMemberships keeps its previous rule: every staff account is the demo shop's.
+        catch (Microsoft.Data.SqlClient.SqlException error) when (Sql && error.Number == 208) { member = null; }
+        if (member is null && Sql) return new(BusinessRegistry.DemoSlug, registry.Find(BusinessRegistry.DemoSlug)!.Name, access.AllStores ? "owner" : "staff");
         var business = member is null ? null : registry.Find(member.BusinessId);
         return business is null || member!.Role is not ("owner" or "staff") ? null : new(business.Slug, business.Name, member.Role);
     }
     public async Task AssignAsync(string userId, string slug, string role, CancellationToken ct)
     {
-        if (Sql || registry.Find(slug) is null || role is not ("owner" or "staff")) throw new ArgumentException("Invalid Sample membership.");
+        if (registry.Find(slug) is null || role is not ("owner" or "staff")) throw new ArgumentException("Invalid membership.");
         if (!await database.Users.AnyAsync(x => x.Id == userId && x.AccountType == "erp", ct)) throw new ArgumentException("Only staff may hold a membership.");
         var existing = await database.Set<BusinessMembership>().SingleOrDefaultAsync(x => x.UserId == userId, ct);
         if (existing is not null) { if (existing.BusinessId != slug || existing.Role != role) throw new ArgumentException("Staff already has a membership."); return; }
