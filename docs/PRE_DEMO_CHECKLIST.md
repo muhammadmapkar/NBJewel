@@ -1,7 +1,7 @@
 <!-- Role: Short checklist to run through before each live manager demo, based on a full local test run on 2026-12-04. -->
 # Pre-demo checklist
 
-Run this about 30 minutes before the demo. Use `docs/DEMO_USAGE_SCRIPT.md` for the click-by-click demo itself.
+Run this about 30 minutes before the demo. Use `docs/DEMO_TEST_GUIDE.md` for the three-shop SQL and Vercel walkthrough with all links, and `docs/DEMO_USAGE_SCRIPT.md` for the click-by-click demo.
 
 ## 1. Setup (do these or the demo looks broken)
 

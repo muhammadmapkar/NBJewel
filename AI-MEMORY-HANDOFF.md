@@ -4,7 +4,7 @@
 ## Lock
 - Agent: claude.
 - Since: 2026-12-04T00:37:01+04:00
-- Status: held. Muhammad asked in chat (2026-12-04) for push, Docker SQL, three-shop SQL support and Vercel deployment, overriding the AGENTS.md hold on Docker/SQL/deploy for this scope.
+- Status: released 2026-12-04 by the commit containing this line. Muhammad's chat override (push, Docker SQL, three-shop SQL, Vercel) covered that scope only.
 
 ## Branch and last commit
 - Necklace fit follow-up predecessor: ba5f524 aligned after fetch and ff-only pull.
@@ -383,6 +383,7 @@ Historical phase-2 checklist:
 
 ## Agent log (newest first)
 - 2026-12-04T00:37:01+04:00 claude: committed all tested work (try-on login flag, separate shop/staff cookies, three demo shops Dubai/Chennai/Bangalore with owners, Shop QR page, INR labels, pre-demo checklist) together with the previously pending L2/L3 work it depends on, at Muhammad's choice. Gates: backend 518 passed/7 skipped, ERP 86, storefront 119, both ng builds. Owner files excluded. Next: one SQL database per shop, Docker SQL flow, Vercel.
+- 2026-12-04T10:00:00+04:00 claude: three-shop SQL verified live in Docker (nbjewel-sql-demo, 1434): 4 shop databases, 3 owners in NBJewelDemo.dbo.BusinessMemberships, photos published, Setup ready. Fixed: SQL launcher now sets BUSINESSES_PATH; SQL rate insert keeps the shop's currency (INR stayed AED before). Launcher falls back to a Cloudflare quick tunnel when ngrok is not signed in (ngrok token is invalid). Vercel nb-jewel: production branch now feature/customer-storefront, env NBJEWEL_PUBLIC_ORIGIN, NBJEWEL_ERP_UPSTREAM, NBJEWEL_API_UPSTREAM (trycloudflare address, changes per run). Hosted check: 3 shops 200, INR/AED right, flags right, ERP save to SQL to hosted site round trip passed. Backend 520 passed/7 skipped. Guide: docs/DEMO_TEST_GUIDE.md. Not checked: hosted ERP browser sign-in, camera on phone.
 - 2026-11-18T14:20:43+04:00 codex-portal-impl: lowered default necklace placement after camera feedback, verified localhost update and released the Lock.
 - 2026-11-18T14:07:27+04:00 codex-portal-impl: verified the modest necklace raise and bundled code, checkpointed storefront-only files and released the Lock.
 - 2026-11-18T13:51:02+04:00 codex-portal-impl: implemented and verified revision-bound camera trim in ERP and storefront. Tested the exact staged snapshot, preserved owner services and excluded pending L2/L3 work. Lock released.
