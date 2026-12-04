@@ -104,7 +104,9 @@ SELECT u.Email, c.Json FROM NBJewelDemo.dbo.CustomerPortals c JOIN NBJewelDemo.d
 
 ## Hosted version (Vercel)
 
-`python3 scripts/run-sql-demo.py --public` does the same setup. It then serves the API in public demo mode on `127.0.0.1:5157` and opens an ngrok tunnel. Vercel's `nb-jewel` project forwards `/api` to that tunnel, so the hosted ERP and shops use these same Docker databases. Keep the Mac awake and the terminal open during the demo.
+`python3 scripts/run-sql-demo.py --public` does the same setup. It then serves the API in public demo mode on `127.0.0.1:5157` and opens a tunnel: ngrok if it is signed in, otherwise a free Cloudflare quick tunnel (`brew install cloudflared`, no account). Vercel's `nb-jewel` project forwards `/api` to that tunnel, so the hosted ERP and shops use these same Docker databases. Keep the Mac awake and the terminal open during the demo.
+
+A Cloudflare quick tunnel gets a new address on every run. After each run, copy the `Tunnel:` address from the terminal into Vercel, project `nb-jewel`, Settings, Environment Variables, `NBJEWEL_API_UPSTREAM`, then redeploy. A signed-in ngrok with `--ngrok-url` keeps one address.
 
 ## Limits
 

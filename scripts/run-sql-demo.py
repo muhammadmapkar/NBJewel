@@ -8,7 +8,9 @@ import base64
 import importlib.util
 import json
 import os
+import re
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -98,6 +100,22 @@ def start_tunnel(url):
         except OSError:
             pass
     stop(tunnel)
+    return cloudflare_tunnel()
+
+
+def cloudflare_tunnel():
+    """No-account fallback when ngrok is not signed in: a Cloudflare quick tunnel. Its address changes every run."""
+    if not shutil.which("cloudflared"):
+        return None, None
+    log = Path(os.environ.get("TMPDIR", "/tmp")) / "nbjewel-cloudflared.log"
+    tunnel = subprocess.Popen(["cloudflared", "tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:5157", "--http-host-header", "127.0.0.1"],
+                              stdout=subprocess.DEVNULL, stderr=log.open("w"))
+    for _ in range(30):
+        time.sleep(1)
+        found = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", log.read_text(errors="ignore"))
+        if found:
+            return tunnel, found.group(0)
+    stop(tunnel)
     return None, None
 
 
@@ -171,7 +189,7 @@ def main():
             site = f"{PUBLIC_ORIGIN}/shops/{slug}" if args.public else f"http://localhost:4300/shops/{slug}"
             print(f"\n{shop['name']} ({shop['currency']})\n  Owner email:    {email}\n  Owner password: {password}\n  Shop website:   {site}\n  Setup:          {result}", flush=True)
         if args.public:
-            print(f"\nngrok tunnel:  {public_url or 'did not start (run ngrok config check, then try again)'}", flush=True)
+            print(f"\nTunnel:        {public_url or 'did not start (sign ngrok in, or brew install cloudflared, then try again)'}", flush=True)
             print("Vercel nb-jewel project, Settings, Environment Variables: NBJEWEL_API_UPSTREAM must equal this tunnel address.", flush=True)
         print(f"{line}\nCtrl+C stops the API. The SQL container keeps running so you can inspect it; the next run replaces it.\n", flush=True)
         api.wait()
