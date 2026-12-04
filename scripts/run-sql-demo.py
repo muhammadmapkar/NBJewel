@@ -119,7 +119,9 @@ def main():
     for path in paths.values():
         path.mkdir(parents=True, exist_ok=True)
     sql_env = dict(base_env(), NBJEWEL_SQL_CONNECTION=connection, NBJEWEL_IDENTITY_CONNECTION=connection, AI_PLATFORM_CONNECTION=connection,
-                   Repository__Provider="Sql", SampleIdentity__Enabled="false", **{key: str(value) for key, value in paths.items()})
+                   Repository__Provider="Sql", SampleIdentity__Enabled="false",
+                   BUSINESSES_PATH=str(ROOT / "sample-data" / "businesses.json"),  # SQL mode otherwise knows only the demo shop
+                   **{key: str(value) for key, value in paths.items()})
     local_env = dict(sql_env, ASPNETCORE_ENVIRONMENT="Development", DOTNET_ENVIRONMENT="Development",
                      ASPNETCORE_URLS="http://localhost:5155", CORS_ORIGINS="http://localhost:4200,http://localhost:4300")
 

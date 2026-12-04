@@ -153,12 +153,15 @@ public sealed class SqlItemRepository(string connectionString) : IItemRepository
             var latest = await QueryAsync(connection, transaction, "SELECT MAX(EffectiveAt) FROM dbo.MetalRate WHERE PurityId = @id", [new("@id", purityId)],
                 r => r.IsDBNull(0) ? (DateOnly?)null : DateOnly.FromDateTime(r.GetDateTime(0)), cancellationToken);
             var (value, date) = ItemWriteRules.ValidateRate(request.RatePerGram, request.EffectiveDate, DateOnly.FromDateTime(DateTime.UtcNow), latest.FirstOrDefault());
+            // Each shop database keeps its own currency (INR shops stay INR), like the Sample repository.
+            var currency = (await QueryAsync(connection, transaction, "SELECT TOP (1) Currency FROM dbo.MetalRate ORDER BY RateId DESC", [],
+                r => r.GetString(0), cancellationToken)).FirstOrDefault() ?? "AED";
             var id = await ScalarAsync<int>(connection, transaction, """
                 INSERT dbo.MetalRate (PurityId, RatePerGram, Currency, EffectiveAt) OUTPUT INSERTED.RateId
-                VALUES (@purity, @rate, N'AED', @at)
-                """, [new("@purity", purityId), new("@rate", value), new("@at", date.ToDateTime(TimeOnly.MinValue))], cancellationToken);
+                VALUES (@purity, @rate, @currency, @at)
+                """, [new("@purity", purityId), new("@rate", value), new("@currency", currency), new("@at", date.ToDateTime(TimeOnly.MinValue))], cancellationToken);
             await transaction.CommitAsync(cancellationToken);
-            return new MetalRate { Id = id, MetalType = metal, Purity = purity, RatePerGram = value, Currency = "AED", EffectiveDate = date };
+            return new MetalRate { Id = id, MetalType = metal, Purity = purity, RatePerGram = value, Currency = currency, EffectiveDate = date };
         }
         catch (SqlException error) { throw Translate(error); }
     }
