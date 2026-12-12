@@ -51,7 +51,7 @@ import { IconComponent } from './icon.component';
     .rates p { margin: 8px 0 0; }
     p.stale { margin: 0; color: var(--maroon); font-weight: 500; }
     .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 10px 0 14px; background: rgba(250, 246, 239, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); color: var(--ink); }
-    .bar.dark { background: rgba(42, 13, 18, 0.92); border-color: transparent; color: var(--ivory); }
+    .bar.dark { background: var(--header-bg, rgba(42, 13, 18, 0.92)); border-color: transparent; color: var(--ivory); }
     .logo { font-size: 17px; color: inherit; text-decoration: none; }
     .bar:not(.dark) .logo { color: var(--maroon); }
     .spacer { flex: 1; }

@@ -32,7 +32,7 @@ public sealed class PortalService(PortalStore store, IItemRepository items, IPub
     private async Task ValidatePublication(Business business, PortalSettings s, CancellationToken ct)
     {
         ValidateDraft(s);
-        if (string.IsNullOrWhiteSpace(s.Name) || s.ColorPreset is not ("gold" or "silver" or "rose")) throw new PortalValidationException("Choose a business name and approved color preset.");
+        if (string.IsNullOrWhiteSpace(s.Name) || s.ColorPreset is not ("gold" or "silver" or "rose" or "emerald")) throw new PortalValidationException("Choose a business name and approved color preset.");
         if (s.Enquiries && !Regex.IsMatch(s.WhatsApp, "^\\+[1-9][0-9]{7,14}$", RegexOptions.CultureInvariant)) throw new PortalValidationException("Enter a WhatsApp number in E.164 format when enquiries are enabled.");
         if ((s.LogoAssetId is not null && store.Asset(business, s.LogoAssetId) is null) || (s.BannerAssetId is not null && store.Asset(business, s.BannerAssetId) is null)) throw new PortalValidationException("Choose this business's uploaded assets.");
         var branches = (await items.GetStoresAsync(ct)).Select(x => x.Id).ToHashSet();

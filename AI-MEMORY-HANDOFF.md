@@ -3,10 +3,11 @@
 
 ## Lock
 - Agent: claude.
-- Since: 2026-12-04T00:37:01+04:00
-- Status: released 2026-12-04 by the commit containing this line. Muhammad's chat override (push, Docker SQL, three-shop SQL, Vercel) covered that scope only.
+- Since: 2026-12-12T17:00:46+04:00
+- Status: released 2026-12-12 by the commit containing this line. Muhammad approved the one-company plan in chat (photos, Joyalukkas (demo), emerald preset).
 
 ## Branch and last commit
+- One gold company predecessor: e9942fd, aligned after fetch and ff-only pull on 2026-12-12. This checkpoint releases the Lock.
 - Necklace fit follow-up predecessor: ba5f524 aligned after fetch and ff-only pull.
 - Necklace height predecessor: 0f849ce aligned after fetch and ff-only pull. This checkpoint releases the Lock.
 - ERP camera preview predecessor: 6d1c005, aligned after fetch and ff-only pull. The staged camera-trim checkpoint releases the Lock.
@@ -75,6 +76,12 @@ Origin reconciliation, forensic audit and reproduced assistant visibility repair
 
 
 ## Done
+- One gold company (2026-12-12): Dubai, Chennai and Bangalore are no longer three companies. `nb-jewel-gold` ("Joyalukkas (demo)", INR, emerald preset) has branches Chennai T. Nagar (1), Bangalore Commercial Street (2), Dubai Gold Souk (3), one owner `owner.gold@nbjewel.invalid`, 39 items (MAA/BLR/DXB codes), each stocked only in its own branch. 18 published at start; demo-upload items Chennai 7-10, Bangalore 20-23, Dubai 33-36; bangles, nose rings, tikka are ERP-only (website still shows necklaces and earrings only, by Muhammad's choice).
+- 39 Met Open Access CC0 photos (web-large) in `sample-data/demo-photos/<shop>/{on-website,demo-upload,not-on-website-yet}` with `manifest.json` (sha256 verified) and README. Picked only photos the existing cutout clears.
+- Emerald colour preset: storefront theme class, API validation, ERP dropdown. Hero glow and dark header became variables with the old values as defaults, so gold/silver/rose look unchanged.
+- `--public` SQL run shows the made-up name "Golden Crest Jewellers (demo)" (`publicName`) so the real brand stays on localhost. Portal text is brand-neutral.
+- Launch scripts now pick a Python with numpy, scipy and Pillow for cutouts (`CUTOUT_PYTHON_PATH`), because a bare python3 without numpy made every upload return 422.
+- Old three shop folders under `sample-data/businesses/` were left in place (no deletion rule) but removed from `businesses.json` and `demo-shops.json`.
 - Necklace fit follow-up: default offset is now 18.5% of face height, halfway between 15% and 22%.
 - Necklace fit: assumed default top offset reduced from 22% to 15% of face height below the chin.
 - ERP camera preview: Gemini suggests a bounded necklace cut line. The Images tab marks the hidden area, renders the front, and lets staff adjust it. Saving the trim creates a pending revision and the camera uses its reviewed crop.
@@ -291,6 +298,7 @@ Historical phase-2 checklist:
 - Pre-existing owner changes preserved, excluded from staging: PROGRESS.md, docs/run-guide.md, customer-tryon/package-lock.json; untracked browser security plan, old proof image, pasted jewelry image.
 
 ## Test commands and last results
+- One gold company (2026-12-12): dotnet test 522 pass/7 skips (needs MCP_*CONNECTION vars unset and /opt/homebrew/bin first in PATH; before the change the same 19 failures appeared on a clean HEAD copy). npm test storefront 120, ERP 86. Both ng build pass (outside the sandbox). Browser: `--demo-shops` Setup ready, website emerald with 18 INR pieces, Stores Map 6/6/6, live upload of item 7 made Chennai 7, nb-jewel-demo still gold.
 - Necklace midpoint: expected RED placement assertion, then npm test 113 pass. Storefront tsc and loopback build:deploy passed. Local try-on bundle serves the midpoint. Logs /tmp/nbjewel-necklace-mid-*.log.
 - Necklace height: focused RED measured 372.8 px instead of 356 px. Full storefront npm test 113 pass, tsc and loopback build:deploy pass. The running storefront serves necklaceDrop .15. Logs /tmp/nbjewel-necklace-higher-*.log.
 - ERP camera preview: RED 6 expected failures, focused Sample GREEN 13. Full exact staged snapshot: dotnet test 484 pass/7 SQL skips, npm test ERP 80/storefront 91, both tsc and build:deploy pass. Chrome fixture tested item 33 at 21% automatic, 24% mocked AI, saved manual 27%, offline fallback. Camera used saved 27% with synthetic landmarks. Logs /tmp/nbjewel-erp-trim-*.log.
@@ -358,6 +366,7 @@ Historical phase-2 checklist:
 - Task 1 baseline: `dotnet test backend/NbJewel.Api.Tests` with all SQL/connection environment variables removed and `Repository__Provider=Sample`: 309 passed, 6 skipped, 0 failed. Initial sandbox run aborted at VSTest socket binding; same command outside sandbox passed. No SQL executed. Logs: `/tmp/nbjewel-task1-baseline.log`.
 
 ## Manual checks for Muhammad
+- One gold company: run `python3 scripts/run-sql-demo.py --public` and check the hosted site says Golden Crest Jewellers (demo) and rows land in `NBJewelDemo_nb_jewel_gold` (Docker/SQL not run by Claude). Check camera try-on fit for the new museum necklaces and earrings. The ERP top bar still says Joyalukkas (demo) on the hosted run (staff only).
 - Necklace height: refresh item 33 try-on and check the new fit on camera. Existing Sample services stayed running.
 - ERP camera preview: compare the marked full cutout and cropped camera preview in Images. Save, approve and publish. The owner API on 5155 still runs the previous build. Start the updated API at a suitable time and reimport temporary Sample items. Live Gemini and real camera fit were not exercised.
 - Necklace camera overlay: reload localhost:4300/shops/nb-jewel-demo/try/33 and check the fit on a real camera. No re-upload, republication, or backend restart needed.
@@ -382,6 +391,7 @@ Historical phase-2 checklist:
 - Real browser CORS and cookies.
 
 ## Agent log (newest first)
+- 2026-12-12T17:35:00+04:00 claude: one gold company with three branches, 39 Met photos in per-shop folders, emerald preset, publicName for the hosted run, cutout Python picker. Tests and browser checks passed; Lock released in this checkpoint.
 - 2026-12-04T00:37:01+04:00 claude: committed all tested work (try-on login flag, separate shop/staff cookies, three demo shops Dubai/Chennai/Bangalore with owners, Shop QR page, INR labels, pre-demo checklist) together with the previously pending L2/L3 work it depends on, at Muhammad's choice. Gates: backend 518 passed/7 skipped, ERP 86, storefront 119, both ng builds. Owner files excluded. Next: one SQL database per shop, Docker SQL flow, Vercel.
 - 2026-12-04T10:00:00+04:00 claude: three-shop SQL verified live in Docker (nbjewel-sql-demo, 1434): 4 shop databases, 3 owners in NBJewelDemo.dbo.BusinessMemberships, photos published, Setup ready. Fixed: SQL launcher now sets BUSINESSES_PATH; SQL rate insert keeps the shop's currency (INR stayed AED before). Launcher falls back to a Cloudflare quick tunnel when ngrok is not signed in (ngrok token is invalid). Vercel nb-jewel: production branch now feature/customer-storefront, env NBJEWEL_PUBLIC_ORIGIN, NBJEWEL_ERP_UPSTREAM, NBJEWEL_API_UPSTREAM (trycloudflare address, changes per run). Hosted check: 3 shops 200, INR/AED right, flags right, ERP save to SQL to hosted site round trip passed. Backend 520 passed/7 skipped. Guide: docs/DEMO_TEST_GUIDE.md. Not checked: hosted ERP browser sign-in, camera on phone.
 - 2026-11-18T14:20:43+04:00 codex-portal-impl: lowered default necklace placement after camera feedback, verified localhost update and released the Lock.

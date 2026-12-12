@@ -36,7 +36,8 @@ def base_env():
     return {key: value for key, value in os.environ.items()
             if not any(word in key.upper() for word in blocked)
             and not key.upper().startswith(("ASPNETCORE_", "KESTREL__", "SAMPLEIDENTITY__", "SHOPOWNERS__", "PUBLICDEMO__"))
-            and key.upper() not in ("URLS", "HTTP_PORTS", "HTTPS_PORTS", "TRUSTED_PROXIES", "ALLOWEDHOSTS")}
+            and key.upper() not in ("URLS", "HTTP_PORTS", "HTTPS_PORTS", "TRUSTED_PROXIES", "ALLOWEDHOSTS")} | \
+        {"CUTOUT_PYTHON_PATH": os.environ.get("CUTOUT_PYTHON_PATH") or sample_api.cutout_python()}
 
 
 def docker_command():
@@ -161,7 +162,7 @@ def main():
         api = subprocess.Popen(["dotnet", "run", "--no-build", "--project", str(PROJECT), "--no-launch-profile"], env=local_env, cwd=ROOT)
         if not sample_api.wait_for_api(api):
             sys.exit("The API did not start.")
-        results = [(slug, shop, email, password, sample_api.seed_shop(ROOT, slug, shop, email, password)) for slug, shop, email, password in owners]
+        results = [(slug, shop, email, password, sample_api.seed_shop(ROOT, slug, shop, email, password, args.public)) for slug, shop, email, password in owners]
         public_url = None
         if args.public:
             stop(api)
@@ -181,8 +182,7 @@ def main():
         line = "=" * 66
         print(f"\n{line}\nDemo shops on SQL Server in Docker (passwords change every run)\n{line}", flush=True)
         print(f"SQL Server:  127.0.0.1,1434   user sa   password {sa_password}", flush=True)
-        print("Databases:   NBJewelDemo (logins and the demo shop), NBJewelDemo_nb_jewel_dubai,", flush=True)
-        print("             NBJewelDemo_nb_jewel_chennai, NBJewelDemo_nb_jewel_bangalore", flush=True)
+        print("Databases:   NBJewelDemo (logins and the demo shop), NBJewelDemo_nb_jewel_gold (the gold company)", flush=True)
         print("See rows:    docs/sql-demo-shops.md has the queries to run", flush=True)
         print("ERP:         " + (f"{PUBLIC_ORIGIN}/erp/sign-in" if args.public else "http://localhost:4200"), flush=True)
         for slug, shop, email, password, result in results:

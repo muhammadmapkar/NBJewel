@@ -2,7 +2,7 @@
 # Role: Starts an explicit localhost-only sample API with a new in-memory staff password.
 # SQL settings are never loaded. Optional provider keys stay in the child environment.
 # Generated staff credentials are printed only to this terminal, never to a file.
-# --demo-shops also creates one owner per demo shop and publishes their photos and portals over the local API.
+# --demo-shops also creates the owner of each company in sample-data/demo-shops.json and publishes its photos and portal over the local API.
 import os
 import argparse
 import http.cookiejar
@@ -65,8 +65,9 @@ def wait_for_api(process):
     return False
 
 
-def seed_shop(root, slug, shop, email, password):
-    """Publishes the shop's photos, today's rates and its web portal as that shop's owner. Safe to rerun."""
+def seed_shop(root, slug, shop, email, password, public=False):
+    """Publishes the shop's photos, today's rates and its web portal as that shop's owner. Safe to rerun.
+    public=True uses the shop's publicName, so a real brand name used for a local pitch never reaches the hosted site."""
     owner = Session()
     owner.refresh_csrf()
     for _ in range(20):
@@ -102,10 +103,10 @@ def seed_shop(root, slug, shop, email, password):
     status, draft = owner.call("GET", f"/api/businesses/{slug}/portal/draft")
     if status != 200:
         return "; ".join(problems + [f"portal draft returned {status}"])
-    city = shop["name"].removeprefix("NB Jewel ")
-    settings = dict(draft["settings"], **shop["portal"], name=shop["name"], headline=f"{shop['name']}, fine jewellery in {city}",
-                    featuredItemIds=[p["itemId"] for p in shop["photos"]], visibleBranchIds=[1, 2, 3],
-                    showPrices=True, tryOn=True, bag=True, reservations=True, enquiries=False, colorPreset="gold")
+    name = shop.get("publicName", shop["name"]) if public else shop["name"]
+    settings = {**draft["settings"], "headline": f"{name}, fine jewellery in {shop.get('places', 'our showrooms')}", **shop["portal"], "name": name,  # portal text stays brand-neutral
+                "featuredItemIds": [p["itemId"] for p in shop["photos"]][:12], "visibleBranchIds": [1, 2, 3],  # the portal allows 12 featured pieces
+                "showPrices": True, "tryOn": True, "bag": True, "reservations": True, "enquiries": False, "colorPreset": shop.get("colorPreset", "gold")}
     status, draft = owner.call("PUT", f"/api/businesses/{slug}/portal/draft", {"revision": draft["revision"], "settings": settings})
     if status != 200:
         return "; ".join(problems + [f"portal save returned {status}"])
@@ -115,10 +116,22 @@ def seed_shop(root, slug, shop, email, password):
     return "; ".join(problems) or "ready"
 
 
+def cutout_python():
+    """The first Python that can run scripts/cutout-jewelry.py, so a bare python3 without numpy cannot break photo uploads."""
+    for candidate in ("python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"):
+        try:
+            if subprocess.run([candidate, "-c", "import numpy, scipy, PIL"], capture_output=True, timeout=30).returncode == 0:
+                return candidate
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+    print("Warning: no Python with numpy, scipy and Pillow found, so photo uploads will fail. Run: pip3 install numpy scipy pillow", flush=True)
+    return "python3"
+
+
 def main():
     parser = argparse.ArgumentParser(description="Start the isolated localhost sample API")
     parser.add_argument('--customers', action='store_true', help='Enable temporary customer sign-up for this API run')
-    parser.add_argument('--demo-shops', action='store_true', help='Also create Dubai, Chennai and Bangalore owners and publish their demo shops (implies --customers)')
+    parser.add_argument('--demo-shops', action='store_true', help='Also create the gold company owner and publish its demo website (implies --customers)')
     parser.add_argument('--with-services', action='store_true', help='Load only Gemini/metal provider settings from root .env without printing values')
     args = parser.parse_args()
     args.customers = args.customers or args.demo_shops
@@ -141,6 +154,8 @@ def main():
         for name in allowed:
             if name in os.environ:
                 env[name] = os.environ[name]
+    if "CUTOUT_PYTHON_PATH" not in env:  # photo uploads run the cutout script, which needs numpy, scipy and Pillow
+        env["CUTOUT_PYTHON_PATH"] = cutout_python()
     password = "Sample!" + secrets.token_urlsafe(24) + "9aA"
     storage = root / "backend" / "NbJewel.Api" / "App_Data" / "local-sample-demo"
     env.update({"Repository__Provider": "Sample", "ASPNETCORE_ENVIRONMENT": "Development",

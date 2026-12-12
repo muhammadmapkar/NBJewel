@@ -38,6 +38,16 @@ public sealed class PortalLifecycleHttpTests
         Assert.Equal(before, await client.GetStringAsync("/api/shops/nb-jewel-demo"));
     }
     [Theory]
+    [InlineData("emerald", HttpStatusCode.OK)]
+    [InlineData("purple", HttpStatusCode.BadRequest)]
+    public async Task OnlyApprovedColorPresetsCanBePublished(string preset, HttpStatusCode expected)
+    {
+        await using var factory = new KnowledgeHttpFactory(); using var client = await Admin(factory);
+        var draft = await Draft(client); draft["settings"]!["colorPreset"] = preset;
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(Root + "/draft", draft)).StatusCode); draft = await Draft(client);
+        Assert.Equal(expected, (await client.PostAsJsonAsync(Root + "/publish", new { revision = draft["revision"]!.GetValue<long>() })).StatusCode);
+    }
+    [Theory]
     [InlineData("featuredItemIds")]
     [InlineData("visibleBranchIds")]
     [InlineData("logoAssetId")]

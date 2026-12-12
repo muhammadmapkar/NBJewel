@@ -1,5 +1,5 @@
-<!-- Role: Shows where each ERP action is stored in the Docker SQL demo and the queries to see it, for the three-shop demo. -->
-# Three-shop demo on SQL Server in Docker
+<!-- Role: Shows where each ERP action is stored in the Docker SQL demo and the queries to see it, for the one-company, three-shop demo. -->
+# Gold company demo (three shops) on SQL Server in Docker
 
 ## Start it
 
@@ -14,8 +14,8 @@ python3 scripts/run-sql-demo.py
 The first run downloads SQL Server (about 1.5 GB) and takes a few minutes. When it finishes, the terminal prints:
 
 - the SQL Server login (`127.0.0.1,1434`, user `sa`, a new password each run);
-- the 3 owner emails and passwords;
-- the shop website addresses.
+- the owner email and password;
+- the company website address.
 
 Start the ERP (`npm --prefix frontend start`) and the shop (`npm --prefix customer-tryon start`) as usual.
 
@@ -23,14 +23,12 @@ Each run starts from fresh sample data in a new container named `nbjewel-sql-dem
 
 ## Where the data lives
 
-One SQL Server, one database per shop. A shop's rows can never appear in another shop.
+One SQL Server, one database per company. The gold company's three shops (Chennai, Bangalore, Dubai) are branches inside its database: `dbo.Store` lists them and `dbo.StockByStore` says which shop stocks each piece.
 
 | Database | Holds |
 | --- | --- |
 | `NBJewelDemo` | All logins (owners and customers), which shop each owner belongs to, customer bags and reservations, and the original NB Jewel demo shop |
-| `NBJewelDemo_nb_jewel_dubai` | Dubai's items, stock, rates, stores, photos and published pieces |
-| `NBJewelDemo_nb_jewel_chennai` | Chennai's |
-| `NBJewelDemo_nb_jewel_bangalore` | Bangalore's |
+| `NBJewelDemo_nb_jewel_gold` | The gold company's items, stock per shop, rates, shops, photos and published pieces |
 
 The flow is: **ERP screen → .NET API → SQL table → .NET API → shop website**. The website never reads SQL directly. It calls `/api/shops/<shop>/products`, and the API reads that shop's database.
 
@@ -71,29 +69,31 @@ Who owns which shop:
 SELECT u.Email, m.BusinessId, m.Role FROM NBJewelDemo.dbo.AspNetUsers u JOIN NBJewelDemo.dbo.BusinessMemberships m ON m.UserId = u.Id;
 ```
 
-Dubai's newest items. Add an item in the ERP as the Dubai owner, then run this again:
+Newest items. Add an item in the ERP as the owner, then run this again:
 
 ```sql
 SELECT TOP 5 ItemId, ItemCode, Name, Status, GrossWeightG, MakingValue, JSON_VALUE(StorefrontJson, '$.tryOnRequiresLogin') AS NeedsSignIn
-FROM NBJewelDemo_nb_jewel_dubai.dbo.Item ORDER BY ItemId DESC;
+FROM NBJewelDemo_nb_jewel_gold.dbo.Item ORDER BY ItemId DESC;
 ```
 
-What is live on Chennai's website (published, with an approved photo):
+What is live on the website (published, with an approved photo), and which shop stocks it:
 
 ```sql
-SELECT i.ItemCode, i.Name, a.State, a.QualityReview, p.Published
-FROM NBJewelDemo_nb_jewel_chennai.dbo.Item i
-LEFT JOIN NBJewelDemo_nb_jewel_chennai.dbo.ItemImageAsset a ON a.ItemId = i.ItemId
-LEFT JOIN NBJewelDemo_nb_jewel_chennai.dbo.AiPublicationProducts p ON p.ItemId = i.ItemId;
+SELECT i.ItemCode, i.Name, s.Name AS Shop, a.State, a.QualityReview, p.Published
+FROM NBJewelDemo_nb_jewel_gold.dbo.Item i
+LEFT JOIN NBJewelDemo_nb_jewel_gold.dbo.StockByStore k ON k.ItemId = i.ItemId
+LEFT JOIN NBJewelDemo_nb_jewel_gold.dbo.Store s ON s.StoreId = k.StoreId
+LEFT JOIN NBJewelDemo_nb_jewel_gold.dbo.ItemImageAsset a ON a.ItemId = i.ItemId
+LEFT JOIN NBJewelDemo_nb_jewel_gold.dbo.AiPublicationProducts p ON p.ItemId = i.ItemId;
 ```
 
-Bangalore's rates, newest first:
+Rates, newest first:
 
 ```sql
 SELECT TOP 10 r.RateId, m.Name AS Metal, p.Label AS Purity, r.RatePerGram, r.Currency, r.EffectiveAt
-FROM NBJewelDemo_nb_jewel_bangalore.dbo.MetalRate r
-JOIN NBJewelDemo_nb_jewel_bangalore.dbo.Purity p ON p.PurityId = r.PurityId
-JOIN NBJewelDemo_nb_jewel_bangalore.dbo.Metal m ON m.MetalId = p.MetalId ORDER BY r.RateId DESC;
+FROM NBJewelDemo_nb_jewel_gold.dbo.MetalRate r
+JOIN NBJewelDemo_nb_jewel_gold.dbo.Purity p ON p.PurityId = r.PurityId
+JOIN NBJewelDemo_nb_jewel_gold.dbo.Metal m ON m.MetalId = p.MetalId ORDER BY r.RateId DESC;
 ```
 
 Customer reservations:
@@ -104,7 +104,7 @@ SELECT u.Email, c.Json FROM NBJewelDemo.dbo.CustomerPortals c JOIN NBJewelDemo.d
 
 ## Hosted version (Vercel)
 
-`python3 scripts/run-sql-demo.py --public` does the same setup. It then serves the API in public demo mode on `127.0.0.1:5157` and opens a tunnel: ngrok if it is signed in, otherwise a free Cloudflare quick tunnel (`brew install cloudflared`, no account). Vercel's `nb-jewel` project forwards `/api` to that tunnel, so the hosted ERP and shops use these same Docker databases. Keep the Mac awake and the terminal open during the demo.
+`python3 scripts/run-sql-demo.py --public` does the same setup. It then serves the API in public demo mode on `127.0.0.1:5157` and opens a tunnel: ngrok if it is signed in, otherwise a free Cloudflare quick tunnel (`brew install cloudflared`, no account). Vercel's `nb-jewel` project forwards `/api` to that tunnel, so the hosted ERP and website use these same Docker databases. The hosted website shows the made-up name Golden Crest Jewellers (demo) instead of Joyalukkas (demo). Keep the Mac awake and the terminal open during the demo.
 
 A Cloudflare quick tunnel gets a new address on every run. After each run, copy the `Tunnel:` address from the terminal into Vercel, project `nb-jewel`, Settings, Environment Variables, `NBJEWEL_API_UPSTREAM`, then redeploy. A signed-in ngrok with `--ngrok-url` keeps one address.
 
@@ -112,4 +112,4 @@ A Cloudflare quick tunnel gets a new address on every run. After each run, copy 
 
 - Sample data only. Every run replaces the container and the data.
 - The SQL tables are unchanged. The only new table is `dbo.BusinessMemberships` (`docs/business-membership-schema.sql`) in `NBJewelDemo`. A database without it keeps the old rule: every staff account belongs to the demo shop.
-- Item 1 in Chennai and Bangalore has no photo on purpose: its museum photo has a grey background the cutout can't remove.
+- The demo-upload items (Chennai 7 to 10, Bangalore 20 to 23, Dubai 33 to 36) start without a photo on purpose, for the live upload. Their photos are in `sample-data/demo-photos/<shop>/demo-upload`.

@@ -13,7 +13,7 @@ import { PORTAL_FLAGS, PortalAdminService, PortalChoices, PortalDraft, PortalSet
 @if (settings; as s) {
 <nb-widget-card title="Portal draft"><form (ngSubmit)="save()"><fieldset [disabled]="busy()">
 <label>Business name<input name="name" [(ngModel)]="s.name" maxlength="120" (ngModelChange)="dirty=true" /></label>
-<label>Color preset<select name="color" [(ngModel)]="s.colorPreset" (ngModelChange)="dirty=true"><option value="gold">Gold</option><option value="silver">Silver</option><option value="rose">Rose</option></select></label>
+<label>Color preset<select name="color" [(ngModel)]="s.colorPreset" (ngModelChange)="dirty=true"><option value="gold">Gold</option><option value="silver">Silver</option><option value="rose">Rose</option><option value="emerald">Emerald</option></select></label>
 @for (field of texts; track field.key) { <label>{{field.label}}<textarea [name]="field.key" [(ngModel)]="s[field.key]" (ngModelChange)="dirty=true" [maxLength]="field.max"></textarea></label> }
 @for (flag of flags; track flag.key) { <label class="check"><input type="checkbox" [name]="flag.key" [(ngModel)]="s[flag.key]" (ngModelChange)="dirty=true" />{{flag.label}}</label> }
 <label>Logo PNG/JPG<input type="file" accept="image/png,image/jpeg" (change)="upload($event,'logoAssetId')" /></label>

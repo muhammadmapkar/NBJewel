@@ -62,18 +62,18 @@ public sealed class SampleIdentityRuntimeTests
     [Fact]
     public async Task DemoShopOwnerSignsInToOnlyTheirOwnShop()
     {
-        const string owner = "owner.chennai@sample.invalid";
+        const string owner = "owner.gold@sample.invalid";
         await using var factory = new SampleRuntimeFactory { Extra = new() {
-            ["SampleIdentity:Owners:0:Slug"] = "nb-jewel-chennai", ["SampleIdentity:Owners:0:Email"] = owner, ["SampleIdentity:Owners:0:Password"] = Password } };
+            ["SampleIdentity:Owners:0:Slug"] = "nb-jewel-gold", ["SampleIdentity:Owners:0:Email"] = owner, ["SampleIdentity:Owners:0:Password"] = Password } };
         using var client = factory.CreateClient(); await Token(client);
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/auth/login", new { email = owner, password = Password })).StatusCode);
         await Token(client);
         var me = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
-        Assert.Equal("nb-jewel-chennai", me.GetProperty("business").GetProperty("slug").GetString());
+        Assert.Equal("nb-jewel-gold", me.GetProperty("business").GetProperty("slug").GetString());
         Assert.StartsWith("MAA-", (await client.GetFromJsonAsync<JsonElement>("/api/items/1")).GetProperty("code").GetString());
         Assert.All((await client.GetFromJsonAsync<JsonElement>("/api/metal-rates/latest")).EnumerateArray(), r => Assert.Equal("INR", r.GetProperty("currency").GetString()));
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/businesses/nb-jewel-chennai/portal/draft")).StatusCode);
-        Assert.NotEqual(HttpStatusCode.OK, (await client.GetAsync("/api/businesses/nb-jewel-dubai/portal/draft")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/businesses/nb-jewel-gold/portal/draft")).StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, (await client.GetAsync("/api/businesses/sample-wholesale/portal/draft")).StatusCode);
     }
 
     private const string Email = "sample.staff@nbjewel.invalid";

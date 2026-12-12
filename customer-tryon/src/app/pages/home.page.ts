@@ -79,7 +79,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
   `,
   styles: [`
     :host { display: block; min-height: 100vh; }
-    .hero { padding: 26px 20px 30px; background: radial-gradient(120% 90% at 80% 0%, #7d2a36 0%, var(--maroon-deep) 55%, #2a0d12 100%); color: var(--ivory); }
+    .hero { padding: 26px 20px 30px; background: radial-gradient(120% 90% at 80% 0%, var(--hero-glow, #7d2a36) 0%, var(--maroon-deep) 55%, var(--hero-dark, #2a0d12) 100%); color: var(--ivory); }
     .eyebrow { margin: 0; color: var(--gold-soft); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
     h1 { margin: 12px 0 10px; font-size: 40px; line-height: 1.04; font-weight: 600; }
     .lead { margin: 0; max-width: 420px; color: #e9dccb; font-size: 14px; line-height: 1.55; }
