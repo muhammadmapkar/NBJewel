@@ -14,7 +14,7 @@ public sealed class ItemWriteTests
     private static readonly CancellationToken Ct = CancellationToken.None;
 
     private static ItemCreateRequest Create(string code = "T-100", decimal gross = 10m, decimal stone = 1.5m, decimal net = 999m, string? image = null, string making = "percent") =>
-        new(code, "Test Item", 2, 1, "Gold", "22K", gross, net, stone, making, 8, null, image);
+        new(code, "Test Item", 3, 1, "Gold", "22K", gross, net, stone, making, 8, null, image);
 
     [Theory]
     [MemberData(nameof(Repos.Providers), MemberType = typeof(Repos))]
@@ -36,7 +36,7 @@ public sealed class ItemWriteTests
         var repository = Repos.Create(provider);
         var item = await repository.CreateAsync(Create(), Ct);
 
-        var updated = await repository.UpdateAsync(item.Id, new ItemUpdateRequest("T-100", "Test Item", 2, 1, "Gold", "22K", 20m, 0m, 2.25m, "percent", 8, null, null), Ct);
+        var updated = await repository.UpdateAsync(item.Id, new ItemUpdateRequest("T-100", "Test Item", 3, 1, "Gold", "22K", 20m, 0m, 2.25m, "percent", 8, null, null), Ct);
 
         Assert.Equal(17.75m, updated!.NetWt);
         Assert.Equal(17.75m, (await repository.GetItemAsync(item.Id, Ct))!.NetWt);
@@ -47,7 +47,7 @@ public sealed class ItemWriteTests
     public async Task SampleItems_AllHaveNetWeightEqualToGrossMinusStone(string provider)
     {
         var items = (await Repos.Create(provider).SearchItemsAsync(null, null, null, null, null, 1, 100, Ct)).Items;
-        Assert.Equal(31, items.Count);
+        Assert.Equal(39, items.Count);
         Assert.All(items, x => Assert.Equal(x.GrossWt - x.StoneWt, x.NetWt));
     }
 
@@ -60,7 +60,7 @@ public sealed class ItemWriteTests
         var ex = await Assert.ThrowsAsync<DomainValidationException>(() => repository.CreateAsync(Create(gross: 5m, stone: 5.001m), Ct));
 
         Assert.Equal("Stone weight cannot be greater than gross weight.", ex.Message);
-        Assert.Equal(31, (await repository.SearchItemsAsync(null, null, null, null, null, 1, 100, Ct)).TotalCount);
+        Assert.Equal(39, (await repository.SearchItemsAsync(null, null, null, null, null, 1, 100, Ct)).TotalCount);
     }
 
     [Theory]
@@ -70,7 +70,7 @@ public sealed class ItemWriteTests
         var repository = Repos.Create(provider);
         var item = await repository.CreateAsync(Create(), Ct);
 
-        await Assert.ThrowsAsync<DomainValidationException>(() => repository.UpdateAsync(item.Id, new ItemUpdateRequest("T-100", "Changed", 2, 1, "Gold", "22K", 5m, 5m, 6m, "percent", 8, null, null), Ct));
+        await Assert.ThrowsAsync<DomainValidationException>(() => repository.UpdateAsync(item.Id, new ItemUpdateRequest("T-100", "Changed", 3, 1, "Gold", "22K", 5m, 5m, 6m, "percent", 8, null, null), Ct));
 
         var after = (await repository.GetItemAsync(item.Id, Ct))!;
         Assert.Equal("Test Item", after.Name);
@@ -86,7 +86,7 @@ public sealed class ItemWriteTests
         var create = await controller.Create(Create(gross: 5m, stone: 6m), Ct);
         Assert.Equal("Stone weight cannot be greater than gross weight.", Assert.IsType<BadRequestObjectResult>(create.Result).Value);
 
-        var update = await controller.Update(1, new ItemUpdateRequest("RNG-0142", "Zork Ring", 2, 1, "Gold", "22K", 5m, 5m, 6m, "percent", 8, null, null), Ct);
+        var update = await controller.Update(1, new ItemUpdateRequest("MAA-NKL-101", "Ruby Pendant Necklace", 3, 1, "Gold", "22K", 5m, 5m, 6m, "percent", 8, null, null), Ct);
         Assert.IsType<BadRequestObjectResult>(update.Result);
     }
 
@@ -113,8 +113,8 @@ public sealed class ItemWriteTests
     public async Task Create_RejectsDuplicateCodeUnknownCategoryAndUnknownPurity(string provider)
     {
         var repository = Repos.Create(provider);
-        await Assert.ThrowsAsync<DomainValidationException>(() => repository.CreateAsync(Create(code: "RNG-0142"), Ct));   // already used by item 1
-        await Assert.ThrowsAsync<DomainValidationException>(() => repository.CreateAsync(Create(code: "rng-0142"), Ct));   // codes ignore case
+        await Assert.ThrowsAsync<DomainValidationException>(() => repository.CreateAsync(Create(code: "MAA-NKL-101"), Ct));   // already used by item 1
+        await Assert.ThrowsAsync<DomainValidationException>(() => repository.CreateAsync(Create(code: "maa-nkl-101"), Ct));   // codes ignore case
         await Assert.ThrowsAsync<DomainValidationException>(() => repository.CreateAsync(Create() with { CategoryId = 999 }, Ct));
         await Assert.ThrowsAsync<DomainValidationException>(() => repository.CreateAsync(Create() with { Purity = "99K" }, Ct));
         await Assert.ThrowsAsync<DomainValidationException>(() => repository.CreateAsync(Create() with { MetalType = "Silver", Purity = "22K" }, Ct));
@@ -127,9 +127,9 @@ public sealed class ItemWriteTests
         var repository = Repos.Create(provider);
         var item = await repository.CreateAsync(Create(), Ct);
 
-        Assert.NotNull(await repository.UpdateAsync(item.Id, new ItemUpdateRequest("T-100", "Renamed", 2, 1, "Gold", "22K", 10m, 0m, 1m, "percent", 8, null, null), Ct));
-        await Assert.ThrowsAsync<DomainValidationException>(() => repository.UpdateAsync(item.Id, new ItemUpdateRequest("RNG-0142", "Renamed", 2, 1, "Gold", "22K", 10m, 0m, 1m, "percent", 8, null, null), Ct));
-        Assert.Null(await repository.UpdateAsync(9999, new ItemUpdateRequest("T-101", "Nobody", 2, 1, "Gold", "22K", 10m, 0m, 1m, "percent", 8, null, null), Ct));
+        Assert.NotNull(await repository.UpdateAsync(item.Id, new ItemUpdateRequest("T-100", "Renamed", 3, 1, "Gold", "22K", 10m, 0m, 1m, "percent", 8, null, null), Ct));
+        await Assert.ThrowsAsync<DomainValidationException>(() => repository.UpdateAsync(item.Id, new ItemUpdateRequest("MAA-NKL-101", "Renamed", 3, 1, "Gold", "22K", 10m, 0m, 1m, "percent", 8, null, null), Ct));
+        Assert.Null(await repository.UpdateAsync(9999, new ItemUpdateRequest("T-101", "Nobody", 3, 1, "Gold", "22K", 10m, 0m, 1m, "percent", 8, null, null), Ct));
     }
 
     [Theory]
@@ -140,7 +140,7 @@ public sealed class ItemWriteTests
         var item = await repository.CreateAsync(Create(image: "/images/a.jpg"), Ct);
         Assert.Equal("/images/a.jpg", (await repository.GetItemAsync(item.Id, Ct))!.ImageUrl);
 
-        ItemUpdateRequest Update(string? image) => new("T-100", "Test Item", 2, 1, "Gold", "22K", 10m, 0m, 1.5m, "percent", 8, null, image);
+        ItemUpdateRequest Update(string? image) => new("T-100", "Test Item", 3, 1, "Gold", "22K", 10m, 0m, 1.5m, "percent", 8, null, image);
         Assert.Equal("/images/b.jpg", (await repository.UpdateAsync(item.Id, Update("/images/b.jpg"), Ct))!.ImageUrl);
         Assert.Null((await repository.UpdateAsync(item.Id, Update(null), Ct))!.ImageUrl);
         Assert.Equal("/images/c.jpg", (await repository.UpdateAsync(item.Id, Update("/images/c.jpg"), Ct))!.ImageUrl);
@@ -151,8 +151,8 @@ public sealed class ItemWriteTests
     public async Task Create_ReturnsTheNextIdAndStartsAsDraft(string provider)
     {
         var item = await Repos.Create(provider).CreateAsync(Create(), Ct);
-        Assert.Equal(32, item.Id);
+        Assert.Equal(40, item.Id);
         Assert.Equal("Draft", item.Status);
-        Assert.Equal("DSN-ZORK", item.DesignCode);
+        Assert.Equal("MAA-DSN-101", item.DesignCode);
     }
 }

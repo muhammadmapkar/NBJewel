@@ -32,6 +32,14 @@ internal static class ChatTestKit
 {
     public static ChatTools Tools(IItemRepository? repository = null) => new(new ChatDataReader(repository ?? SampleRepositoryFactory.Create()));
 
+    // The Joyalukkas data is all Complete. This copy has bangles 11 (MAA-BNG-111) and 24 (BLR-BNG-124) in Draft.
+    public static IItemRepository WithDrafts()
+    {
+        var repository = SampleRepositoryFactory.Create();
+        foreach (var id in new[] { 11, 24 }) repository.UpdateStatusAsync(id, "Draft", CancellationToken.None).GetAwaiter().GetResult();
+        return repository;
+    }
+
     public static ChatOrchestrator Orchestrator(FakeLlm llm, IItemRepository? repository = null) =>
         new(llm, Tools(repository), NullLogger<ChatOrchestrator>.Instance);
 

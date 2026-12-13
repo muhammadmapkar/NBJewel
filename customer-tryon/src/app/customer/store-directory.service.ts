@@ -14,11 +14,11 @@ export function distanceKm(lat: number, lon: number, otherLat: number, otherLon:
 @Injectable({ providedIn: 'root' })
 export class StoreDirectoryService {
   private readonly http = inject(HttpClient); private readonly session = inject(CustomerSession);
-  private readonly catalog = inject(CatalogService); private slug = 'nb-jewel-demo'; private scope = ''; private sequence = 0;
+  private readonly catalog = inject(CatalogService); private slug = 'nb-jewel-gold'; private scope = ''; private sequence = 0;
   selectShop(slug: string): void { const scope = `${slug}:${this.catalog.preview()}`; if (scope !== this.scope) { this.scope = scope; this.slug = slug; this.loaded = false; this.sequence++; this.stores.set([]); this.error.set(''); } }
   readonly stores = signal<PublicStore[]>([]); readonly error = signal(''); private loaded = false;
   async load(force = false): Promise<void> {
-    this.selectShop(this.catalog.shopSlug() ?? 'nb-jewel-demo');
+    this.selectShop(this.catalog.shopSlug() ?? 'nb-jewel-gold');
     if (this.loaded && !force) return;
     const sequence = ++this.sequence; this.loaded = true; this.error.set('');
     try {

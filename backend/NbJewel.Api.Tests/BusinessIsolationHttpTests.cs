@@ -75,7 +75,7 @@ public sealed class BusinessIsolationHttpTests
         var response = await client.PostAsJsonAsync("/api/chat", new { question = "Show item 7" });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("WS-ONLY", model.Evidence);
-        var body = await response.Content.ReadAsStringAsync(); Assert.Contains("Assumed wholesale necklace", body); Assert.DoesNotContain("NKL-0007", body);
+        var body = await response.Content.ReadAsStringAsync(); Assert.Contains("Assumed wholesale necklace", body); Assert.DoesNotContain("MAA-NKL-107", body);
         var db = scope.ServiceProvider.GetRequiredService<IdentityDatabase>(); db.Remove(await db.Set<BusinessMembership>().SingleAsync()); await db.SaveChangesAsync();
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/ai/erp/conversations", new { })).StatusCode);
     }
@@ -96,7 +96,7 @@ public sealed class BusinessIsolationHttpTests
     {
         await using var factory = Factory(); using var client = await Staff(factory);
         await Move(factory, "sample-wholesale");
-        var body = await client.GetFromJsonAsync<JsonElement>(path + "?businessId=nb-jewel-demo&slug=nb-jewel-demo");
+        var body = await client.GetFromJsonAsync<JsonElement>(path + "?businessId=nb-jewel-gold&slug=nb-jewel-gold");
         Assert.Equal(expected, body.GetProperty(field).ToString());
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/items/1")).StatusCode);
     }
@@ -122,7 +122,7 @@ public sealed class BusinessIsolationHttpTests
         var edit = new { code = "WS-ONLY", name = "Assumed edited wholesale necklace", categoryId = 3, designId = 1, metalType = "Gold", purity = "22K", grossWt = 10, netWt = 10, stoneWt = 0, makingType = "PERCENT", makingValue = 8 };
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/items/7", edit)).StatusCode);
         Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/items", new { code = "WS-NEW", name = "Assumed created wholesale necklace", categoryId = 3, designId = 1, metalType = "Gold", purity = "22K", grossWt = 10, netWt = 10, stoneWt = 0, makingType = "PERCENT", makingValue = 8 })).StatusCode);
-        await Move(factory, "nb-jewel-demo");
+        await Move(factory, "nb-jewel-gold");
         Assert.Equal(originalStock, await client.GetStringAsync("/api/items/7/stock"));
         Assert.Equal(originalEight, await client.GetStringAsync("/api/items/8"));
         Assert.Equal(original, await client.GetStringAsync("/api/items/7"));
@@ -176,7 +176,7 @@ public sealed class BusinessIsolationHttpTests
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/items/7/image/preview?revisionId=" + revision)).StatusCode);
         var status = await client.GetFromJsonAsync<JsonElement>("/api/ai/knowledge/products/7"); Assert.True(status.GetProperty("published").GetBoolean());
         var legacy = await client.GetStringAsync("/api/storefront/products?slug=sample-wholesale&businessId=sample-wholesale"); Assert.DoesNotContain("WS-ONLY", legacy); Assert.DoesNotContain("Assumed wholesale", legacy);
-        await Move(factory, "nb-jewel-demo");
+        await Move(factory, "nb-jewel-gold");
         var asset = await client.GetFromJsonAsync<JsonElement>("/api/items/7/image"); Assert.Equal(demoAsset.RevisionId, asset.GetProperty("revisionId").GetString());
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/items/7/image/preview?revisionId=" + revision)).StatusCode);
         Assert.False((await client.GetFromJsonAsync<JsonElement>("/api/ai/knowledge/products/7")).GetProperty("published").GetBoolean());

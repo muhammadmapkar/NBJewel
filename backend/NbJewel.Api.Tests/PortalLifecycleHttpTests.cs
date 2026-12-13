@@ -11,7 +11,7 @@ using NbJewel.Api.Businesses;
 namespace NbJewel.Api.Tests;
 public sealed class PortalLifecycleHttpTests
 {
-    internal const string Root = "/api/businesses/nb-jewel-demo/portal";
+    internal const string Root = "/api/businesses/nb-jewel-gold/portal";
     internal static async Task<HttpClient> Admin(KnowledgeHttpFactory factory, bool publish = true)
     {
         await factory.Seed("erp", true, publish ? ["portal.manage", "portal.publish"] : ["portal.manage"]);
@@ -27,15 +27,15 @@ public sealed class PortalLifecycleHttpTests
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(Root + "/draft", original)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync(Root + "/draft", original)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync(Root + "/publish", new { revision })).StatusCode);
-        Assert.DoesNotContain("Assumed new headline", await client.GetStringAsync("/api/shops/nb-jewel-demo?preview=true"));
+        Assert.DoesNotContain("Assumed new headline", await client.GetStringAsync("/api/shops/nb-jewel-gold?preview=true"));
         var latest = await Draft(client); Assert.Equal("Assumed new headline", latest["settings"]!["headline"]!.GetValue<string>());
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(Root + "/publish", new { revision = latest["revision"]!.GetValue<long>() })).StatusCode);
-        var before = await client.GetStringAsync("/api/shops/nb-jewel-demo");
+        var before = await client.GetStringAsync("/api/shops/nb-jewel-gold");
         latest = await Draft(client); latest["settings"]!["enquiries"] = true; latest["settings"]!["whatsApp"] = "";
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(Root + "/draft", latest)).StatusCode);
         latest = await Draft(client);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Root + "/publish", new { revision = latest["revision"]!.GetValue<long>() })).StatusCode);
-        Assert.Equal(before, await client.GetStringAsync("/api/shops/nb-jewel-demo"));
+        Assert.Equal(before, await client.GetStringAsync("/api/shops/nb-jewel-gold"));
     }
     [Theory]
     [InlineData("emerald", HttpStatusCode.OK)]
@@ -54,11 +54,11 @@ public sealed class PortalLifecycleHttpTests
     public async Task ForeignOrUnavailableReferencesCannotBePublished(string field)
     {
         await using var factory = new KnowledgeHttpFactory(); using var client = await Admin(factory);
-        var before = await client.GetStringAsync("/api/shops/nb-jewel-demo"); var draft = await Draft(client);
+        var before = await client.GetStringAsync("/api/shops/nb-jewel-gold"); var draft = await Draft(client);
         draft["settings"]![field] = field == "logoAssetId" ? JsonValue.Create(new string('a', 32)) : new JsonArray(999999);
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(Root + "/draft", draft)).StatusCode); draft = await Draft(client);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Root + "/publish", new { revision = draft["revision"]!.GetValue<long>() })).StatusCode);
-        Assert.Equal(before, await client.GetStringAsync("/api/shops/nb-jewel-demo"));
+        Assert.Equal(before, await client.GetStringAsync("/api/shops/nb-jewel-gold"));
     }
     [Fact]
     public async Task DraftAssetsStayPrivateUntilReferencedByTheLivePublicationAndOfflineIsIndistinguishable()
@@ -70,16 +70,16 @@ public sealed class PortalLifecycleHttpTests
         var uploaded = await client.PostAsync(Root + "/assets", form); Assert.Equal(HttpStatusCode.Created, uploaded.StatusCode);
         var id = (await uploaded.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(Root + "/assets/" + id)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("/api/shops/nb-jewel-demo/assets/" + id + "?preview=true")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("/api/shops/nb-jewel-gold/assets/" + id + "?preview=true")).StatusCode);
         var draft = await Draft(client); draft["settings"]!["logoAssetId"] = id;
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(Root + "/draft", draft)).StatusCode); draft = await Draft(client);
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(Root + "/publish", new { revision = draft["revision"]!.GetValue<long>() })).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync("/api/shops/nb-jewel-demo/assets/" + id)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync("/api/shops/nb-jewel-gold/assets/" + id)).StatusCode);
         var preview = await client.GetAsync(Root + "/preview"); Assert.True(preview.Headers.CacheControl?.NoStore); Assert.Contains(preview.Headers.GetValues("X-Robots-Tag"), value => value.Contains("noindex", StringComparison.Ordinal));
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync(Root + "/offline", new { revision = draft["revision"]!.GetValue<long>() })).StatusCode);
-        var offline = await guest.GetAsync("/api/shops/nb-jewel-demo"); var missing = await guest.GetAsync("/api/shops/unknown-shop");
+        var offline = await guest.GetAsync("/api/shops/nb-jewel-gold"); var missing = await guest.GetAsync("/api/shops/unknown-shop");
         Assert.Equal(HttpStatusCode.NotFound, offline.StatusCode); Assert.Equal(await missing.Content.ReadAsStringAsync(), await offline.Content.ReadAsStringAsync());
-        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("/api/shops/nb-jewel-demo/assets/" + id)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("/api/shops/nb-jewel-gold/assets/" + id)).StatusCode);
         var state = await Draft(client); Assert.Equal(3, state["audit"]!.AsArray().Count); // save, publish and offline; initial seed is not audited.
     }
     [Fact]

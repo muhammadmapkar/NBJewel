@@ -13,8 +13,8 @@ import { AssistantId, ChatMessage, ChatSource } from './chat.models';
 import { ChatService } from './chat.service';
 
 const SUGGESTIONS = [
-  'How many 22K gold rings are in stock?',
-  'Show stock of RNG-0142 by store.',
+  'How many 22K gold necklaces are in stock?',
+  'Show stock of MAA-NKL-101 by store.',
   'Which items are Draft?',
   "What is today's 22K rate?",
   'Which items have no images?'

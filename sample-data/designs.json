@@ -1,52 +1,158 @@
 [
   {
     "designId": 1,
-    "designCode": "DSN-ZORK",
-    "name": "Zork"
+    "designCode": "MAA-DSN-101"
   },
   {
     "designId": 2,
-    "designCode": "DSN-102",
-    "name": "Classic"
+    "designCode": "MAA-DSN-102"
   },
   {
     "designId": 3,
-    "designCode": "DSN-103",
-    "name": "Floral"
+    "designCode": "MAA-DSN-103"
   },
   {
     "designId": 4,
-    "designCode": "DSN-104",
-    "name": "Twist"
+    "designCode": "MAA-DSN-104"
   },
   {
     "designId": 5,
-    "designCode": "DSN-105",
-    "name": "Temple"
+    "designCode": "MAA-DSN-105"
   },
   {
     "designId": 6,
-    "designCode": "DSN-106",
-    "name": "Minimal"
+    "designCode": "MAA-DSN-106"
   },
   {
     "designId": 7,
-    "designCode": "DSN-107",
-    "name": "Vintage"
+    "designCode": "MAA-DSN-107"
   },
   {
     "designId": 8,
-    "designCode": "DSN-108",
-    "name": "Bridal"
+    "designCode": "MAA-DSN-108"
   },
   {
     "designId": 9,
-    "designCode": "DSN-109",
-    "name": "Daily Wear"
+    "designCode": "MAA-DSN-109"
   },
   {
     "designId": 10,
-    "designCode": "DSN-110",
-    "name": "Coin Style"
+    "designCode": "MAA-DSN-110"
+  },
+  {
+    "designId": 11,
+    "designCode": "MAA-DSN-111"
+  },
+  {
+    "designId": 12,
+    "designCode": "MAA-DSN-112"
+  },
+  {
+    "designId": 13,
+    "designCode": "MAA-DSN-113"
+  },
+  {
+    "designId": 14,
+    "designCode": "BLR-DSN-114"
+  },
+  {
+    "designId": 15,
+    "designCode": "BLR-DSN-115"
+  },
+  {
+    "designId": 16,
+    "designCode": "BLR-DSN-116"
+  },
+  {
+    "designId": 17,
+    "designCode": "BLR-DSN-117"
+  },
+  {
+    "designId": 18,
+    "designCode": "BLR-DSN-118"
+  },
+  {
+    "designId": 19,
+    "designCode": "BLR-DSN-119"
+  },
+  {
+    "designId": 20,
+    "designCode": "BLR-DSN-120"
+  },
+  {
+    "designId": 21,
+    "designCode": "BLR-DSN-121"
+  },
+  {
+    "designId": 22,
+    "designCode": "BLR-DSN-122"
+  },
+  {
+    "designId": 23,
+    "designCode": "BLR-DSN-123"
+  },
+  {
+    "designId": 24,
+    "designCode": "BLR-DSN-124"
+  },
+  {
+    "designId": 25,
+    "designCode": "BLR-DSN-125"
+  },
+  {
+    "designId": 26,
+    "designCode": "BLR-DSN-126"
+  },
+  {
+    "designId": 27,
+    "designCode": "DXB-DSN-127"
+  },
+  {
+    "designId": 28,
+    "designCode": "DXB-DSN-128"
+  },
+  {
+    "designId": 29,
+    "designCode": "DXB-DSN-129"
+  },
+  {
+    "designId": 30,
+    "designCode": "DXB-DSN-130"
+  },
+  {
+    "designId": 31,
+    "designCode": "DXB-DSN-131"
+  },
+  {
+    "designId": 32,
+    "designCode": "DXB-DSN-132"
+  },
+  {
+    "designId": 33,
+    "designCode": "DXB-DSN-133"
+  },
+  {
+    "designId": 34,
+    "designCode": "DXB-DSN-134"
+  },
+  {
+    "designId": 35,
+    "designCode": "DXB-DSN-135"
+  },
+  {
+    "designId": 36,
+    "designCode": "DXB-DSN-136"
+  },
+  {
+    "designId": 37,
+    "designCode": "DXB-DSN-137"
+  },
+  {
+    "designId": 38,
+    "designCode": "DXB-DSN-138"
+  },
+  {
+    "designId": 39,
+    "designCode": "DXB-DSN-139"
   }
 ]

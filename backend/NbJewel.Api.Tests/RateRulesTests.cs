@@ -20,8 +20,8 @@ public sealed class RateRulesTests
 
         // 22K: id 3 and 4 share the newest date, so id 4 wins. 24K: id 6 is newer than id 1. 925: only id 5.
         Assert.Equal([4, 5, 6], rates.Select(x => x.Id).ToArray());
-        Assert.Equal([67m, 0.9m, 71m], rates.Select(x => x.RatePerGram).ToArray());
-        Assert.All(rates, x => Assert.Equal("AED", x.Currency));
+        Assert.Equal([7160m, 95m, 7810m], rates.Select(x => x.RatePerGram).ToArray());
+        Assert.All(rates, x => Assert.Equal("INR", x.Currency));
     }
 
     [Theory]
@@ -30,7 +30,7 @@ public sealed class RateRulesTests
     {
         var repository = Repos.CreateWithRates(provider, Fixture);
 
-        Assert.Equal(67m, (await repository.GetPriceAsync(1, Ct))!.RatePerGram); // item 1 is 22K gold
-        Assert.Null(await repository.GetPriceAsync(2, Ct));                       // item 2 is 18K gold, the file has no 18K rate
+        Assert.Equal(7160m, (await repository.GetPriceAsync(1, Ct))!.RatePerGram); // item 1 is 22K gold
+        Assert.Null(await repository.GetPriceAsync(37, Ct));                         // item 37 is 18K gold, the file has no 18K rate
     }
 }

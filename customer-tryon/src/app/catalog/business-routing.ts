@@ -8,7 +8,7 @@ import { CustomerSession } from '../customer/customer-session';
 export function legacyShopUrl(url: string): UrlTree {
   const serializer = new DefaultUrlSerializer(); const original = serializer.parse(url);
   const serialized = serializer.serialize(original); const path = serialized.split(/[?#]/, 1)[0];
-  const target = serializer.parse(`/shops/nb-jewel-demo${path === '/' ? '' : path}`);
+  const target = serializer.parse(`/shops/nb-jewel-gold${path === '/' ? '' : path}`);
   target.queryParams = { ...original.queryParams }; delete target.queryParams['source'];
   if (original.queryParams['source'] === 'demo') delete target.queryParams['store'];
   target.fragment = original.fragment; return target;

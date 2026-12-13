@@ -1,42 +1,22 @@
 [
   {
-    "id": 1,
-    "name": "Jewelry",
-    "parentId": null
-  },
-  {
-    "id": 2,
-    "name": "Rings",
-    "parentId": 1
-  },
-  {
     "id": 3,
-    "name": "Necklaces",
-    "parentId": 1
+    "name": "Necklaces"
   },
   {
     "id": 4,
-    "name": "Bangles",
-    "parentId": 1
-  },
-  {
-    "id": 5,
-    "name": "Chains",
-    "parentId": 1
+    "name": "Bangles"
   },
   {
     "id": 6,
-    "name": "Earrings",
-    "parentId": 1
+    "name": "Earrings"
   },
   {
-    "id": 7,
-    "name": "Pendants",
-    "parentId": 1
+    "id": 9,
+    "name": "Nose rings"
   },
   {
-    "id": 8,
-    "name": "Coins",
-    "parentId": 1
+    "id": 10,
+    "name": "Forehead"
   }
 ]

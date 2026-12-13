@@ -10,7 +10,7 @@ export function makeReference(random: () => number = Math.random): string { cons
 @Injectable({ providedIn: 'root' })
 export class StoreService {
   readonly session = inject(CustomerSession); private readonly catalog = inject(CatalogService); private ownerKey = '';
-  readonly shopSlug = signal('nb-jewel-demo');
+  readonly shopSlug = signal('nb-jewel-gold');
   readonly profile = signal<CustomerState>(empty()); readonly error = signal(''); readonly working = signal(false);
   readonly wishlist = signal<string[]>([]); private sequence = 0; private wishlistKey = '';
   get source(): string { return this.catalog.source(); }
@@ -25,12 +25,9 @@ export class StoreService {
     this.sequence++; this.profile.set(empty()); this.error.set(''); this.wishlistKey = `nbjewel.wishlist.v3.${key}`;
     try {
       const stored = localStorage.getItem(this.wishlistKey);
-      // Assumed one-time copy: demo-source IDs are not ERP IDs and are never migrated.
-      const legacy = stored === null && slug === 'nb-jewel-demo' ? localStorage.getItem(`nbjewel.wishlist.v2.erp.${owner}`) : null;
-      const value: unknown = JSON.parse(stored ?? legacy ?? '[]');
+      const value: unknown = JSON.parse(stored ?? '[]');
       const ids = Array.isArray(value) ? value.filter(x => typeof x === 'string').slice(0, 100) : [];
       this.wishlist.set(ids);
-      if (stored === null && slug === 'nb-jewel-demo') localStorage.setItem(this.wishlistKey, JSON.stringify(ids));
     } catch { this.wishlist.set([]); }
     if (user) void this.refresh();
   }

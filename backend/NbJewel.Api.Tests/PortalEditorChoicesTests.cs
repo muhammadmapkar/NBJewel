@@ -17,7 +17,7 @@ public sealed class PortalEditorChoicesTests
         var choices = await staff.GetAsync(root + "/choices"); Assert.Equal(HttpStatusCode.OK, choices.StatusCode); var body = await choices.Content.ReadAsStringAsync(); Assert.Contains("Assumed wholesale branch", body); Assert.DoesNotContain("Mumbai", body);
         Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync(root + "/stores")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await staff.GetAsync(root + "/preview?storeId=2")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await staff.GetAsync("/api/businesses/nb-jewel-demo/portal/choices")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await staff.GetAsync("/api/businesses/nb-jewel-gold/portal/choices")).StatusCode);
         using var guest = factory.CreateClient(); Assert.Equal(HttpStatusCode.Unauthorized, (await guest.GetAsync(root + "/choices")).StatusCode);
     }
 }

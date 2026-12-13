@@ -259,10 +259,10 @@ public sealed class ItemCutoutHttpTests
     }
 
     [Fact]
-    public async Task RingAndUnknownItemCannotCreateAssets()
+    public async Task BangleAndUnknownItemCannotCreateAssets()
     {
         var storage = Storage(); await using var factory = Factory(storage); using var client = await Admin(factory);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Upload(client, 1, Photo)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Upload(client, 11, Photo)).StatusCode); // bangles are not a website category
         Assert.Equal(HttpStatusCode.NotFound, (await Upload(client, 9999, Photo)).StatusCode);
         Assert.False(Directory.Exists(Path.Combine(storage, "revisions")));
     }

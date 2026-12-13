@@ -15,7 +15,7 @@ public sealed class ProvisioningCommandTests
     [InlineData("assets")]
     [InlineData("UPPER")]
     [InlineData("../escape")]
-    [InlineData("nb-jewel-demo")]
+    [InlineData("nb-jewel-gold")]
     public async Task ReservedMalformedAndDuplicateSlugsAreRejected(string slug)
     {
         await using var factory = new IdentityTestFactory();

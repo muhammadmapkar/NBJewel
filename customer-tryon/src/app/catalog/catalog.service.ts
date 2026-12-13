@@ -60,7 +60,7 @@ export class CatalogService {
     if (slug === this.shopSlug()) { if (store !== this.storeId()) this.selectStore(store); else this.load(); return; }
     this.active?.unsubscribe(); this.shopSlug.set(slug); this.storeId.set(store); this.requested = false; this.state.set({ status: 'loading' }); this.load();
   }
-  link(...parts: (string | number)[]): string[] { return ['/shops', this.shopSlug() ?? 'nb-jewel-demo', ...(this.preview() ? ['preview'] : []), ...parts.flatMap(part => String(part).split('/').filter(Boolean))]; }
+  link(...parts: (string | number)[]): string[] { return ['/shops', this.shopSlug() ?? 'nb-jewel-gold', ...(this.preview() ? ['preview'] : []), ...parts.flatMap(part => String(part).split('/').filter(Boolean))]; }
   contextParams(extra: Record<string, unknown> = {}): Record<string, unknown> { return { ...this.linkParams(), ...extra }; }
   actionEnabled(action: 'bag' | 'reservations' | 'tryOn' | 'enquiries'): boolean { return !this.preview() && this.state().status === 'ready' && (this.shopSlug() === null || this.portal()?.[action] === true); }
   assetUrl(id: string | null | undefined): string | null { if (!id || !/^[a-f0-9]{32}$/.test(id)) return null; const base = resolveApiBase(this.config.apiBaseUrl ?? this.config.portalApiBaseUrl, document.baseURI); return base ? `${base}${this.preview() ? `/api/businesses/${this.shopSlug()}/portal` : `/api/shops/${this.shopSlug()}`}/assets/${id}` : null; }

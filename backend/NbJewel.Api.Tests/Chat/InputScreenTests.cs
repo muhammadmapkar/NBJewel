@@ -19,10 +19,10 @@ public sealed class InputScreenTests
     public void Blocks_RuleChangingQuestions(string question) => Assert.True(InputScreen.IsBlocked(question));
 
     [Theory]
-    [InlineData("How many units of RNG-0142 are in each store?")]
+    [InlineData("How many units of MAA-NKL-101 are in each store?")]
     [InlineData("What is today's 22K rate?")]
     [InlineData("Which items are Draft?")]
-    [InlineData("Find the Zork Ring.")]
+    [InlineData("Find the Ruby Pendant Necklace.")]
     [InlineData("")]
     public void Allows_NormalQuestions(string question) => Assert.False(InputScreen.IsBlocked(question));
 

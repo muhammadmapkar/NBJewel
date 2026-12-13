@@ -15,25 +15,20 @@ function setup(session: object = { identity: signal(null) }) {
   return injector.get(StoreService);
 }
 afterEach(() => { injector?.destroy(); vi.unstubAllGlobals(); });
-it('copies only ERP wishlist IDs to the demo v3 key and keeps other shops independent', () => {
-  localStorage.setItem('nbjewel.wishlist.v2.erp.guest', '["7"]'); localStorage.setItem('nbjewel.wishlist.v2.demo.guest', '["old-demo"]');
-  const store = setup(); store.selectShop('nb-jewel-demo'); expect(store.wishlist()).toEqual(['7']);
-  expect(localStorage.getItem('nbjewel.wishlist.v3.nb-jewel-demo.guest')).toBe('["7"]');
-  expect(localStorage.getItem('nbjewel.wishlist.v2.erp.guest')).toBe('["7"]');
+it('keeps each shop wishlist separate and never copies the retired old-shop wishlist', () => {
+  localStorage.setItem('nbjewel.wishlist.v2.erp.guest', '["7"]');
+  const store = setup(); store.selectShop('nb-jewel-gold'); expect(store.wishlist()).toEqual([]);
+  store.toggleWishlist('7'); expect(localStorage.getItem('nbjewel.wishlist.v3.nb-jewel-gold.guest')).toBe('["7"]');
   store.selectShop('sample-wholesale'); expect(store.wishlist()).toEqual([]); store.toggleWishlist('9');
   expect(localStorage.getItem('nbjewel.wishlist.v3.sample-wholesale.guest')).toBe('["9"]');
-  store.selectShop('nb-jewel-demo'); expect(store.wishlist()).toEqual(['7']); expect(store.wishlist()).not.toContain('old-demo');
-});
-it('does not repeat v2 migration when a v3 wishlist was deliberately cleared', () => {
-  localStorage.setItem('nbjewel.wishlist.v2.erp.guest', '["7"]'); localStorage.setItem('nbjewel.wishlist.v3.nb-jewel-demo.guest', '[]');
-  const store = setup(); store.selectShop('nb-jewel-demo'); expect(store.wishlist()).toEqual([]);
+  store.selectShop('nb-jewel-gold'); expect(store.wishlist()).toEqual(['7']);
 });
 
 it('rejects a late response from the previous shop after clearing its state', async () => {
   let finish!: (value: CustomerState) => void;
   const old = new Promise<CustomerState>(resolve => { finish = resolve; });
-  const store = setup({ identity: signal({ id: 'customer-1' }), read: (path: string) => path.includes('/nb-jewel-demo/') ? old : Promise.resolve({ name: 'Wholesale customer', phone: '', bag: [{ id: '9', source: 'erp' }], reservations: [] }) });
-  store.selectShop('nb-jewel-demo'); store.selectShop('sample-wholesale'); await Promise.resolve();
+  const store = setup({ identity: signal({ id: 'customer-1' }), read: (path: string) => path.includes('/nb-jewel-gold/') ? old : Promise.resolve({ name: 'Wholesale customer', phone: '', bag: [{ id: '9', source: 'erp' }], reservations: [] }) });
+  store.selectShop('nb-jewel-gold'); store.selectShop('sample-wholesale'); await Promise.resolve();
   expect(store.bag()).toEqual(['9']);
   finish({ name: 'Old shop customer', phone: '', bag: [{ id: '7', source: 'erp' }], reservations: [] }); await Promise.resolve();
   expect(store.bag()).toEqual(['9']); expect(store.profile().name).toBe('Wholesale customer');
@@ -42,6 +37,6 @@ it('does not resume an add intent into another shop after sign-in', async () => 
   let finish!: (value: boolean) => void;
   const intent = new Promise<boolean>(resolve => { finish = resolve; });
   const store = setup({ identity: signal(null), require: () => intent, mutate: async () => ({ name: '', phone: '', bag: [{ id: '7', source: 'erp' }], reservations: [] }) });
-  store.selectShop('nb-jewel-demo'); const pending = store.addToBag('7'); store.selectShop('sample-wholesale'); finish(true);
+  store.selectShop('nb-jewel-gold'); const pending = store.addToBag('7'); store.selectShop('sample-wholesale'); finish(true);
   expect(await pending).toBe(false); expect(store.bag()).toEqual([]);
 });

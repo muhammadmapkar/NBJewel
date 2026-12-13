@@ -14,29 +14,33 @@ public sealed class StorefrontMetadataTests
 
     [Theory]
     [MemberData(nameof(Repos.Providers), MemberType = typeof(Repos))]
-    public async Task PlatinumSample_KeepsMetalPurityAndLabelledMetadataWhenReadAndFiltered(string provider)
+    public async Task PieceMovedToPlatinum_KeepsMetalPurityAndLabelledMetadataWhenReadAndFiltered(string provider)
     {
+        // Joyalukkas has no platinum piece: an ERP edit turns silver necklace 27 into Platinum 950.
         var repository = Repos.Create(provider);
+        Assert.Empty((await repository.SearchItemsAsync(null, null, "platinum", "950", null, 1, 100, Ct)).Items);
+        var original = (await repository.GetItemAsync(27, Ct))!;
+        await repository.UpdateAsync(27, new(original.Code, original.Name, original.CategoryId, original.DesignId, "Platinum", "950", original.GrossWt, original.NetWt, original.StoneWt, original.MakingType, original.MakingValue, original.Huid, original.ImageUrl), Ct);
         var result = await repository.SearchItemsAsync(null, null, "platinum", "950", null, 1, 100, Ct);
         var item = Assert.Single(result.Items);
         Assert.Equal(1, result.TotalCount);
-        Assert.Equal("SAMPLE-PT-0031", item.Code);
-        Assert.Equal("Sample platinum necklace", item.Name);
+        Assert.Equal("DXB-NKL-127", item.Code);
+        Assert.Equal("Silver Plate Necklace", item.Name);
         Assert.Equal("Platinum", item.MetalType);
         Assert.Equal("950", item.Purity);
-        Assert.Equal("Draft", item.Status);
+        Assert.Equal("Complete", item.Status);
         Assert.Null(item.ImageUrl); // No unreviewed cutout or substitute product photo is claimed.
         var read = (await repository.GetItemAsync(item.Id, Ct))!;
         var metadata = Metadata(read);
         Assert.True(metadata["isSample"]!.GetValue<bool>());
-        Assert.Contains("sample", metadata["description"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("Sample platinum", metadata["collection"]!.GetValue<string>());
-        Assert.Equal("2026-09-30", metadata["addedOn"]!.GetValue<string>());
+        Assert.Contains("necklace", metadata["description"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Silver", metadata["collection"]!.GetValue<string>());
+        Assert.Equal("2026-12-12", metadata["addedOn"]!.GetValue<string>());
         var rate = Assert.Single(await repository.GetLatestRatesAsync(Ct), x => x.MetalType == "Platinum");
         Assert.Equal("950", rate.Purity);
-        Assert.Equal(110m, rate.RatePerGram);
-        Assert.Equal(new DateOnly(2026, 9, 30), rate.EffectiveDate);
-        Assert.Equal(110m, (await repository.GetPriceAsync(item.Id, Ct))!.RatePerGram);
+        Assert.Equal(3200m, rate.RatePerGram);
+        Assert.Equal(new DateOnly(2026, 11, 30), rate.EffectiveDate);
+        Assert.Equal(3200m, (await repository.GetPriceAsync(item.Id, Ct))!.RatePerGram);
     }
 
     [Theory]

@@ -21,7 +21,7 @@ public sealed class BusinessSqlBoundaryTests
             ["Repository:Provider"] = "Sql", ["NBJEWEL_SQL_CONNECTION"] = "Server=unused.invalid;Database=model_only;Integrated Security=True",
             ["BUSINESS_STORAGE_PATH"] = Path.Combine(Path.GetTempPath(), "nbjewel-sql-di-" + Guid.NewGuid().ToString("N")) }).Build();
         var registry = new BusinessRegistry(config, environment);
-        Assert.Equal("nb-jewel-demo", Assert.Single(registry.All).Slug);
+        Assert.Equal("nb-jewel-gold", Assert.Single(registry.All).Slug);
         var options = new ItemCutoutOptions(Path.Combine(Path.GetTempPath(), "nbjewel-sql-di-assets-" + Guid.NewGuid().ToString("N")), "unused", "unused");
         using var services = new ServiceCollection().AddSingleton<IConfiguration>(config).AddSingleton(environment)
             .AddSingleton(registry).AddSingleton(new DefaultCutoutOptions(options)).AddSingleton<BusinessStorage>()

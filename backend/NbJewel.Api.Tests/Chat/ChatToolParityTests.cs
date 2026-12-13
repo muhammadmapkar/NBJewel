@@ -156,7 +156,7 @@ public sealed class ChatToolParityTests
     [Fact]
     public async Task ListItemsByStatus_MatchesGetApiItemsWithStatus()
     {
-        var repository = SampleRepositoryFactory.Create();
+        var repository = WithDrafts();
         var items = new ItemsController(repository);
         var endpoint = Body(await items.GetItems(null, null, null, null, "Draft", 1, 100));
 

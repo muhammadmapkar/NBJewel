@@ -26,7 +26,7 @@ public sealed class CustomerShoppingStateTests
         Assert.Equal("Assumed customer", first.State.Name); Assert.Equal("7", Assert.Single(first.State.Bag).Id); Assert.Equal("erp", Assert.Single(first.State.Reservations).Source);
         Assert.Equal(5, first.Row!.Revision);
         var json = JsonDocument.Parse(first.Row.Json); Assert.Equal(2, json.RootElement.GetProperty("version").GetInt32());
-        Assert.True(json.RootElement.GetProperty("shops").TryGetProperty("nb-jewel-demo", out _));
+        Assert.True(json.RootElement.GetProperty("shops").TryGetProperty("nb-jewel-gold", out _));
         Assert.DoesNotContain("old-demo", first.Row.Json);
         var stored = first.Row.Json; var second = await portal.ReadAsync(id, default);
         Assert.Equal(5, second.Row!.Revision); Assert.Equal(stored, second.Row.Json);
@@ -74,18 +74,18 @@ public sealed class CustomerShoppingStateTests
     public async Task OneCustomerHasSeparateBagsAndForeignStoreReservationsAreRejected()
     {
         await using var factory = new KnowledgeHttpFactory { UseFilePublications = true }; await factory.Seed("customer", false, []);
-        await Publish(factory, "nb-jewel-demo"); await Publish(factory, "sample-wholesale");
+        await Publish(factory, "nb-jewel-gold"); await Publish(factory, "sample-wholesale");
         using var client = factory.CreateClient(); await CustomerPortalHttpTests.Login(client);
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/customer/profile", new { name = "Assumed global customer", phone = "12345678" })).StatusCode);
         Assert.Equal("Assumed global customer", (await client.GetFromJsonAsync<CustomerState>("/api/customer/shops/sample-wholesale/state"))!.Name);
-        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/customer/shops/nb-jewel-demo/bag", new { id = "7", source = "erp" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/customer/shops/nb-jewel-gold/bag", new { id = "7", source = "erp" })).StatusCode);
         Assert.Empty((await client.GetFromJsonAsync<CustomerState>("/api/customer/shops/sample-wholesale/state"))!.Bag);
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/customer/shops/sample-wholesale/bag", new { id = "7", source = "erp" })).StatusCode);
         var reservation = new { requestId = Guid.NewGuid().ToString(), storeId = "2", source = "erp", name = "Assumed customer", phone = "12345678", date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1), items = new[] { "7" } };
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/customer/shops/sample-wholesale/reservations", reservation)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.DeleteAsync("/api/customer/shops/sample-wholesale/bag/7")).StatusCode);
         Assert.Empty((await client.GetFromJsonAsync<CustomerState>("/api/customer/shops/sample-wholesale/state"))!.Bag);
-        Assert.Single((await client.GetFromJsonAsync<CustomerState>("/api/customer/shops/nb-jewel-demo/state"))!.Bag);
+        Assert.Single((await client.GetFromJsonAsync<CustomerState>("/api/customer/shops/nb-jewel-gold/state"))!.Bag);
         Assert.Single((await client.GetFromJsonAsync<CustomerState>("/api/customer/profile"))!.Bag);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/customer/shops/unknown-shop/state")).StatusCode);
     }
@@ -93,7 +93,7 @@ public sealed class CustomerShoppingStateTests
     public async Task StaffCannotReadOrWriteCustomerShopState()
     {
         await using var factory = new KnowledgeHttpFactory(); await factory.Seed("erp", true, []); using var client = factory.CreateClient(); await CustomerPortalHttpTests.Login(client);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/customer/shops/nb-jewel-demo/state")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/customer/shops/nb-jewel-gold/state")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/customer/shops/sample-wholesale/bag", new { id = "7", source = "erp" })).StatusCode);
     }
 }

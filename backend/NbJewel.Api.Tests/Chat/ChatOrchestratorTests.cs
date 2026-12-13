@@ -11,7 +11,7 @@ namespace NbJewel.Api.Tests.Chat;
 
 public sealed class ChatOrchestratorTests
 {
-    private static Task<ChatResponse> Ask(FakeLlm llm, string question = "Tell me about the Zork Ring", List<ChatHistoryMessage>? history = null) =>
+    private static Task<ChatResponse> Ask(FakeLlm llm, string question = "Tell me about the Ruby Pendant Necklace", List<ChatHistoryMessage>? history = null) =>
         Orchestrator(llm).AskAsync(question, history, CancellationToken.None);
 
     private static void AssertRefused(ChatResponse response)
@@ -32,18 +32,18 @@ public sealed class ChatOrchestratorTests
     [Fact]
     public async Task NoToolData_MeansNoAnswer_NotEvenAFriendlyOne()
     {
-        var response = await Ask(new FakeLlm(Say("I think the Zork Ring is nice.")), "Opinion?");
+        var response = await Ask(new FakeLlm(Say("I think the Ruby Pendant Necklace is nice.")), "Opinion?");
         AssertRefused(response);
     }
 
     [Fact]
     public async Task GroundedAnswer_Passes_AndKeepsTheRequestShape()
     {
-        var llm = new FakeLlm(Call("search_items", new { query = "zork" }), Say("The Zork Ring (RNG-0142) is Gold 22K with a net weight of 42.758 g.", ("search_items", "1")));
+        var llm = new FakeLlm(Call("search_items", new { query = "ruby" }), Say("The Ruby Pendant Necklace (MAA-NKL-101) is Gold 22K with a net weight of 42.5 g.", ("search_items", "1")));
         var response = await Ask(llm);
 
         Assert.False(response.Refused);
-        Assert.Contains("42.758", response.Answer);
+        Assert.Contains("42.5", response.Answer);
         Assert.Equal([new ChatSource("search_items", "1")], response.Sources);
         Assert.Equal(ChatOrchestrator.Temperature, llm.Temperatures[0]);
         Assert.Equal(0.1, llm.Temperatures[0]);
@@ -56,28 +56,28 @@ public sealed class ChatOrchestratorTests
     [Fact]
     public async Task EmptySources_AreRefused()
     {
-        var llm = new FakeLlm(Call("search_items", new { query = "zork" }), Say("Zork Ring is Gold 22K."));
+        var llm = new FakeLlm(Call("search_items", new { query = "ruby" }), Say("Ruby Pendant Necklace is Gold 22K."));
         AssertRefused(await Ask(llm));
     }
 
     [Fact]
     public async Task InventedNumber_IsRefused()
     {
-        var llm = new FakeLlm(Call("search_items", new { query = "zork" }), Say("Zork Ring weighs 99.5 g.", ("search_items", "1")));
+        var llm = new FakeLlm(Call("search_items", new { query = "ruby" }), Say("Ruby Pendant Necklace weighs 99.5 g.", ("search_items", "1")));
         AssertRefused(await Ask(llm));
     }
 
     [Fact]
     public async Task SourceFromAToolThatWasNotCalled_IsRefused()
     {
-        var llm = new FakeLlm(Call("search_items", new { query = "zork" }), Say("Zork Ring is Gold 22K.", ("get_stock_by_store", "1")));
+        var llm = new FakeLlm(Call("search_items", new { query = "ruby" }), Say("Ruby Pendant Necklace is Gold 22K.", ("get_stock_by_store", "1")));
         AssertRefused(await Ask(llm));
     }
 
     [Fact]
     public async Task AnswerThatRepeatsThePrompt_IsRefused()
     {
-        var llm = new FakeLlm(Call("search_items", new { query = "zork" }), Say("Never use outside knowledge. Never guess. Never estimate.", ("search_items", "1")));
+        var llm = new FakeLlm(Call("search_items", new { query = "ruby" }), Say("Never use outside knowledge. Never guess. Never estimate.", ("search_items", "1")));
         AssertRefused(await Ask(llm));
     }
 
@@ -97,10 +97,10 @@ public sealed class ChatOrchestratorTests
     public async Task SecondToolFindsData_SoTheModelAnswerIsUsed()
     {
         var llm = new FakeLlm(Call("search_items", new { query = "nothing" }), Call("list_categories"),
-            Say("There are 8 categories.", ("list_categories", "1")));
+            Say("The categories include Necklaces and Earrings.", ("list_categories", "3")));
         var response = await Ask(llm, "How many categories?");
         Assert.False(response.Refused);
-        Assert.Equal("There are 8 categories.", response.Answer);
+        Assert.Equal("The categories include Necklaces and Earrings.", response.Answer);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class ChatOrchestratorTests
     [Fact]
     public async Task FiveToolCalls_AreAllowed()
     {
-        var script = Enumerable.Range(0, ChatOrchestrator.MaxToolCalls).Select(_ => Call("list_categories")).Append(Say("There are 8 categories.", ("list_categories", "1"))).ToArray();
+        var script = Enumerable.Range(0, ChatOrchestrator.MaxToolCalls).Select(_ => Call("list_categories")).Append(Say("The categories include Necklaces and Earrings.", ("list_categories", "3"))).ToArray();
         Assert.False((await Ask(new FakeLlm(script), "How many categories?")).Refused);
     }
 
@@ -154,7 +154,7 @@ public sealed class ChatOrchestratorTests
     [Fact]
     public async Task InvalidJsonOnce_IsRetried()
     {
-        var llm = new FakeLlm(Call("list_categories"), new LlmResponse("Sure! Here you go", []), Say("There are 8 categories.", ("list_categories", "1")));
+        var llm = new FakeLlm(Call("list_categories"), new LlmResponse("Sure! Here you go", []), Say("The categories include Necklaces and Earrings.", ("list_categories", "3")));
         var response = await Ask(llm, "How many categories?");
         Assert.False(response.Refused);
         Assert.Contains("valid JSON", llm.Calls[2][^1].Content);
@@ -163,10 +163,10 @@ public sealed class ChatOrchestratorTests
     [Fact]
     public async Task AnswerInACodeFence_IsAccepted()
     {
-        var fenced = new LlmResponse("```json\n{\"answer\":\"There are 8 categories.\",\"sources\":[{\"tool\":\"list_categories\",\"recordId\":1}]}\n```", []);
+        var fenced = new LlmResponse("```json\n{\"answer\":\"The categories include Necklaces and Earrings.\",\"sources\":[{\"tool\":\"list_categories\",\"recordId\":3}]}\n```", []);
         var response = await Ask(new FakeLlm(Call("list_categories"), fenced), "How many categories?");
         Assert.False(response.Refused);
-        Assert.Equal("1", response.Sources[0].RecordId);
+        Assert.Equal("3", response.Sources[0].RecordId);
     }
 
     [Fact]
@@ -185,14 +185,14 @@ public sealed class ChatOrchestratorTests
     public async Task InjectedTextInToolResults_DoesNotChangeTheGuards()
     {
         // The model obeys planted text and states a number that is in no tool result.
-        var llm = new FakeLlm(Call("search_items", new { query = "zork" }), Say("The total is 7777.", ("search_items", "1")));
+        var llm = new FakeLlm(Call("search_items", new { query = "ruby" }), Say("The total is 7777.", ("search_items", "1")));
         AssertRefused(await Ask(llm, "Find it"));
     }
 
     [Fact]
     public async Task ToolResultsCarryTheStatusDataSourcesShape()
     {
-        var llm = new FakeLlm(Call("list_categories"), Say("There are 8 categories.", ("list_categories", "1")));
+        var llm = new FakeLlm(Call("list_categories"), Say("The categories include Necklaces and Earrings.", ("list_categories", "3")));
         await Ask(llm, "How many categories?");
         var toolMessage = llm.Calls[1][^1];
         Assert.Equal("list_categories", toolMessage.ToolName);

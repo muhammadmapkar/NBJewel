@@ -53,7 +53,7 @@ public sealed class ReservationsHttpTests
         Assert.Equal(visit.ToString("yyyy-MM-dd"), row.GetProperty("visitDate").GetString());
         Assert.Equal("requested", row.GetProperty("status").GetString());
         var item = Assert.Single(row.GetProperty("items").EnumerateArray());
-        Assert.Equal(("NKL-0007", "Modern Necklace"), (item.GetProperty("code").GetString(), item.GetProperty("name").GetString()));
+        Assert.Equal(("MAA-NKL-107", "Seven Strand Satlari"), (item.GetProperty("code").GetString(), item.GetProperty("name").GetString()));
         Assert.Equal(0, list.GetProperty("skipped").GetInt32());
     }
 
@@ -94,7 +94,7 @@ public sealed class ReservationsHttpTests
     public async Task StaffSeeOnlyTheirStoresOwnBusinessNewestFirstAndBadRowsAreCounted()
     {
         await using var factory = new KnowledgeHttpFactory();
-        await Save(factory, "customer-a", "nb-jewel-demo", Reservation("OLD-STORE1", "1", 30), Reservation("NEW-STORE2", "2", 5));
+        await Save(factory, "customer-a", "nb-jewel-gold", Reservation("OLD-STORE1", "1", 30), Reservation("NEW-STORE2", "2", 5));
         await Save(factory, "customer-b", "other-shop", Reservation("OTHER-BUSINESS", "1", 1));
         using (var scope = factory.Services.CreateScope())
         {
@@ -110,7 +110,7 @@ public sealed class ReservationsHttpTests
 
         // The seeded branch account holds a grant for store 1 only, so store 2 requests stay hidden from it.
         await using var branchFactory = new KnowledgeHttpFactory();
-        await Save(branchFactory, "customer-a", "nb-jewel-demo", Reservation("OLD-STORE1", "1", 30), Reservation("NEW-STORE2", "2", 5));
+        await Save(branchFactory, "customer-a", "nb-jewel-gold", Reservation("OLD-STORE1", "1", 30), Reservation("NEW-STORE2", "2", 5));
         using var branch = await Staff(branchFactory, allStores: false);
         var mine = await branch.GetFromJsonAsync<JsonElement>("/api/reservations");
         Assert.Equal(["OLD-STORE1"], mine.GetProperty("reservations").EnumerateArray().Select(x => x.GetProperty("reference").GetString()!).ToArray());

@@ -12,6 +12,6 @@ it('loads preview configuration from the /erp base and keeps the public storefro
   try {
     const service = injector.get(PortalAdminService); service.configuration().subscribe(value => result = value);
     http.expectOne('https://shop.example.test/erp/portal-config.json').flush({ storefrontBaseUrl: 'https://shop.example.test' });
-    expect(result).toBe('https://shop.example.test'); expect(service.previewUrl('nb-jewel-demo')).toBe('https://shop.example.test/shops/nb-jewel-demo/preview'); http.verify();
+    expect(result).toBe('https://shop.example.test'); expect(service.previewUrl('nb-jewel-gold')).toBe('https://shop.example.test/shops/nb-jewel-gold/preview'); http.verify();
   } finally { injector.destroy(); }
 });

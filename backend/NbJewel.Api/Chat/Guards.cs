@@ -4,7 +4,7 @@
 //   2. sources: each source names a tool that was called and a recordId that tool returned.
 //      If no tool returned records (all not_found or error), the sources must be empty.
 //   3. numbers: every number in the answer comes from the tool results. A number is allowed if it
-//      appears in the results (as a number or inside text such as "22K" or "RNG-0142"), equals the
+//      appears in the results (as a number or inside text such as "22K" or "MAA-NKL-101"), equals the
 //      length of a list in the results, or equals a sum of one numeric field over a list or over
 //      all results. Averages, differences, rounded values and sums of different fields are rejected.
 //      The guard only compares numbers. It cannot tell if the sentence around a number is true.
@@ -82,7 +82,7 @@ public static partial class Guards
     [GeneratedRegex(@"\d[\d,]*(?:\.\d+)?")]
     private static partial Regex NumberPattern();
 
-    // "1. Zork Ring" is list numbering, not a claim about data.
+    // "1. Ruby Pendant Necklace" is list numbering, not a claim about data.
     [GeneratedRegex(@"^\s*(?:[-*]\s+)?\d+[.)]\s+", RegexOptions.Multiline)]
     private static partial Regex ListMarkerPattern();
 

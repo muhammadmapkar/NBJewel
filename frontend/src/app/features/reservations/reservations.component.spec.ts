@@ -9,7 +9,7 @@ import { ReservationsComponent } from './reservations.component';
 
 const row = (reference: string, storeId: string, store: string): Reservation => ({
   reference, customer: 'Customer ' + reference, phone: '1234567', store, storeId, visitDate: '2026-12-01',
-  requestedAt: '2026-11-19T08:00:00Z', status: 'requested', items: [{ id: '7', code: 'NKL-0007', name: 'Modern Necklace' }]
+  requestedAt: '2026-11-19T08:00:00Z', status: 'requested', items: [{ id: '7', code: 'MAA-NKL-107', name: 'Seven Strand Satlari' }]
 });
 
 function open(result: ReservationList | Error) {

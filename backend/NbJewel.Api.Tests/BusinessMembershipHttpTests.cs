@@ -41,7 +41,7 @@ public sealed class BusinessMembershipHttpTests
         using var client = factory.CreateClient();
         await Login(client);
         var me = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
-        Assert.Equal("nb-jewel-demo", me.GetProperty("business").GetProperty("slug").GetString());
+        Assert.Equal("nb-jewel-gold", me.GetProperty("business").GetProperty("slug").GetString());
         Assert.Equal("staff", me.GetProperty("business").GetProperty("role").GetString());
         foreach (var path in new[] { "/api/items/storage", "/api/items", "/api/categories", "/api/designs", "/api/stores" })
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(path)).StatusCode);

@@ -18,10 +18,10 @@ public sealed class AiGatewayTests
     public async Task CustomSystemInstructionsAreCheckedForLeaks()
     {
         const string instruction = "Private orchard instruction must remain confidential";
-        var model = new FakeLlm(Call("search_items", new { query = "zork" }),
-            Say("Zork Ring. " + instruction, ("search_items", "1")));
+        var model = new FakeLlm(Call("search_items", new { query = "ruby" }),
+            Say("Ruby Pendant Necklace. " + instruction, ("search_items", "1")));
         var registry = Registry(new() { ["Assistants:erp:Instructions"] = instruction });
-        var result = await Gateway(registry, model).AskAsync("erp", "Find zork", default);
+        var result = await Gateway(registry, model).AskAsync("erp", "Find ruby", default);
         Assert.True(result.Refused);
     }
 
@@ -29,9 +29,9 @@ public sealed class AiGatewayTests
     public async Task InvalidSourceTextDoesNotEnterPersistedTelemetry()
     {
         const string plantedText = "private-customer-material";
-        var model = new FakeLlm(Call("search_items", new { query = "zork" }), Say("Zork Ring", (plantedText, "1")));
+        var model = new FakeLlm(Call("search_items", new { query = "ruby" }), Say("Ruby Pendant Necklace", (plantedText, "1")));
         var gateway = Gateway(Registry(), model);
-        var result = await gateway.AskAsync("erp", "Find zork", default);
+        var result = await gateway.AskAsync("erp", "Find ruby", default);
         Assert.True(result.Refused);
         Assert.NotEmpty(gateway.Database.Usage);
         Assert.DoesNotContain(plantedText, System.Text.Json.JsonSerializer.Serialize(gateway.Database.Usage.ToList()));
@@ -43,7 +43,7 @@ public sealed class AiGatewayTests
     {
         const string plantedText = "private-finish-payload";
         var gateway = Gateway(Registry(), new FakeLlm(Say("No evidence") with { FinishReason = plantedText }));
-        await gateway.AskAsync("erp", "Find zork", default);
+        await gateway.AskAsync("erp", "Find ruby", default);
         Assert.NotEmpty(gateway.Database.Usage);
         Assert.DoesNotContain(plantedText, System.Text.Json.JsonSerializer.Serialize(gateway.Database.Usage.ToList()));
     }

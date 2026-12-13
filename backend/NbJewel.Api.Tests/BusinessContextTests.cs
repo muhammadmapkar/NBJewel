@@ -22,7 +22,7 @@ public sealed class BusinessContextTests
         var row = await db.Set<BusinessMembership>().SingleAsync();
         row.BusinessId = "sample-wholesale"; row.Role = "owner"; await db.SaveChangesAsync();
         var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, id)], "test")) };
-        http.Request.RouteValues["slug"] = "nb-jewel-demo";
+        http.Request.RouteValues["slug"] = "nb-jewel-gold";
         var context = scope.ServiceProvider.GetRequiredService<BusinessContext>();
         Assert.False(await context.ResolveErpAsync(http, default)); Assert.Null(context.Business);
         http.Request.RouteValues["slug"] = "sample-wholesale";
@@ -31,7 +31,7 @@ public sealed class BusinessContextTests
         Assert.True(context.Access!.AllStores);
         Assert.Contains("portal.publish", context.Access.Permissions);
         Assert.Equal("sample-wholesale", context.Membership!.Slug);
-        await Assert.ThrowsAsync<ArgumentException>(() => scope.ServiceProvider.GetRequiredService<BusinessMemberships>().AssignAsync(id, "nb-jewel-demo", "owner", default));
+        await Assert.ThrowsAsync<ArgumentException>(() => scope.ServiceProvider.GetRequiredService<BusinessMemberships>().AssignAsync(id, "nb-jewel-gold", "owner", default));
     }
     [Fact]
     public async Task AnonymousClaimsAndRevokedMembershipCannotReuseAnEarlierResolution()
@@ -57,7 +57,7 @@ public sealed class BusinessContextTests
         using var scope = factory.Services.CreateScope();
         var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, id)], "test")) };
         var context = scope.ServiceProvider.GetRequiredService<BusinessContext>();
-        Assert.True(await context.ResolveErpAsync(http, default)); Assert.Equal("nb-jewel-demo", context.Business!.Slug);
+        Assert.True(await context.ResolveErpAsync(http, default)); Assert.Equal("nb-jewel-gold", context.Business!.Slug);
         var db = scope.ServiceProvider.GetRequiredService<IdentityDatabase>(); var member = await db.Set<BusinessMembership>().SingleAsync(); member.BusinessId = "sample-wholesale"; await db.SaveChangesAsync();
         Assert.False(await context.ResolveErpAsync(http, default)); Assert.Null(context.Access);
     }
@@ -73,7 +73,7 @@ public sealed class BusinessContextTests
         await memberships.MigrateAsync(default); await memberships.MigrateAsync(default);
         var db = scope.ServiceProvider.GetRequiredService<IdentityDatabase>();
         var member = Assert.Single(await db.Set<BusinessMembership>().ToListAsync());
-        Assert.Equal("nb-jewel-demo", member.BusinessId); Assert.Equal("owner", member.Role);
+        Assert.Equal("nb-jewel-gold", member.BusinessId); Assert.Equal("owner", member.Role);
         Assert.Equal("erp", (await users.FindByIdAsync(member.UserId))!.AccountType);
     }
     [Theory]

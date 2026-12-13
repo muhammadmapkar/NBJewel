@@ -72,7 +72,7 @@ public sealed class ChatTools
                     ["inStockOnly"] = new JsonObject { ["type"] = "boolean", ["description"] = "If true, return only items with at least 1 unit on hand in any store.", ["default"] = false },
                 })),
             new("get_item_details", "Get every field of one item, by item id or by item code.",
-                Schema(new JsonObject { ["itemId"] = IntSchema("Numeric item id.", 1), ["code"] = StrSchema("Item code, for example RNG-0142.", 40) })),
+                Schema(new JsonObject { ["itemId"] = IntSchema("Numeric item id.", 1), ["code"] = StrSchema("Item code, for example MAA-NKL-101.", 40) })),
             new("get_item_price_breakdown", "Get the price breakdown of one item: net weight, rate per gram, metal value, making charge and total.", itemId),
             new("get_stock_by_store", "Get on hand, reserved and available stock of one item in each store.", itemId.DeepClone().AsObject()),
             new("list_low_stock", "List items with fewer than a threshold number of units available (on hand minus reserved, default 2), across all stores or in one store.",

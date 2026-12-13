@@ -11,9 +11,10 @@ public sealed class CompletePricingTests
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     [Theory]
-    [InlineData("percent", 10, 67, 39.35, 826.35, 814.8, 11.55)]
-    [InlineData("perGram", 2, 20, 37, 777, 766.5, 10.5)]
-    [InlineData("flat", 25, 25, 37.25, 782.25, 771.75, 10.5)]
+    // 10 g of 22K at 7160 (previous 7150), stones 50, VAT 5%.
+    [InlineData("percent", 10, 7160, 3940.5, 82750.5, 82635, 115.5)]
+    [InlineData("perGram", 2, 20, 3583.5, 75253.5, 75148.5, 105)]
+    [InlineData("flat", 25, 25, 3583.75, 75258.75, 75153.75, 105)]
     public async Task RecordedRateChangeExplainsMetalMakingStonesVatAndTotal(string making, decimal makingValue,
         decimal charge, decimal vat, decimal total, decimal previous, decimal delta)
     {
@@ -22,7 +23,7 @@ public sealed class CompletePricingTests
         var item = await repo.CreateAsync(payload.Deserialize<ItemCreateRequest>(Web)!, default);
         var price = JsonSerializer.SerializeToNode(await repo.GetPriceAsync(item.Id, default), Web)!;
         Assert.Equal(total, price["totalPrice"]!.GetValue<decimal>());
-        Assert.Equal(670m, price["metalValue"]!.GetValue<decimal>());
+        Assert.Equal(71600m, price["metalValue"]!.GetValue<decimal>());
         Assert.Equal(charge, price["makingCharge"]!.GetValue<decimal>());
         Assert.Equal(50m, price["stoneValue"]!.GetValue<decimal>());
         Assert.Equal(5m, price["vatPercent"]!.GetValue<decimal>());
@@ -32,7 +33,7 @@ public sealed class CompletePricingTests
         Assert.Equal(4, price["rateId"]!.GetValue<int>());
         var change = price["change"]!;
         Assert.Equal(3, change["previousRateId"]!.GetValue<int>());
-        Assert.Equal(66m, change["previousRatePerGram"]!.GetValue<decimal>());
+        Assert.Equal(7150m, change["previousRatePerGram"]!.GetValue<decimal>());
         Assert.Equal(previous, change["previousTotal"]!.GetValue<decimal>());
         Assert.Equal(delta, change["totalChange"]!.GetValue<decimal>());
         Assert.Contains("22K", change["explanation"]!.GetValue<string>());
@@ -80,12 +81,13 @@ public sealed class CompletePricingTests
         payload["stoneValue"] = 0.005m;
         var item = await repo.CreateAsync(payload.Deserialize<ItemCreateRequest>(Web)!, default);
         var price = JsonSerializer.SerializeToNode(await repo.GetPriceAsync(item.Id, default), Web)!;
-        Assert.Equal(69.67m, price["totalPrice"]!.GetValue<decimal>());
-        Assert.Equal(66.33m, price["metalValue"]!.GetValue<decimal>());
+        // 1.005 g at 7150 = 7185.75; making and stones 0.005 round up to 0.01; VAT 5% of 7185.77 = 359.2885.
+        Assert.Equal(7545.06m, price["totalPrice"]!.GetValue<decimal>());
+        Assert.Equal(7185.75m, price["metalValue"]!.GetValue<decimal>());
         Assert.Equal(0.01m, price["makingCharge"]!.GetValue<decimal>());
         Assert.Equal(0.01m, price["stoneValue"]!.GetValue<decimal>());
-        Assert.Equal(3.32m, price["vatAmount"]!.GetValue<decimal>());
-        Assert.Equal(69.67m, price["totalPrice"]!.GetValue<decimal>());
+        Assert.Equal(359.29m, price["vatAmount"]!.GetValue<decimal>());
+        Assert.Equal(7545.06m, price["totalPrice"]!.GetValue<decimal>());
     }
 
     private static JsonObject Payload() => JsonNode.Parse("""

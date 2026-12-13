@@ -101,7 +101,7 @@ public sealed class ItemStatusRulesTests
         var item = await repository.CreateAsync(NewItem(), Ct);
         await repository.UpdateStatusAsync(item.Id, "With Smith", Ct);
 
-        var updated = await repository.UpdateAsync(item.Id, new ItemUpdateRequest("T-1", "Renamed", 2, 1, "Gold", "22K", 5, 5, 0, "percent", 8, null, null), Ct);
+        var updated = await repository.UpdateAsync(item.Id, new ItemUpdateRequest("T-1", "Renamed", 3, 1, "Gold", "22K", 5, 5, 0, "percent", 8, null, null), Ct);
 
         Assert.Equal("With Smith", updated!.Status);
         Assert.Equal("Renamed", updated.Name);
@@ -142,5 +142,5 @@ public sealed class ItemStatusRulesTests
         Assert.IsType<NotFoundResult>((await controller.UpdateStatus(9999, new StatusUpdateRequest("With Smith"), Ct)).Result);
     }
 
-    private static ItemCreateRequest NewItem() => new("T-1", "Test Item", 2, 1, "Gold", "22K", 5, 5, 0, "percent", 8, null, null);
+    private static ItemCreateRequest NewItem() => new("T-1", "Test Item", 3, 1, "Gold", "22K", 5, 5, 0, "percent", 8, null, null);
 }

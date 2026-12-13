@@ -32,7 +32,7 @@ export const storefrontRoutes: Routes = [
     { path: '**', redirectTo: '' }
   ] },
   { path: 'verify-email', loadComponent: () => import('./pages/verify-email.page').then(m => m.VerifyEmailPage) },
-  { path: '**', redirectTo: '/shops/nb-jewel-demo' }
+  { path: '**', redirectTo: '/shops/nb-jewel-gold' }
 ];
 
 export const appConfig: ApplicationConfig = {

@@ -8,8 +8,9 @@ public sealed record Business(string Id, string Slug, string Name, string Kind, 
 
 public sealed class BusinessRegistry
 {
-    public const string DemoSlug = "nb-jewel-demo";
-    public static readonly Business Demo = new(DemoSlug, DemoSlug, "NB Jewel", "retailer", DateTimeOffset.UnixEpoch);
+    // The built-in company: its data is sample-data/*.json, and in SQL mode it uses the main database with the logins.
+    public const string DemoSlug = "nb-jewel-gold";
+    public static readonly Business Demo = new(DemoSlug, DemoSlug, "Joyalukkas", "retailer", DateTimeOffset.UnixEpoch);
     private readonly object sync = new();
     private readonly List<Business> businesses;
     private readonly string registrationPath;

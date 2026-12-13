@@ -25,36 +25,46 @@ public sealed class PublicCatalogHttpTests
         await database.SaveChangesAsync(); // Includes intentionally excluded/draft legacy records for boundary checks.
     }
 
+    // Necklace 2 is Complete in the Joyalukkas data; these tests need one published Draft piece.
+    private static async Task MakeDraft(KnowledgeHttpFactory factory, int id)
+    {
+        using var scope = factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IItemRepository>().UpdateStatusAsync(id, "Draft", default);
+    }
+
     [Fact]
     public async Task AnonymousListReturnsOnlyPublishedCompleteAllowedProducts()
     {
         await using var factory = new KnowledgeHttpFactory();
-        await Publish(factory, 1, 7, 9, 21, 22, 28, 31);
+        // 1 gold necklace, 5 earring, 27 silver necklace are allowed. 2 is a Draft necklace; 11 bangle, 12 nose ring and 13 forehead piece are not website categories.
+        await MakeDraft(factory, 2);
+        await Publish(factory, 1, 2, 5, 11, 12, 13, 27);
         using var client = factory.CreateClient();
         using var response = await client.GetAsync("/api/storefront/products");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(3, body.GetProperty("totalCount").GetInt32());
-        Assert.Equal(new[] { 7, 9, 21 }, body.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt32()));
-        Assert.Equal(new[] { "necklace", "necklace", "earrings" }, body.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("category").GetString()));
+        Assert.Equal(new[] { 1, 5, 27 }, body.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt32()));
+        Assert.Equal(new[] { "necklace", "earrings", "necklace" }, body.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("category").GetString()));
         Assert.True(response.Headers.CacheControl?.NoStore);
         var filtered = await client.GetFromJsonAsync<JsonElement>("/api/storefront/products?metal=silver&search=NKL&pageSize=1");
         Assert.Equal(1, filtered.GetProperty("totalCount").GetInt32());
-        Assert.Equal(9, Assert.Single(filtered.GetProperty("items").EnumerateArray()).GetProperty("id").GetInt32());
+        Assert.Equal(27, Assert.Single(filtered.GetProperty("items").EnumerateArray()).GetProperty("id").GetInt32());
         var second = await client.GetFromJsonAsync<JsonElement>("/api/storefront/products?page=2&pageSize=2");
-        Assert.Equal(21, Assert.Single(second.GetProperty("items").EnumerateArray()).GetProperty("id").GetInt32());
+        Assert.Equal(27, Assert.Single(second.GetProperty("items").EnumerateArray()).GetProperty("id").GetInt32());
     }
 
     [Theory]
-    [InlineData(1)] // Published ring remains excluded.
+    [InlineData(11)] // Published bangle remains excluded.
     [InlineData(8)] // Unpublished necklace remains hidden.
-    [InlineData(22)] // Published draft remains hidden.
-    [InlineData(28)] // Published coin remains excluded.
+    [InlineData(2)] // Published draft remains hidden.
+    [InlineData(12)] // Published nose ring remains excluded.
     [InlineData(9999)]
     public async Task AnonymousDetailDoesNotRevealHiddenItems(int id)
     {
         await using var factory = new KnowledgeHttpFactory();
-        await Publish(factory, 1, 7, 22, 28);
+        await MakeDraft(factory, 2);
+        await Publish(factory, 11, 7, 2, 12);
         using var client = factory.CreateClient();
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/storefront/products/{id}")).StatusCode);
     }
@@ -80,15 +90,20 @@ public sealed class PublicCatalogHttpTests
     public async Task PublishedCompleteSamplePlatinumRetainsItsLabelAndMatchingRate()
     {
         await using var factory = new KnowledgeHttpFactory();
+        // Joyalukkas has no platinum piece, so the test turns silver necklace 27 into Platinum 950 first.
         using (var scope = factory.Services.CreateScope())
-            await scope.ServiceProvider.GetRequiredService<IItemRepository>().UpdateStatusAsync(31, "Complete", default);
-        await Publish(factory, 31);
+        {
+            var items = scope.ServiceProvider.GetRequiredService<IItemRepository>();
+            var item = (await items.GetItemAsync(27, default))!;
+            await items.UpdateAsync(27, new(item.Code, item.Name, item.CategoryId, item.DesignId, "Platinum", "950", item.GrossWt, item.NetWt, item.StoneWt, item.MakingType, item.MakingValue, item.Huid, item.ImageUrl), default);
+        }
+        await Publish(factory, 27);
         using var client = factory.CreateClient();
-        var product = await client.GetFromJsonAsync<JsonElement>("/api/storefront/products/31");
+        var product = await client.GetFromJsonAsync<JsonElement>("/api/storefront/products/27");
         Assert.Equal("Platinum", product.GetProperty("metalType").GetString());
         Assert.Equal("950", product.GetProperty("purity").GetString());
         Assert.True(product.GetProperty("storefront").GetProperty("isSample").GetBoolean());
-        Assert.Equal(110m, product.GetProperty("price").GetProperty("ratePerGram").GetDecimal());
+        Assert.Equal(3200m, product.GetProperty("price").GetProperty("ratePerGram").GetDecimal());
     }
 
     [Fact]
@@ -98,12 +113,12 @@ public sealed class PublicCatalogHttpTests
         using var client = factory.CreateClient();
         var rates = await client.GetFromJsonAsync<JsonElement>("/api/storefront/metal-rates");
         Assert.Equal(5, rates.GetArrayLength());
-        Assert.All(rates.EnumerateArray(), rate => Assert.Equal("2026-09-30", rate.GetProperty("effectiveDate").GetString()));
+        Assert.All(rates.EnumerateArray(), rate => Assert.Equal("2026-11-30", rate.GetProperty("effectiveDate").GetString()));
         var platinum = await client.GetFromJsonAsync<JsonElement>("/api/storefront/metal-rates?metal=platinum");
         var row = Assert.Single(platinum.EnumerateArray());
         Assert.Equal("950", row.GetProperty("purity").GetString());
-        Assert.Equal("AED", row.GetProperty("currency").GetString());
-        Assert.Equal(110m, row.GetProperty("ratePerGram").GetDecimal());
+        Assert.Equal("INR", row.GetProperty("currency").GetString());
+        Assert.Equal(3200m, row.GetProperty("ratePerGram").GetDecimal());
     }
 
     [Theory]

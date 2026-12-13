@@ -27,8 +27,11 @@ public static class Repos
         provider == "Sql" ? SqlTestDatabase.Create(SampleRepositoryFactory.DataFolder()) : SampleRepositoryFactory.Create();
 
     // Same as Create, but the metal rates come from a file in the Fixtures folder.
-    public static IItemRepository CreateWithRates(string provider, string fixtureFile) =>
-        provider == "Sql" ? SqlTestDatabase.Create(SampleRepositoryFactory.DataFolder(fixtureFile)) : SampleRepositoryFactory.CreateWithRates(fixtureFile);
+    public static IItemRepository CreateWithRates(string provider, string fixtureFile) => CreateWith(provider, (fixtureFile, "metal-rates.json"));
+
+    // Same as Create, but each listed sample file is replaced by a file from the Fixtures folder.
+    public static IItemRepository CreateWith(string provider, params (string Fixture, string Target)[] files) =>
+        provider == "Sql" ? SqlTestDatabase.Create(SampleRepositoryFactory.DataFolder(files)) : SampleRepositoryFactory.CreateWith(files);
 }
 
 internal static class SqlTestDatabase

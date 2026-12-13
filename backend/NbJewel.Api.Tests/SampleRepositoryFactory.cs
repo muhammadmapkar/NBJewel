@@ -1,9 +1,9 @@
 // Role: Test helper that builds a fresh SampleItemRepository from the real
 // sample-data folder, so each test starts from the same data and changes
-// made in one test never leak into another. CreateWithRates builds one whose
-// metal rates come from a test-only fixture file (for example the poisoned file,
-// whose 22K gold rate is the deliberately wrong value of 1.00, used by the grounding
-// test). The demo data itself uses a realistic 22K rate of 66.00.
+// made in one test never leak into another. CreateWith swaps sample files for
+// test-only fixture files: for example the poisoned rates file, whose 22K gold rate
+// is the deliberately wrong value of 1.00, or bangle sizes, which the Joyalukkas demo
+// data does not have.
 // DataFolder gives the same data to the SQL tests, so both providers load identical files.
 
 using Microsoft.AspNetCore.Hosting;
@@ -18,7 +18,9 @@ internal static class SampleRepositoryFactory
 
     public static SampleItemRepository CreateWithPoisonedRates() => CreateWithRates("metal-rates.poisoned.json");
 
-    public static SampleItemRepository CreateWithRates(string fixtureFile) => new(new TestEnvironment(ContentRootWithRates(fixtureFile)));
+    public static SampleItemRepository CreateWithRates(string fixtureFile) => CreateWith((fixtureFile, "metal-rates.json"));
+
+    public static SampleItemRepository CreateWith(params (string Fixture, string Target)[] files) => new(new TestEnvironment(ContentRootWith(files)));
 
     // The repository root: the folder that holds sample-data and docs.
     public static string FindRoot()
@@ -30,17 +32,18 @@ internal static class SampleRepositoryFactory
         return path ?? throw new DirectoryNotFoundException("The source sample-data and SQL schema directory was not found.");
     }
 
-    // A sample-data folder path. With a fixture file, it is a temp copy whose metal-rates.json is swapped for that fixture.
-    public static string DataFolder(string? ratesFixture = null) => Path.Combine(ratesFixture is null ? FindRoot() : ContentRootWithRates(ratesFixture), "sample-data");
+    // A sample-data folder path. With fixture files, it is a temp copy with those files swapped in.
+    public static string DataFolder(params (string Fixture, string Target)[] files) => Path.Combine(files.Length == 0 ? FindRoot() : ContentRootWith(files), "sample-data");
 
-    private static string ContentRootWithRates(string fixtureFile)
+    private static string ContentRootWith((string Fixture, string Target)[] files)
     {
         var folder = Path.Combine(Path.GetTempPath(), "nbjewel-fixture-" + Guid.NewGuid().ToString("N"));
         var data = Path.Combine(folder, "sample-data");
         Directory.CreateDirectory(data);
         foreach (var file in Directory.GetFiles(Path.Combine(FindRoot(), "sample-data"), "*.json"))
             File.Copy(file, Path.Combine(data, Path.GetFileName(file)));
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureFile), Path.Combine(data, "metal-rates.json"), overwrite: true);
+        foreach (var (fixture, target) in files)
+            File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), Path.Combine(data, target), overwrite: true);
         return folder;
     }
 

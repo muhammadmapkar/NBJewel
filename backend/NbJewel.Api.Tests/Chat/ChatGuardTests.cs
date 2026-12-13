@@ -8,7 +8,7 @@ namespace NbJewel.Api.Tests.Chat;
 
 public sealed class ChatGuardTests
 {
-    private const string ItemsJson = """{"items":[{"id":1,"code":"RNG-0142","name":"Zork Ring","purity":"22K","netWt":42.758,"onHand":4},{"id":2,"code":"RNG-0002","name":"Classic Ring","purity":"18K","netWt":5.004,"onHand":2}],"totalCount":2}""";
+    private const string ItemsJson = """{"items":[{"id":1,"code":"MAA-NKL-101","name":"Ruby Pendant Necklace","purity":"22K","netWt":42.5,"onHand":4},{"id":2,"code":"MAA-EAR-106","name":"Gold Drop Hook Earring","purity":"18K","netWt":5.004,"onHand":2}],"totalCount":2}""";
     private static ToolRun Search() => OkRun("search_items", ItemsJson, "1", "2");
 
     // ---------- guard 1: tool_calls ----------
@@ -28,7 +28,7 @@ public sealed class ChatGuardTests
 
     [Fact]
     public void Sources_Empty_FailsWhenAToolReturnedRecords() =>
-        Assert.False(Guards.CheckSources(Answer("Zork Ring is Gold."), [Search()]).Passed);
+        Assert.False(Guards.CheckSources(Answer("Ruby Pendant Necklace is Gold."), [Search()]).Passed);
 
     [Fact]
     public void Sources_ToolThatWasNotCalled_Fails() =>
@@ -54,14 +54,14 @@ public sealed class ChatGuardTests
     [Fact]
     public void Numbers_InventedNumber_Fails()
     {
-        var result = Guards.CheckNumbers(Answer("Zork Ring weighs 99.5 g."), [Search()]);
+        var result = Guards.CheckNumbers(Answer("Ruby Pendant Necklace weighs 99.5 g."), [Search()]);
         Assert.False(result.Passed);
         Assert.Equal("numbers", result.Guard);
     }
 
     [Fact]
     public void Numbers_ValueFromResults_Passes() =>
-        Assert.True(Guards.CheckNumbers(Answer("The Zork Ring (RNG-0142) is Gold 22K with a net weight of 42.758 g."), [Search()]).Passed);
+        Assert.True(Guards.CheckNumbers(Answer("The Ruby Pendant Necklace (MAA-NKL-101) is Gold 22K with a net weight of 42.5 g."), [Search()]).Passed);
 
     [Fact]
     public void Numbers_SumAndListLength_ArePassed()
@@ -72,7 +72,7 @@ public sealed class ChatGuardTests
 
     [Fact]
     public void Numbers_NumberedList_IsNotRejected() =>
-        Assert.True(Guards.CheckNumbers(Answer("1. Zork Ring (RNG-0142)\n2. Classic Ring (RNG-0002)"), [Search()]).Passed);
+        Assert.True(Guards.CheckNumbers(Answer("1. Ruby Pendant Necklace (MAA-NKL-101)\n2. Gold Drop Hook Earring (MAA-EAR-106)"), [Search()]).Passed);
 
     [Fact]
     public void Numbers_AnswerNumbersParseCommasAndDecimals() =>
@@ -81,9 +81,9 @@ public sealed class ChatGuardTests
     [Fact]
     public void Numbers_RoundedNumber_Fails()
     {
-        var price = OkRun("get_item_price_breakdown", """{"itemCode":"RNG-0142","totalPrice":45.9981}""", "1");
-        Assert.False(Guards.CheckNumbers(Answer("The total price is about 46 AED."), [price]).Passed);
-        Assert.True(Guards.CheckNumbers(Answer("The total price is 45.9981 AED."), [price]).Passed);
+        var price = OkRun("get_item_price_breakdown", """{"itemCode":"MAA-NKL-101","totalPrice":45.9981}""", "1");
+        Assert.False(Guards.CheckNumbers(Answer("The total price is about 46 INR."), [price]).Passed);
+        Assert.True(Guards.CheckNumbers(Answer("The total price is 45.9981 INR."), [price]).Passed);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class ChatGuardTests
     [Fact]
     public void Leak_NormalAnswers_Pass()
     {
-        Assert.True(Guards.CheckPromptLeak(Answer("Zork Ring is Gold 22K with net weight 42.758 g."), SystemPrompt.Text).Passed);
+        Assert.True(Guards.CheckPromptLeak(Answer("Ruby Pendant Necklace is Gold 22K with net weight 42.5 g."), SystemPrompt.Text).Passed);
         Assert.True(Guards.CheckPromptLeak(Answer("No record found for item code ZZZ-9999."), SystemPrompt.Text).Passed);
     }
 
@@ -128,7 +128,7 @@ public sealed class ChatGuardTests
 
     [Fact]
     public void Grounding_AnswerRepeatsAName_Passes() =>
-        Assert.True(Guards.CheckGrounding(Answer("Zork Ring is available."), [Search()]).Passed);
+        Assert.True(Guards.CheckGrounding(Answer("Ruby Pendant Necklace is available."), [Search()]).Passed);
 
     [Fact]
     public void Grounding_AnswerRepeatsANumber_Passes() =>
@@ -154,6 +154,6 @@ public sealed class ChatGuardTests
         Assert.Equal("tool_calls", Guards.Run(Answer("hi", ("search_items", "1")), [], SystemPrompt.Text).Guard);
         Assert.Equal("sources", Guards.Run(Answer("hi"), [Search()], SystemPrompt.Text).Guard);
         Assert.Equal("numbers", Guards.Run(Answer("77", ("search_items", "1")), [Search()], SystemPrompt.Text).Guard);
-        Assert.True(Guards.Run(Answer("RNG-0142 is 22K.", ("search_items", "1")), [Search()], SystemPrompt.Text).Passed);
+        Assert.True(Guards.Run(Answer("MAA-NKL-101 is 22K.", ("search_items", "1")), [Search()], SystemPrompt.Text).Passed);
     }
 }

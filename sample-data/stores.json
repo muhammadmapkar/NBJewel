@@ -1,17 +1,17 @@
 [
   {
     "id": 1,
-    "name": "Dubai",
-    "city": "Dubai"
-  },
-  {
-    "id": 2,
-    "name": "Chennai",
+    "name": "Chennai T. Nagar",
     "city": "Chennai"
   },
   {
+    "id": 2,
+    "name": "Bangalore Commercial Street",
+    "city": "Bangalore"
+  },
+  {
     "id": 3,
-    "name": "Bengaluru",
-    "city": "Bengaluru"
+    "name": "Dubai Gold Souk",
+    "city": "Dubai"
   }
 ]

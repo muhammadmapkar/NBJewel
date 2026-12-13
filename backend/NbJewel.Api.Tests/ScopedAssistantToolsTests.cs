@@ -133,12 +133,13 @@ public class ScopedAssistantToolsTests
         Assert.Equal(0, (await empty.SearchItemsAsync(null, null, null, null, null, 1, 10, default)).TotalCount);
     }
     [Theory]
-    [InlineData(1)] // Complete ring, excluded from storefront.
-    [InlineData(11)] // Draft bangles.
-    [InlineData(31)] // Draft platinum necklace.
-    public async Task Public_tools_hide_ineligible_products_even_when_publication_remains(int id)
+    [InlineData(11, false)] // Complete bangle, excluded from storefront.
+    [InlineData(12, false)] // Complete nose ring, excluded from storefront.
+    [InlineData(2, true)]   // Necklace moved back to Draft.
+    public async Task Public_tools_hide_ineligible_products_even_when_publication_remains(int id, bool draft)
     {
         var repo = SampleRepositoryFactory.Create();
+        if (draft) await repo.UpdateStatusAsync(id, "Draft", default);
         var tools = new AssistantTools(new Permissions(), repo, new Knowledge(), new Publications(id));
         var context = new AssistantContext("website", "visitor", "visitor", [], [], false);
         Assert.Equal("not_found", (string?)(await tools.RunAsync(context, "get_public_product", new JsonObject { ["itemId"] = id }, default))["status"]);

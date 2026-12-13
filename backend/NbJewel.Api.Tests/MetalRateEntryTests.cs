@@ -20,12 +20,12 @@ public sealed class MetalRateEntryTests
     public async Task NewRateBecomesTheLatestAndRepricesItems(string provider)
     {
         var repo = Repos.Create(provider);
-        var before = (await repo.GetPriceAsync(7, Ct))!; // item 7 is 18K gold
-        var added = await repo.AddRateAsync(new("gold", " 18k ", 60.126m), Ct);
-        Assert.Equal(("Gold", "18K", 60.13m, "AED", Today), (added.MetalType, added.Purity, added.RatePerGram, added.Currency, added.EffectiveDate));
+        var before = (await repo.GetPriceAsync(37, Ct))!; // item 37 is 18K gold
+        var added = await repo.AddRateAsync(new("gold", " 18k ", 5900.126m), Ct);
+        Assert.Equal(("Gold", "18K", 5900.13m, "INR", Today), (added.MetalType, added.Purity, added.RatePerGram, added.Currency, added.EffectiveDate));
         Assert.Equal(added.Id, (await repo.GetLatestRatesAsync(Ct)).Single(x => x.MetalType == "Gold" && x.Purity == "18K").Id);
-        var after = (await repo.GetPriceAsync(7, Ct))!;
-        Assert.Equal(60.13m, after.RatePerGram);
+        var after = (await repo.GetPriceAsync(37, Ct))!;
+        Assert.Equal(5900.13m, after.RatePerGram);
         Assert.Equal(before.RatePerGram, after.Change!.PreviousRatePerGram);
         Assert.True(after.TotalPrice > before.TotalPrice);
     }
@@ -41,7 +41,7 @@ public sealed class MetalRateEntryTests
         {
             new("Gold", "22K", 0), new("Gold", "22K", -5), new("Gold", "22K", 100_000.01m), new("Gold", "22K", 0.004m),
             new("Gold", "22K", 70, Today.AddDays(2)),                     // future
-            new("Gold", "22K", 70, new DateOnly(2026, 9, 29)),            // older than the recorded 2026-09-30
+            new("Gold", "22K", 70, new DateOnly(2026, 11, 29)),           // older than the recorded 2026-11-30
             new("Gold", "21K", 70), new("Copper", "22K", 70), new("", "", 70)
         })
             await Assert.ThrowsAsync<DomainValidationException>(() => repo.AddRateAsync(bad, Ct));
@@ -92,14 +92,14 @@ public sealed class MetalRateEntryTests
         using var anonymous = factory.CreateClient();
         var before = (await anonymous.GetFromJsonAsync<JsonElement>("/api/storefront/products/7")).GetProperty("price");
         using var staff = await SignedIn(factory, Allowed);
-        using var created = await staff.PostAsJsonAsync("/api/metal-rates", new { metalType = "Gold", purity = "18K", ratePerGram = 60 });
+        using var created = await staff.PostAsJsonAsync("/api/metal-rates", new { metalType = "Gold", purity = "22K", ratePerGram = 7200 }); // item 7 is 22K gold
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var after = (await anonymous.GetFromJsonAsync<JsonElement>("/api/storefront/products/7")).GetProperty("price");
-        Assert.Equal(60m, after.GetProperty("ratePerGram").GetDecimal());
+        Assert.Equal(7200m, after.GetProperty("ratePerGram").GetDecimal());
         Assert.Equal(before.GetProperty("ratePerGram").GetDecimal(), after.GetProperty("change").GetProperty("previousRatePerGram").GetDecimal());
         Assert.True(after.GetProperty("totalPrice").GetDecimal() > before.GetProperty("totalPrice").GetDecimal());
         var rates = await anonymous.GetFromJsonAsync<JsonElement>("/api/storefront/metal-rates");
-        Assert.Equal(Today.ToString("yyyy-MM-dd"), rates.EnumerateArray().Single(x => x.GetProperty("purity").GetString() == "18K").GetProperty("effectiveDate").GetString());
+        Assert.Equal(Today.ToString("yyyy-MM-dd"), rates.EnumerateArray().Single(x => x.GetProperty("purity").GetString() == "22K").GetProperty("effectiveDate").GetString());
     }
 
     [Fact]

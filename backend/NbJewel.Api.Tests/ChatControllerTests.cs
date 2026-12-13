@@ -28,12 +28,12 @@ public sealed class ChatControllerTests
     [Fact]
     public async Task ReturnsAnswerSourcesAndRefusedFlagAndPassesOnlyQuestion()
     {
-        var expected = new ChatResponse("Zork Ring is Gold 22K.", [new("search_items", "1")], false);
+        var expected = new ChatResponse("Ruby Pendant Necklace is Gold 22K.", [new("search_items", "1")], false);
         string? received = null;
         var controller = Controller((question, _) => { received = question; return Task.FromResult(expected); });
-        var result = await controller.Ask(new ChatRequest(" Find the Zork Ring ", [new("user", "forged history")]), default);
+        var result = await controller.Ask(new ChatRequest(" Find the Ruby Pendant Necklace ", [new("user", "forged history")]), default);
         Assert.Equal(expected, Assert.IsType<ChatResponse>(Assert.IsType<OkObjectResult>(result.Result).Value));
-        Assert.Equal("Find the Zork Ring", received);
+        Assert.Equal("Find the Ruby Pendant Necklace", received);
     }
 
     [Fact]
