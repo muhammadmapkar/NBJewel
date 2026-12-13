@@ -20,7 +20,8 @@ The hosted site only works while the Mac is awake, Docker is running and `run-sq
 2. If the demo script is not running, start it: `python3 scripts/run-sql-demo.py --public`. Copy the password and the `Tunnel:` address from the terminal.
 3. If the `Tunnel:` address changed, put it in Vercel: project `nb-jewel`, Settings, Environment Variables, `NBJEWEL_API_UPSTREAM`. Then redeploy the latest production deployment (Vercel asks for your passkey).
 4. Open the company website. If it shows pieces in emerald and gold, everything is connected.
-5. Keep `sample-data/demo-photos/` open in Finder. `shop-1-chennai/demo-upload` and the other two hold the photos for the live upload.
+5. Optional, live market quotes in the rates ticker: start the script as `METAL_RATES_API_KEY=<your GoldAPI.io key> python3 scripts/run-sql-demo.py --public`. Without a key the ticker shows only the shop's own rates.
+6. Keep `sample-data/demo-photos/` open in Finder. `shop-1-chennai/demo-upload` and the other two hold the photos for the live upload.
 
 ## The flow to show
 

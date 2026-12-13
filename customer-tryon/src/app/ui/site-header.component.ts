@@ -5,10 +5,10 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CatalogService } from '../catalog/catalog.service';
-import { effectiveDateLabel, recordedRates } from '../catalog/catalog.models';
+import { recordedRates } from '../catalog/catalog.models';
 import { StoreService } from '../catalog/store.service';
 import { CustomerSession } from '../customer/customer-session';
-import { MarketRatesComponent } from './market-rates.component';
+import { MarketRates, MarketRatesComponent } from './market-rates.component';
 import { IconComponent } from './icon.component';
 
 @Component({
@@ -34,21 +34,30 @@ import { IconComponent } from './icon.component';
     </header>
     @if (catalog.showPrices() && catalog.portal()?.showMarketRates !== false) { <ct-market-rates /> }
     @if (catalog.staleRate(); as stale) { <p class="rates stale" role="status">Prices use the metal rate recorded on {{ stale.date }} ({{ stale.days }} days ago) and may differ at the counter.</p> }
-    @if (rates().length) {
-      <details class="rates">
-        <summary>Recorded sample metal rates</summary>
-        @for (rate of rates(); track rate.metalType + rate.purity) {
-          <p>{{ rate.metalType }} {{ rate.purity }}: {{ rate.currency }} {{ rate.ratePerGram }} / g. {{ dateLabel(rate.effectiveDate) }}.</p>
-        }
-      </details>
+    @if (ticker().length) {
+      <div class="ticker" role="region" aria-label="Metal rates">
+        <div class="track">
+          <!-- four identical copies, so half the track is always wider than the screen and the loop has no gap -->
+          @for (copy of [0, 1, 2, 3]; track copy) {
+            <ul [attr.aria-hidden]="copy ? 'true' : null">
+              @for (item of ticker(); track item.label) { <li><b>{{ item.label }}</b> {{ item.price }}</li> }
+            </ul>
+          }
+        </div>
+      </div>
     }
   `,
   styles: [`
     .signin { border:0; background:none; cursor:pointer; }
     @media(max-width:767px) { .desktop { display:none; } }
     .rates { padding: 10px 18px; background: var(--cream); color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); }
-    .rates summary { cursor: pointer; }
-    .rates p { margin: 8px 0 0; }
+    .ticker { overflow: hidden; background: var(--cream); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink); }
+    .track { display: flex; width: max-content; animation: roll 40s linear infinite; }
+    .ticker:hover .track { animation-play-state: paused; }
+    .track ul { display: flex; gap: 36px; margin: 0; padding: 9px 36px 9px 0; list-style: none; white-space: nowrap; }
+    .track b { color: var(--maroon); font-weight: 600; }
+    @keyframes roll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+    @media (prefers-reduced-motion: reduce) { .track { animation: none; width: auto; } .track ul { flex-wrap: wrap; padding-left: 18px; } .track ul + ul { display: none; } }
     p.stale { margin: 0; color: var(--maroon); font-weight: 500; }
     .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 10px 0 14px; background: rgba(250, 246, 239, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); color: var(--ink); }
     .bar.dark { background: var(--header-bg, rgba(42, 13, 18, 0.92)); border-color: transparent; color: var(--ivory); }
@@ -63,8 +72,14 @@ import { IconComponent } from './icon.component';
 export class SiteHeaderComponent {
   readonly session = inject(CustomerSession);
   readonly catalog = inject(CatalogService);
-  readonly rates = computed(() => { const c = this.catalog.catalog(); return this.catalog.showPrices() && c ? recordedRates(c) : []; });
-  readonly dateLabel = effectiveDateLabel;
+  private readonly market = inject(MarketRates);
+  // Live market quotes (when GoldAPI is configured) first, then the shop's own selling rates.
+  readonly ticker = computed(() => {
+    const c = this.catalog.catalog(); if (!this.catalog.showPrices() || !c) return [];
+    const live = this.catalog.portal()?.showMarketRates === false ? [] : this.market.value().quotes
+      .map(q => ({ label: `${q.metal} market`, price: `${q.currency} ${q.perGram.toFixed(2)}/g` }));
+    return [...live, ...recordedRates(c).map(r => ({ label: `${r.metalType} ${r.purity}`, price: `${r.currency} ${r.ratePerGram}/g` }))];
+  });
   readonly store = inject(StoreService);
   private readonly location = inject(Location);
   readonly back = input(false);

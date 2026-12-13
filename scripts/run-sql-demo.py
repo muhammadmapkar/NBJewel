@@ -37,7 +37,8 @@ def base_env():
             if not any(word in key.upper() for word in blocked)
             and not key.upper().startswith(("ASPNETCORE_", "KESTREL__", "SAMPLEIDENTITY__", "SHOPOWNERS__", "PUBLICDEMO__"))
             and key.upper() not in ("URLS", "HTTP_PORTS", "HTTPS_PORTS", "TRUSTED_PROXIES", "ALLOWEDHOSTS")} | \
-        {"CUTOUT_PYTHON_PATH": os.environ.get("CUTOUT_PYTHON_PATH") or sample_api.cutout_python()}
+        {"CUTOUT_PYTHON_PATH": os.environ.get("CUTOUT_PYTHON_PATH") or sample_api.cutout_python()} | \
+        {key: os.environ[key] for key in ("METAL_RATES_API_KEY",) if os.environ.get(key)}  # the one key let through: live GoldAPI quotes for the rates ticker
 
 
 def docker_command():

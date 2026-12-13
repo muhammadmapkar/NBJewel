@@ -71,5 +71,10 @@ class SqlDemoTests(unittest.TestCase):
         sql=module('prepare-sql-demo').prepare()
         self.assertIn('ROLLBACK TRANSACTION',sql);self.assertNotIn('DROP TABLE',sql);self.assertNotIn('DELETE FROM',sql)
         for table in ['dbo.ItemImageAsset','dbo.AspNetUsers','dbo.CustomerPortals','dbo.AiPublicationProducts']: self.assertIn(table,sql)
+    def test_sql_demo_passes_only_the_metal_rates_key(self):
+        import os; from unittest import mock
+        with mock.patch.dict(os.environ,{'METAL_RATES_API_KEY':'synthetic-rates','GEMINI_API_KEY':'synthetic-ai','CUTOUT_PYTHON_PATH':'python3'}):
+            env=module('run-sql-demo').base_env()
+        self.assertEqual('synthetic-rates',env['METAL_RATES_API_KEY']);self.assertNotIn('GEMINI_API_KEY',env)
 
 if __name__=='__main__':unittest.main()
