@@ -21,7 +21,7 @@ public sealed class BusinessStorage(IConfiguration configuration, IWebHostEnviro
         if (Sql && string.IsNullOrWhiteSpace(configuration["NBJEWEL_SQL_CONNECTION"])) throw new InvalidOperationException("SQL repository connection is not configured.");
     }
     // The demo shop keeps the configured database. Every other shop gets its own database with the same tables,
-    // named after the demo one, for example NBJewelDemo_nb_jewel_dubai. Its rows can never mix with another shop's.
+    // named after the demo one, for example NBJewelDemo_sample_wholesale. Its rows can never mix with another shop's.
     public static string ShopDatabase(string demoDatabase, string slug) => slug == BusinessRegistry.DemoSlug ? demoDatabase : $"{demoDatabase}_{slug.Replace('-', '_')}";
     public static string ShopConnection(string connection, string slug)
     {

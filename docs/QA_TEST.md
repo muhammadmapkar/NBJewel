@@ -3,6 +3,8 @@
 Current portal changes require an owner-controlled restart to load new backend code. This agent left existing services untouched. Current catalog behavior and SQL setup: see [SQL catalog QA](SQL_CATALOG_QA.md). The storefront no longer loads a separate bundled catalog. The sample launcher below remains sample-only and must not be used to demonstrate SQL persistence.
 # QA: ERP jewelry to storefront
 
+> Retired on 2026-12-13: the original NB Jewel demo shop (`nb-jewel-demo`, AED, `RNG-`/`NKL-` codes), its Try-On Jewelry page and `scripts/import-erp-demo.py` were removed. Joyalukkas is the only shop. Steps below that name them no longer apply; use [the full testing guide](FULL_TEST_GUIDE.md).
+
 Allow 15 minutes. Use sample data. Pass = create in ERP, publish, see it on the website, edit it, then revoke it.
 
 ## 1. Start the apps

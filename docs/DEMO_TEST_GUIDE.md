@@ -33,7 +33,7 @@ The story: **ERP screen, then .NET API, then the company's SQL database, then .N
 2. The top bar says Joyalukkas. Item Catalog shows all three shops' pieces: `MAA-` codes are Chennai, `BLR-` Bangalore, `DXB-` Dubai.
 3. Open the website, Stores Map: Chennai T. Nagar, Bangalore Commercial Street and Dubai Gold Souk, 6 pieces each. Browse this store shows only that shop's pieces.
 4. Say: "One owner, one company, three shops. Each piece is stocked in the shop that has it."
-5. SQL: the owner's login is in `NBJewelDemo.dbo.AspNetUsers`, the company in `NBJewelDemo.dbo.BusinessMemberships`, and the stock per shop in `NBJewelDemo_nb_jewel_gold.dbo.StockByStore` (StoreId 1 Chennai, 2 Bangalore, 3 Dubai).
+5. SQL: the owner's login is in `NBJewelDemo.dbo.AspNetUsers`, the company in `NBJewelDemo.dbo.BusinessMemberships`, and the stock per shop in `NBJewelDemo.dbo.StockByStore` (StoreId 1 Chennai, 2 Bangalore, 3 Dubai).
 
 ### 2. Web Portal, Shop QR and colours
 
@@ -46,13 +46,13 @@ The story: **ERP screen, then .NET API, then the company's SQL database, then .N
 2. Click **Try on** on Heritage Gold Necklace: the camera opens with no account.
 3. Click **Sign in to try on**: the sign-in box opens. Sign up as a customer, and the camera opens for that piece.
 4. In the ERP, open Ruby Pendant Necklace, Images tab, tick **Exclusive piece**, Save storefront details.
-5. SQL: `NBJewelDemo_nb_jewel_gold.dbo.Item`, column `StorefrontJson`, field `tryOnRequiresLogin` becomes `true`.
+5. SQL: `NBJewelDemo.dbo.Item`, column `StorefrontJson`, field `tryOnRequiresLogin` becomes `true`.
 6. Refresh the website: that piece now says **Sign in to try on**. Untick it afterwards.
 
 ### 4. Rates
 
 1. ERP, Metal Rates: rates are in INR for the whole company. Change Gold 22K.
-2. SQL: a new row in `NBJewelDemo_nb_jewel_gold.dbo.MetalRate`, currency INR. The newest row prices the website.
+2. SQL: a new row in `NBJewelDemo.dbo.MetalRate`, currency INR. The newest row prices the website.
 3. Refresh the website: the gold prices change.
 
 ### 5. Add a photo to one shop and publish
@@ -83,7 +83,7 @@ Paste the `sa` password from the terminal, then run the queries in `docs/sql-dem
 
 ```sql
 SELECT TOP 5 ItemCode, Name, JSON_VALUE(StorefrontJson, '$.tryOnRequiresLogin') AS NeedsSignIn
-FROM NBJewelDemo_nb_jewel_gold.dbo.Item ORDER BY ItemId DESC;
+FROM NBJewelDemo.dbo.Item ORDER BY ItemId DESC;
 ```
 
 ## Rough edges

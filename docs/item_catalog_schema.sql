@@ -47,7 +47,7 @@ CREATE TABLE dbo.Store (
 -- ASSUMED: the product manager's "master chit" means this design master.
 CREATE TABLE dbo.Design (
     DesignId     INT IDENTITY(1,1) PRIMARY KEY,
-    DesignCode   NVARCHAR(30)  NOT NULL UNIQUE,   -- DSN-ZORK
+    DesignCode   NVARCHAR(30)  NOT NULL UNIQUE,   -- MAA-DSN-101
     Name         NVARCHAR(100) NOT NULL
 );
 GO
@@ -56,7 +56,7 @@ GO
 
 CREATE TABLE dbo.Item (
     ItemId        INT IDENTITY(1,1) PRIMARY KEY,
-    ItemCode      NVARCHAR(30)  NOT NULL UNIQUE,  -- RNG-0142
+    ItemCode      NVARCHAR(30)  NOT NULL UNIQUE,  -- MAA-NKL-101
     Name          NVARCHAR(200) NOT NULL,
     CategoryId    INT NOT NULL REFERENCES dbo.Category(CategoryId),
     DesignId      INT NOT NULL REFERENCES dbo.Design(DesignId),
@@ -99,7 +99,7 @@ GO
 CREATE TABLE dbo.ItemVariant (
     VariantId     INT IDENTITY(1,1) PRIMARY KEY,
     ItemId        INT NOT NULL REFERENCES dbo.Item(ItemId) ON DELETE CASCADE,
-    Sku           NVARCHAR(40) NOT NULL UNIQUE,   -- RNG-0142-S14 (the API calls it variantCode)
+    Sku           NVARCHAR(40) NOT NULL UNIQUE,   -- MAA-BNG-111-S24 (the API calls it variantCode)
     SizeLabel     NVARCHAR(20) NULL,
     Barcode       NVARCHAR(40) NULL,
     Color         NVARCHAR(30) NOT NULL DEFAULT N'',        -- ASSUMED column, added to match the API
@@ -209,14 +209,14 @@ GO
 --   SELECT * FROM dbo.vw_ItemList;
 -- 2. Price breakdown
 --   SELECT *, (MetalValue + MakingCharge + StoneCharge) AS PreTaxTotal
---   FROM dbo.vw_ItemPrice WHERE ItemCode = N'RNG-0142';
+--   FROM dbo.vw_ItemPrice WHERE ItemCode = N'MAA-NKL-101';
 -- 3. Stock by store
 --   SELECT st.Name AS Store, i.ItemCode, v.Sku, sbs.Quantity, sbs.Reserved
 --   FROM dbo.StockByStore sbs
 --   JOIN dbo.Store st ON st.StoreId = sbs.StoreId
 --   JOIN dbo.Item i   ON i.ItemId   = sbs.ItemId
 --   LEFT JOIN dbo.ItemVariant v ON v.VariantId = sbs.VariantId
---   WHERE i.ItemCode = N'RNG-0142';
+--   WHERE i.ItemCode = N'MAA-NKL-101';
 
 /* ==========================================================
    READ-ONLY LOGIN FOR THE CHATBOT (Rule 3)

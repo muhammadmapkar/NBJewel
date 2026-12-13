@@ -52,8 +52,6 @@ Run this about 30 minutes before the demo. Use `docs/DEMO_TEST_GUIDE.md` for the
 
 ## 6. Known rough edges (avoid or explain)
 
-- ERP "Try-On Jewelry" page (`/owner/jewelry`): 6 of 7 sample photos are broken (the images are missing from the local sample folder). Don't use it as the camera fallback without fixing it.
-- Bag shows "Includes VAT AED 0.00" because sample items have no VAT set. Say VAT is configured per shop, or set a VAT value on the item first.
 - The gold/silver/platinum strip at the top says "Live market feed unavailable" without the metal API key. Say it needs a key, not a bug.
 - ERP Images tab shows a stray "Choose File / No file chosen" box under the Upload button. Cosmetic. Use the gold Upload button.
 - Price filter ranges on the shop are sized for AED, so in INR most pieces fall into "40,000 and above". Avoid the price filter.

@@ -183,7 +183,7 @@ def main():
         line = "=" * 66
         print(f"\n{line}\nDemo shops on SQL Server in Docker (passwords change every run)\n{line}", flush=True)
         print(f"SQL Server:  127.0.0.1,1434   user sa   password {sa_password}", flush=True)
-        print("Databases:   NBJewelDemo (logins and the demo shop), NBJewelDemo_nb_jewel_gold (the gold company)", flush=True)
+        print("Database:    NBJewelDemo (logins and Joyalukkas)", flush=True)
         print("See rows:    docs/sql-demo-shops.md has the queries to run", flush=True)
         print("ERP:         " + (f"{PUBLIC_ORIGIN}/erp/sign-in" if args.public else "http://localhost:4200"), flush=True)
         for slug, shop, email, password, result in results:

@@ -47,7 +47,7 @@ npm --prefix customer-tryon start
 ```
 
 - The first tab prints the sign-in details. Passwords change every run.
-  - **Staff of the old demo shop:** `sample.staff@nbjewel.invalid`.
+  - **Joyalukkas staff:** `sample.staff@nbjewel.invalid`.
   - **Gold company owner:** `owner.gold@nbjewel.invalid`. Use this one for most tests.
 - Wait until the first tab says `Setup: ready`.
 - `--with-services` reads the Gemini and GoldAPI keys from `.env`. Without it, the AI suggestions, the ERP assistant and live market prices are switched off, and everything else still works.
@@ -155,26 +155,18 @@ Sidebar: **Web Portal**.
 - [ ] Ask about another company's data: it refuses or says it doesn't know.
 - [ ] **Clear chat** empties the conversation.
 
-### 2.10 Old demo shop features
-
-Sign in as `sample.staff@nbjewel.invalid` (Way A). This is the original NB Jewel demo shop.
-
-- [ ] **Try-On Jewelry** appears in the sidebar (only for this shop). Upload a jewellery picture, **Remove background**, then choose **Use background removed** or **Keep original**. The customer link opens the camera try-on.
-- [ ] The gold company owner does **not** see Try-On Jewelry in the sidebar.
-
 ## 3. Website: customer side
 
 Use the private window: http://localhost:4300/shops/nb-jewel-gold.
 
 ### 3.1 Look and header
 
-- [ ] The header says **JOYALUKKAS (DEMO)** in an emerald green bar, with Shop, Stores Map, wishlist, bag and Sign In.
+- [ ] The header says **JOYALUKKAS** in an emerald green bar, with Shop, Stores Map, wishlist, bag and Sign In.
 - [ ] Under the header, the **rates line** scrolls slowly from left to right and loops without a gap: Gold 24K, 22K, 18K, Silver 925, Platinum 950 in INR.
 - [ ] Hovering the mouse over the rates line pauses it.
 - [ ] With the GoldAPI key, the line starts with "Gold market USD …/g" items. These are market reference prices and do not change shop prices.
 - [ ] With the Mac's "Reduce motion" setting on (System Settings → Accessibility → Display), the rates line stands still.
-- [ ] The hero says "fine jewellery in Chennai, Bangalore and Dubai" and the demo disclaimer.
-- [ ] Another shop still uses its own colours: http://localhost:4300/shops/nb-jewel-demo is maroon and gold.
+- [ ] The hero says "fine jewellery in Chennai, Bangalore and Dubai".
 
 ### 3.2 Browsing
 
@@ -250,7 +242,7 @@ These are the stories to show the manager. Each joins the ERP and the website.
 
 - [ ] A piece that is not published cannot be opened on the website, even by typing its address. http://localhost:4300/shops/nb-jewel-gold/p/8 (item 8, a demo-upload piece) says "This design is not available".
 - [ ] Turn off prices in Web Portal and publish. The website hides all prices and the rates line disappears. Turn them back on afterwards.
-- [ ] The gold owner cannot open the old demo shop's data, and `sample.staff` cannot see the gold company's items.
+- [ ] Joyalukkas is the only shop: http://localhost:4300 opens it, and the old address http://localhost:4300/shops/nb-jewel-demo shows no shop.
 - [ ] Signing in as a customer on the website does not sign you in to the ERP, and the other way round.
 - [ ] A customer's email and password do not work on the ERP sign-in page.
 
@@ -259,8 +251,8 @@ These are the stories to show the manager. Each joins the ERP and the website.
 The SQL Server address, user and password are printed by `run-sql-demo.py`. Queries are in `docs/sql-demo-shops.md`.
 
 - [ ] Owner login is in `NBJewelDemo.dbo.AspNetUsers`, and the company link is in `NBJewelDemo.dbo.BusinessMemberships`.
-- [ ] Items are in `NBJewelDemo_nb_jewel_gold.dbo.Item`, and stock per shop is in `StockByStore` (StoreId 1 Chennai, 2 Bangalore, 3 Dubai).
-- [ ] After **Set today's rate**, a new row appears in `NBJewelDemo_nb_jewel_gold.dbo.MetalRate`.
+- [ ] Items are in `NBJewelDemo.dbo.Item`, and stock per shop is in `StockByStore` (StoreId 1 Chennai, 2 Bangalore, 3 Dubai).
+- [ ] After **Set today's rate**, a new row appears in `NBJewelDemo.dbo.MetalRate`.
 - [ ] After ticking **Exclusive piece**, that item's `StorefrontJson` contains `"tryOnRequiresLogin":true`.
 - [ ] Stop and restart the script: the SQL data from the previous run is replaced, as expected for the demo.
 
@@ -288,7 +280,7 @@ npm --prefix frontend test
 python3 -m unittest scripts/tests/test_sql_demo.py
 ```
 
-Last results (2026-12-13): backend 522 passed (7 skipped), website 120, ERP 86, SQL demo script 9.
+Last results (2026-12-13): backend 502 passed (7 skipped), website 119, ERP 60, SQL demo script 3.
 
 If backend tests fail on this Mac with cutout or "SQL/connection settings" errors, run them like this:
 ```bash

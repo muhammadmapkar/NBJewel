@@ -23,12 +23,11 @@ Each run starts from fresh sample data in a new container named `nbjewel-sql-dem
 
 ## Where the data lives
 
-One SQL Server, one database per company. The gold company's three shops (Chennai, Bangalore, Dubai) are branches inside its database: `dbo.Store` lists them and `dbo.StockByStore` says which shop stocks each piece.
+One SQL Server and one database, `NBJewelDemo`. Joyalukkas's three shops (Chennai, Bangalore, Dubai) are branches inside it: `dbo.Store` lists them and `dbo.StockByStore` says which shop stocks each piece.
 
 | Database | Holds |
 | --- | --- |
-| `NBJewelDemo` | All logins (owners and customers), which shop each owner belongs to, customer bags and reservations, and the original NB Jewel demo shop |
-| `NBJewelDemo_nb_jewel_gold` | The gold company's items, stock per shop, rates, shops, photos and published pieces |
+| `NBJewelDemo` | All logins (owners and customers), which company each owner belongs to, customer bags and reservations, and Joyalukkas's items, stock per shop, rates, shops, photos and published pieces |
 
 The flow is: **ERP screen → .NET API → SQL table → .NET API → shop website**. The website never reads SQL directly. It calls `/api/shops/<shop>/products`, and the API reads that shop's database.
 
@@ -73,27 +72,27 @@ Newest items. Add an item in the ERP as the owner, then run this again:
 
 ```sql
 SELECT TOP 5 ItemId, ItemCode, Name, Status, GrossWeightG, MakingValue, JSON_VALUE(StorefrontJson, '$.tryOnRequiresLogin') AS NeedsSignIn
-FROM NBJewelDemo_nb_jewel_gold.dbo.Item ORDER BY ItemId DESC;
+FROM NBJewelDemo.dbo.Item ORDER BY ItemId DESC;
 ```
 
 What is live on the website (published, with an approved photo), and which shop stocks it:
 
 ```sql
 SELECT i.ItemCode, i.Name, s.Name AS Shop, a.State, a.QualityReview, p.Published
-FROM NBJewelDemo_nb_jewel_gold.dbo.Item i
-LEFT JOIN NBJewelDemo_nb_jewel_gold.dbo.StockByStore k ON k.ItemId = i.ItemId
-LEFT JOIN NBJewelDemo_nb_jewel_gold.dbo.Store s ON s.StoreId = k.StoreId
-LEFT JOIN NBJewelDemo_nb_jewel_gold.dbo.ItemImageAsset a ON a.ItemId = i.ItemId
-LEFT JOIN NBJewelDemo_nb_jewel_gold.dbo.AiPublicationProducts p ON p.ItemId = i.ItemId;
+FROM NBJewelDemo.dbo.Item i
+LEFT JOIN NBJewelDemo.dbo.StockByStore k ON k.ItemId = i.ItemId
+LEFT JOIN NBJewelDemo.dbo.Store s ON s.StoreId = k.StoreId
+LEFT JOIN NBJewelDemo.dbo.ItemImageAsset a ON a.ItemId = i.ItemId
+LEFT JOIN NBJewelDemo.dbo.AiPublicationProducts p ON p.ItemId = i.ItemId;
 ```
 
 Rates, newest first:
 
 ```sql
 SELECT TOP 10 r.RateId, m.Name AS Metal, p.Label AS Purity, r.RatePerGram, r.Currency, r.EffectiveAt
-FROM NBJewelDemo_nb_jewel_gold.dbo.MetalRate r
-JOIN NBJewelDemo_nb_jewel_gold.dbo.Purity p ON p.PurityId = r.PurityId
-JOIN NBJewelDemo_nb_jewel_gold.dbo.Metal m ON m.MetalId = p.MetalId ORDER BY r.RateId DESC;
+FROM NBJewelDemo.dbo.MetalRate r
+JOIN NBJewelDemo.dbo.Purity p ON p.PurityId = r.PurityId
+JOIN NBJewelDemo.dbo.Metal m ON m.MetalId = p.MetalId ORDER BY r.RateId DESC;
 ```
 
 Customer reservations:

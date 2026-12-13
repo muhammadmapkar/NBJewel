@@ -8,7 +8,7 @@
 -- 3. Copy the completed backup out of the container/volume to private durable storage. Verify it using
 --    RESTORE VERIFYONLY WITH CHECKSUM in the trusted client. A restore into a separately named disposable
 --    database is the stronger recovery check. Never target the working database for that test.
--- 4. Back up ITEM_ASSET_STORAGE_PATH, BUSINESS_STORAGE_PATH and JEWELRY_STORAGE_PATH together with SQL.
+-- 4. Back up ITEM_ASSET_STORAGE_PATH and BUSINESS_STORAGE_PATH together with SQL.
 --    Include portal.json, portal assets/audit, registry.json if present, originals and derived image bytes.
 --    Preserve the existing AI_DATA_PROTECTION_SECRET privately. Without it the backed-up SQL key ring is unreadable.
 --    Do not paste connection strings, the secret, hashes, tokens, key-ring XML or account data into reports/Git.

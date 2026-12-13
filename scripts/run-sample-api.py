@@ -157,7 +157,8 @@ def main():
     if "CUTOUT_PYTHON_PATH" not in env:  # photo uploads run the cutout script, which needs numpy, scipy and Pillow
         env["CUTOUT_PYTHON_PATH"] = cutout_python()
     password = "Sample!" + secrets.token_urlsafe(24) + "9aA"
-    storage = root / "backend" / "NbJewel.Api" / "App_Data" / "local-sample-demo"
+    # Not "local-sample-demo": that older folder holds the removed NB Jewel shop's published photos, keyed by item id, which would show on Joyalukkas items.
+    storage = root / "backend" / "NbJewel.Api" / "App_Data" / "local-sample-joyalukkas"
     env.update({"Repository__Provider": "Sample", "ASPNETCORE_ENVIRONMENT": "Development",
                 "DOTNET_ENVIRONMENT": "Development", "ASPNETCORE_URLS": "http://localhost:5155",
                 "SampleIdentity__Enabled": "true", "SampleIdentity__AllowCustomers": str(args.customers).lower(), "SampleIdentity__StaffPassword": password,
@@ -174,7 +175,7 @@ def main():
     print("Customer registration: " + ("enabled for this temporary sample session" if args.customers else "disabled"), flush=True)
     print("Provider configuration: " + ("explicitly enabled" if args.with_services else "disabled"), flush=True)
     print("Local sample API: http://localhost:5155", flush=True)
-    print("Staff email: sample.staff@nbjewel.invalid", flush=True)
+    print("Staff email: sample.staff@nbjewel.invalid (Joyalukkas staff)", flush=True)
     print("Temporary staff password: " + password, flush=True)
     print("Password/account expire on restart. Do not save credentials in the repository or browser.", flush=True)
     os.chdir(root)
