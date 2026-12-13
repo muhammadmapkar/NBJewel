@@ -41,11 +41,11 @@ describe('earrings', () => {
     expect(left.width).toBeCloseTo(h / 2);
     expect(right.width).toBeCloseTo(h / 3);
     // edge (100, 200) to jaw (105, 250): a share of the way down the edge, then pushed out
-    expect(left.x).toBeCloseTo(100 + 5 * TUNING.earringAlong - 200 * TUNING.earringOutward);
-    expect(left.y).toBeCloseTo(200 + 50 * TUNING.earringAlong);
+    expect(left.x).toBeCloseTo(100 + 5 * DEFAULT_TUNE.earringAlong - 200 * TUNING.earringOutward);
+    expect(left.y).toBeCloseTo(200 + 50 * DEFAULT_TUNE.earringAlong);
     expect(left.y).toBeGreaterThan(200);
     expect(left.y).toBeLessThan(250);
-    expect(right.x).toBeCloseTo(300 - 5 * TUNING.earringAlong + 200 * TUNING.earringOutward);
+    expect(right.x).toBeCloseTo(300 - 5 * DEFAULT_TUNE.earringAlong + 200 * TUNING.earringOutward);
     expect([left.anchorX, left.anchorY]).toEqual([0.5, 0]);
   });
 
@@ -76,21 +76,21 @@ describe('earrings', () => {
 
 describe('necklace', () => {
   it('places the top of an uncalibrated necklace at the adjusted fit', () => {
-    expect(necklacePlacement(face(), 0.8).y).toBeCloseTo(364.4);
+    expect(necklacePlacement(face(), 0.8).y).toBeCloseTo(364.4 + 240 * DEFAULT_TUNE.necklaceDrop);
   });
 
   it('sits below the chin, sized by fit.width, level for a level head', () => {
     const p = necklacePlacement(face(), 0.8, { width: 1.5, drop: 0.1 });
     expect(p.x).toBeCloseTo(200);
-    expect(p.y).toBeCloseTo(320 + 240 * (TUNING.necklaceDrop + 0.1));
-    expect(p.width).toBeCloseTo(300);
-    expect(p.height).toBeCloseTo(240);
+    expect(p.y).toBeCloseTo(320 + 240 * (TUNING.necklaceDrop + 0.1 + DEFAULT_TUNE.necklaceDrop));
+    expect(p.width).toBeCloseTo(300 * DEFAULT_TUNE.necklaceWidth / TUNING.necklaceWidth);
+    expect(p.height).toBeCloseTo(240 * DEFAULT_TUNE.necklaceWidth / TUNING.necklaceWidth);
     expect(p.rotation).toBeCloseTo(0);
   });
 
   it('with a known neckline, that edge rests at the base of the neck', () => {
     const p = necklacePlacement(face(), 1, {}, 0.4);
-    expect(p.y).toBeCloseTo(320 + 240 * TUNING.neckBase);
+    expect(p.y).toBeCloseTo(320 + 240 * (TUNING.neckBase + DEFAULT_TUNE.necklaceDrop));
     expect(p.anchorY).toBe(0.4);
   });
 
@@ -104,7 +104,7 @@ describe('necklace', () => {
   });
 
   it('uses the default width without a fit', () => {
-    expect(necklacePlacement(face(), 1).width).toBeCloseTo(200 * TUNING.necklaceWidth);
+    expect(necklacePlacement(face(), 1).width).toBeCloseTo(200 * DEFAULT_TUNE.necklaceWidth);
   });
 });
 

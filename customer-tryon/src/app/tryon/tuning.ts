@@ -9,8 +9,8 @@ export const TUNE_KEY = 'nbjewel.tryon.tuning.v1';
 export interface TuneRange { min: number; max: number; step: number; label: string }
 
 export const TUNE_RANGES: Record<keyof Tune, TuneRange> = {
-  necklaceDrop: { min: -0.3, max: 0.6, step: 0.005, label: 'Height (lower is bigger)' },
-  necklaceWidth: { min: 0.8, max: 2.2, step: 0.01, label: 'Width' },
+  necklaceDrop: { min: -0.6, max: 0.6, step: 0.005, label: 'Height (lower is bigger)' },
+  necklaceWidth: { min: 0.8, max: 3.2, step: 0.01, label: 'Width' },
   necklaceCut: { min: 0, max: 40, step: 0.5, label: 'Extra top cut %' },
   necklaceFade: { min: 0, max: 20, step: 0.5, label: 'Top fade %' },
   necklaceRoll: { min: 0, max: 1, step: 0.05, label: 'Follow head tilt' },

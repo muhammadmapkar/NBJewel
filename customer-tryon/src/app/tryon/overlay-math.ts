@@ -67,13 +67,15 @@ export interface Tune {
   earringSize: number; // multiplier on the earring size
 }
 
+// Set by Muhammad on a live face with the ?tune=1 sliders (tryon-tuning.json, 2026-12-13).
+// necklaceWidth stays relative to TUNING.necklaceWidth, so a piece's own fit.width scales with it.
 export const DEFAULT_TUNE: Tune = {
-  necklaceDrop: 0,
-  necklaceWidth: TUNING.necklaceWidth,
+  necklaceDrop: -0.3,
+  necklaceWidth: 2.2,
   necklaceCut: TUNING.necklaceCut,
-  necklaceFade: TUNING.necklaceFade,
+  necklaceFade: 12.5,
   necklaceRoll: TUNING.necklaceRollFollow,
-  earringAlong: TUNING.earringAlong,
+  earringAlong: 0.42,
   earringOutward: TUNING.earringOutward,
   earringDrop: 0,
   earringSize: 1
