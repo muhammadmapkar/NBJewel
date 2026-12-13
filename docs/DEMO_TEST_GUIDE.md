@@ -1,7 +1,7 @@
 <!-- Role: Step-by-step walkthrough for the manager demo of one gold company with three shops, with every link and where each ERP action lands in Docker SQL. -->
 # Demo test guide (one gold company, three shops, on SQL Server)
 
-The demo company is **Joyalukkas (demo)**, one gold company with three shops: Chennai, Bangalore and Dubai. The ERP is NB Jewel. Joyalukkas is a real company, so the name always carries "(demo)", there is no Joyalukkas logo, and the public Vercel run shows the made-up name **Golden Crest Jewellers (demo)** instead. Use the Joyalukkas name on localhost only.
+The demo company is **Joyalukkas**, one gold company with three shops: Chennai, Bangalore and Dubai. The ERP is NB Jewel. Joyalukkas is a real company, so there is no Joyalukkas logo, and the public Vercel run shows the made-up name **Golden Crest Jewellers** instead. Tell the audience it is a demo. Use the Joyalukkas name on localhost only.
 
 ## Links
 
@@ -30,7 +30,7 @@ The story: **ERP screen, then .NET API, then the company's SQL database, then .N
 ### 1. One company, three shops
 
 1. Open the ERP sign-in and log in as the owner.
-2. The top bar says Joyalukkas (demo). Item Catalog shows all three shops' pieces: `MAA-` codes are Chennai, `BLR-` Bangalore, `DXB-` Dubai.
+2. The top bar says Joyalukkas. Item Catalog shows all three shops' pieces: `MAA-` codes are Chennai, `BLR-` Bangalore, `DXB-` Dubai.
 3. Open the website, Stores Map: Chennai T. Nagar, Bangalore Commercial Street and Dubai Gold Souk, 6 pieces each. Browse this store shows only that shop's pieces.
 4. Say: "One owner, one company, three shops. Each piece is stocked in the shop that has it."
 5. SQL: the owner's login is in `NBJewelDemo.dbo.AspNetUsers`, the company in `NBJewelDemo.dbo.BusinessMemberships`, and the stock per shop in `NBJewelDemo_nb_jewel_gold.dbo.StockByStore` (StoreId 1 Chennai, 2 Bangalore, 3 Dubai).
@@ -90,6 +90,6 @@ FROM NBJewelDemo_nb_jewel_gold.dbo.Item ORDER BY ItemId DESC;
 
 - "Live market feed unavailable" at the top of the shop: it needs a metal price API key. Not a bug.
 - The price filter ranges are sized for AED, so avoid the price filter on the INR website.
-- The ERP top bar shows Joyalukkas (demo) on the hosted run too. Only staff see it; the public website shows Golden Crest Jewellers (demo).
+- The ERP top bar shows Joyalukkas on the hosted run too. Only staff see it; the public website shows Golden Crest Jewellers.
 - A new run of the script replaces all data and passwords. The Cloudflare tunnel address also changes, and Vercel then needs the new address.
 - Do not promise payments, stock holds, a live gold feed or the shop chatbot.

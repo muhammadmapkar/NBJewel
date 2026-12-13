@@ -2,8 +2,8 @@
   "_role": "Demo gold company: owner, photos, daily rates and portal used by scripts/run-sample-api.py --demo-shops and scripts/run-sql-demo.py. One company with three branches (Chennai, Bangalore, Dubai). Sample values only. Photos and folders are explained in sample-data/demo-photos/README.md.",
   "shops": {
     "nb-jewel-gold": {
-      "name": "Joyalukkas (demo)",
-      "publicName": "Golden Crest Jewellers (demo)",
+      "name": "Joyalukkas",
+      "publicName": "Golden Crest Jewellers",
       "currency": "INR",
       "colorPreset": "emerald",
       "places": "Chennai, Bangalore and Dubai",

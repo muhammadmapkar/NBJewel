@@ -4,7 +4,7 @@
 ## Lock
 - Agent: claude.
 - Since: 2026-12-13
-- Status: released 2026-12-13 by the commit containing this line. Muhammad asked for one full testing guide.
+- Status: released 2026-12-13 by the commit containing this line. Muhammad asked to drop "(demo)" from the shop names.
 
 ## Branch and last commit
 - Rates ticker predecessor: 7b8cfe6, aligned after fetch on 2026-12-13. This checkpoint releases the Lock.
@@ -77,6 +77,7 @@ Origin reconciliation, forensic audit and reproduced assistant visibility repair
 
 
 ## Done
+- Names without "(demo)" (2026-12-13): Muhammad will tell the audience it is a demo, so the company is "Joyalukkas" on localhost and "Golden Crest Jewellers" on the public run. The hero introduction still says it is a demo shop built with NB Jewel; no logo. Docs updated to match.
 - Full testing guide (2026-12-13): `docs/FULL_TEST_GUIDE.md` covers start-up (Mac only and SQL/Vercel), every ERP screen, every website page, the camera try-on, whole-flow stories, separation checks, SQL and Vercel checks, automated tests, troubleshooting and a results table. Screen names were taken from the code; a few claims were checked in the running site.
 - Market box removed (2026-12-13): the Gold · Silver · Platinum box with Refresh and notes is gone; only the rates ticker stays. The header still loads GoldAPI quotes for the ticker; the portal's showMarketRates setting now only hides those live quotes.
 - Rates ticker (2026-12-13): the storefront header shows metal rates as one line that scrolls left to right in a loop (pauses on hover, stays still for reduced-motion users). Live GoldAPI quotes come first when `METAL_RATES_API_KEY` is set, then the shop's recorded rates; the old Recorded sample metal rates drop-down is gone. `run-sql-demo.py` now lets only that key through its secret filter. Yahoo Finance was not used: no official API.
@@ -302,6 +303,7 @@ Historical phase-2 checklist:
 - Pre-existing owner changes preserved, excluded from staging: PROGRESS.md, docs/run-guide.md, customer-tryon/package-lock.json; untracked browser security plan, old proof image, pasted jewelry image.
 
 ## Test commands and last results
+- Names without "(demo)" (2026-12-13): dotnet test filtered to SampleIdentityRuntime and Business, 48 pass. Running demo shows the new name only after a restart.
 - Market box removed (2026-12-13): storefront npm test 120, ng build pass; browser shows no box, ticker present, spot-rates still requested.
 - Rates ticker (2026-12-13): storefront npm test 120, ng build pass, `python3 -m unittest scripts/tests/test_sql_demo.py` 9 pass (new key pass-through test). Browser on localhost:4300/shops/nb-jewel-gold: 4 copies, moving left to right, a faked live quote appears first.
 - One gold company (2026-12-12): dotnet test 522 pass/7 skips (needs MCP_*CONNECTION vars unset and /opt/homebrew/bin first in PATH; before the change the same 19 failures appeared on a clean HEAD copy). npm test storefront 120, ERP 86. Both ng build pass (outside the sandbox). Browser: `--demo-shops` Setup ready, website emerald with 18 INR pieces, Stores Map 6/6/6, live upload of item 7 made Chennai 7, nb-jewel-demo still gold.
@@ -399,6 +401,7 @@ Historical phase-2 checklist:
 - Real browser CORS and cookies.
 
 ## Agent log (newest first)
+- 2026-12-13 claude: removed "(demo)" from the gold company names; Lock released in this checkpoint.
 - 2026-12-13 claude: wrote docs/FULL_TEST_GUIDE.md; Lock released in this checkpoint.
 - 2026-12-13 claude: removed the market reference box; Lock released in this checkpoint.
 - 2026-12-13T14:15:00+04:00 claude: storefront rates ticker (left to right loop, live quotes first), SQL demo passes METAL_RATES_API_KEY; Lock released in this checkpoint.

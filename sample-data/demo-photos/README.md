@@ -1,7 +1,7 @@
-<!-- Role: Explains the per-shop demo photo folders for the Joyalukkas (demo) gold company and where the photos come from. -->
+<!-- Role: Explains the per-shop demo photo folders for the Joyalukkas gold company and where the photos come from. -->
 # Demo photos for the gold company
 
-One gold company, Joyalukkas (demo), with three shops. The ERP is still NB Jewel. Each shop has its own folder:
+One gold company, Joyalukkas, with three shops. The ERP is still NB Jewel. Each shop has its own folder:
 
 | Folder | Shop (ERP branch) | Item codes |
 | --- | --- | --- |
@@ -23,4 +23,4 @@ Every photo is from The Metropolitan Museum of Art Open Access collection, downl
 
 These are museum objects, not Joyalukkas or NB Jewel stock. Names, weights, purity, prices and stock are assumed demo values. The museum photos were picked because the existing cutout removes their light background, but cutout quality still needs a manual look in the ERP review step.
 
-Joyalukkas is a real company. This demo is not its website and uses no Joyalukkas logo or artwork. The shop name always carries "(demo)", and the public Vercel run shows a made-up name instead (see `publicName` in `sample-data/demo-shops.json`).
+Joyalukkas is a real company. This demo is not its website and uses no Joyalukkas logo or artwork. The public Vercel run shows a made-up name instead (see `publicName` in `sample-data/demo-shops.json`).

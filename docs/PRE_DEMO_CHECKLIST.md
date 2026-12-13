@@ -15,14 +15,14 @@ Run this about 30 minutes before the demo. Use `docs/DEMO_TEST_GUIDE.md` for the
 ## 2. One gold company, three shops: Chennai, Bangalore, Dubai (rebuilt 2026-12-12)
 
 - [ ] Start the API with `python3 scripts/run-sample-api.py --demo-shops` (this also turns on customer sign-up). Wait for the "Demo shops" block: it lists one owner, `owner.gold@nbjewel.invalid`, its password and the website. The line should say `Setup: ready`. The password changes on every restart.
-- [ ] Sign in to the ERP as the owner. The top bar shows Joyalukkas (demo), and Item Catalog shows 39 pieces: `MAA-` Chennai, `BLR-` Bangalore, `DXB-` Dubai.
+- [ ] Sign in to the ERP as the owner. The top bar shows Joyalukkas, and Item Catalog shows 39 pieces: `MAA-` Chennai, `BLR-` Bangalore, `DXB-` Dubai.
 - [ ] Sidebar, Web Portal: colour preset Emerald. Click the gold "Open my website" button: the emerald and gold website opens in a new tab with 18 pieces in INR.
 - [ ] Sidebar, Shop QR: shows the QR code and link, with Open website and Download QR buttons.
 - [ ] Logged out, three pieces say "Sign in to try on": Tiger Claw Necklace, Jewelled Collar Necklace, Silver Band Necklace. The others say "Try on".
 - [ ] Stores Map: Chennai T. Nagar, Bangalore Commercial Street, Dubai Gold Souk, each with 6 published designs. Browse this store shows only that shop's pieces.
 - [ ] Live upload: photos are in `sample-data/demo-photos/<shop>/demo-upload`, and each file name starts with its ERP item number (Chennai 7 to 10, Bangalore 20 to 23, Dubai 33 to 36). Each of those items is stocked only in its own shop.
 - Say: "One company, one owner login, three shops. The website, QR code, prices and try-on rules all come from the ERP, and Stores Map shows which shop stocks each piece."
-- Joyalukkas is a real company. Keep the "(demo)" in the name, show it on localhost, and do not put a Joyalukkas logo on the site. The `--public` SQL run shows "Golden Crest Jewellers (demo)" on the website.
+- Joyalukkas is a real company. Show its name on localhost only, tell the audience it is a demo, and do not put a Joyalukkas logo on the site. The `--public` SQL run shows "Golden Crest Jewellers" on the website.
 - The QR code holds a `localhost` link, so a phone scan won't open it. Phones need the hosted (Vercel) address. Show the QR, then click Open website.
 - The shop flags live in `sample-data/businesses/nb-jewel-gold/items.json`, so they come back after every restart.
 

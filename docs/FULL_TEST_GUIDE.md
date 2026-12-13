@@ -18,7 +18,7 @@ The rule to remember: **nothing reaches the website until staff publish it in th
 
 ### The demo data
 
-- **One gold company:** "Joyalukkas (demo)", prices in INR, emerald and gold website. On the public Vercel site it shows as "Golden Crest Jewellers (demo)".
+- **One gold company:** "Joyalukkas", prices in INR, emerald and gold website. On the public Vercel site it shows as "Golden Crest Jewellers".
 - **Three shops:** Chennai T. Nagar, Bangalore Commercial Street, Dubai Gold Souk.
 - **39 items:** codes starting `MAA-` are Chennai, `BLR-` Bangalore, `DXB-` Dubai. Each piece is stocked only in its own shop.
 - **18 pieces are on the website at the start** (6 per shop). Only necklaces and earrings can go on the website; bangles, nose rings and forehead pieces stay in the ERP.
@@ -78,7 +78,7 @@ Sign in at http://localhost:4200 as `owner.gold@nbjewel.invalid` unless a step s
 ### 2.1 Signing in
 
 - [ ] A wrong password shows an error and does not sign in.
-- [ ] The right password opens the ERP. The top bar says **Business: Joyalukkas (demo)** and the sidebar logo says NB Jewel.
+- [ ] The right password opens the ERP. The top bar says **Business: Joyalukkas** and the sidebar logo says NB Jewel.
 - [ ] Opening an ERP page while signed out, for example http://localhost:4200/catalog, sends you to the sign-in page.
 - [ ] After five wrong passwords in a row the account is locked for a while. Do this last, or restart Way A afterwards.
 
@@ -266,7 +266,7 @@ The SQL Server address, user and password are printed by `run-sql-demo.py`. Quer
 
 ## 7. Vercel checks (Way B only)
 
-- [ ] https://nb-jewel.vercel.app/shops/nb-jewel-gold shows **Golden Crest Jewellers (demo)**, not Joyalukkas.
+- [ ] https://nb-jewel.vercel.app/shops/nb-jewel-gold shows **Golden Crest Jewellers**, not Joyalukkas.
 - [ ] https://nb-jewel.vercel.app/erp/sign-in signs in with the owner password from the script.
 - [ ] A change made in the hosted ERP shows on the hosted website after a refresh, and is still there after reloading.
 - [ ] If the site shows `DNS_HOSTNAME_NOT_FOUND`, the tunnel address changed: update `NBJEWEL_API_UPSTREAM` and redeploy.
