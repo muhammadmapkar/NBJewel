@@ -4,7 +4,7 @@
 ## Lock
 - Agent: claude.
 - Since: 2026-12-13
-- Status: released 2026-12-13 by the commit containing this line. Muhammad asked to remove the market box above the rates ticker.
+- Status: released 2026-12-13 by the commit containing this line. Muhammad asked for one full testing guide.
 
 ## Branch and last commit
 - Rates ticker predecessor: 7b8cfe6, aligned after fetch on 2026-12-13. This checkpoint releases the Lock.
@@ -77,6 +77,7 @@ Origin reconciliation, forensic audit and reproduced assistant visibility repair
 
 
 ## Done
+- Full testing guide (2026-12-13): `docs/FULL_TEST_GUIDE.md` covers start-up (Mac only and SQL/Vercel), every ERP screen, every website page, the camera try-on, whole-flow stories, separation checks, SQL and Vercel checks, automated tests, troubleshooting and a results table. Screen names were taken from the code; a few claims were checked in the running site.
 - Market box removed (2026-12-13): the Gold · Silver · Platinum box with Refresh and notes is gone; only the rates ticker stays. The header still loads GoldAPI quotes for the ticker; the portal's showMarketRates setting now only hides those live quotes.
 - Rates ticker (2026-12-13): the storefront header shows metal rates as one line that scrolls left to right in a loop (pauses on hover, stays still for reduced-motion users). Live GoldAPI quotes come first when `METAL_RATES_API_KEY` is set, then the shop's recorded rates; the old Recorded sample metal rates drop-down is gone. `run-sql-demo.py` now lets only that key through its secret filter. Yahoo Finance was not used: no official API.
 - One gold company (2026-12-12): Dubai, Chennai and Bangalore are no longer three companies. `nb-jewel-gold` ("Joyalukkas (demo)", INR, emerald preset) has branches Chennai T. Nagar (1), Bangalore Commercial Street (2), Dubai Gold Souk (3), one owner `owner.gold@nbjewel.invalid`, 39 items (MAA/BLR/DXB codes), each stocked only in its own branch. 18 published at start; demo-upload items Chennai 7-10, Bangalore 20-23, Dubai 33-36; bangles, nose rings, tikka are ERP-only (website still shows necklaces and earrings only, by Muhammad's choice).
@@ -371,6 +372,7 @@ Historical phase-2 checklist:
 - Task 1 baseline: `dotnet test backend/NbJewel.Api.Tests` with all SQL/connection environment variables removed and `Repository__Provider=Sample`: 309 passed, 6 skipped, 0 failed. Initial sandbox run aborted at VSTest socket binding; same command outside sandbox passed. No SQL executed. Logs: `/tmp/nbjewel-task1-baseline.log`.
 
 ## Manual checks for Muhammad
+- Full testing guide: work through `docs/FULL_TEST_GUIDE.md` and fill in the results table. Steps not run by Claude: camera, phone, WhatsApp, lockout, SQL, Vercel, ERP assistant.
 - Rates ticker: get a free GoldAPI.io key and run with `METAL_RATES_API_KEY=...` to see real market quotes scroll; check the speed (40 s per loop) looks right.
 - One gold company: run `python3 scripts/run-sql-demo.py --public` and check the hosted site says Golden Crest Jewellers (demo) and rows land in `NBJewelDemo_nb_jewel_gold` (Docker/SQL not run by Claude). Check camera try-on fit for the new museum necklaces and earrings. The ERP top bar still says Joyalukkas (demo) on the hosted run (staff only).
 - Necklace height: refresh item 33 try-on and check the new fit on camera. Existing Sample services stayed running.
@@ -397,6 +399,7 @@ Historical phase-2 checklist:
 - Real browser CORS and cookies.
 
 ## Agent log (newest first)
+- 2026-12-13 claude: wrote docs/FULL_TEST_GUIDE.md; Lock released in this checkpoint.
 - 2026-12-13 claude: removed the market reference box; Lock released in this checkpoint.
 - 2026-12-13T14:15:00+04:00 claude: storefront rates ticker (left to right loop, live quotes first), SQL demo passes METAL_RATES_API_KEY; Lock released in this checkpoint.
 - 2026-12-12T17:35:00+04:00 claude: one gold company with three branches, 39 Met photos in per-shop folders, emerald preset, publicName for the hosted run, cutout Python picker. Tests and browser checks passed; Lock released in this checkpoint.
