@@ -12,7 +12,7 @@ NB Jewel has three parts that talk to each other:
 |---|---|---|---|
 | **ERP** | Shop staff and owners | http://localhost:4200 | Items, stock, prices, metal rates, photos, reservations, the company website settings |
 | **Website** | Customers | http://localhost:4300/shops/nb-jewel-gold | Browse jewellery, see prices, try pieces on with the camera, wishlist, bag, book a store visit |
-| **Backend (API)** | Both, behind the scenes | http://localhost:5155 | Stores all data, works out prices, checks who may see what, decides what goes on the website |
+| **Backend (API)** | Both, behind the scenes | http://localhost:5155 (no page of its own: opening it shows 404, which is normal; http://localhost:5155/health/live should say `alive`) | Stores all data, works out prices, checks who may see what, decides what goes on the website |
 
 The rule to remember: **nothing reaches the website until staff publish it in the ERP.** The website never reads the database itself; it always goes through the API.
 
@@ -299,6 +299,7 @@ cd backend && env -u MCP_SERVER_CONNECTION_BATCH_SIZE -u MCP_CONNECTION_NONBLOCK
 
 | What you see | Why | Fix |
 |---|---|---|
+| `localhost:5155` shows "HTTP ERROR 404" | Normal: the API has no page of its own | Open the ERP (4200) or website (4300); check the API at http://localhost:5155/health/live |
 | "Port 5155 (or 5157) is in use" | Another API is still running | Press Ctrl+C in the Terminal tab that started it |
 | Photo upload fails at once | The Python image tools are missing | `pip3 install numpy scipy pillow` |
 | Vercel shows `DNS_HOSTNAME_NOT_FOUND` | The tunnel address changed or the script stopped | Section 1, Way B, steps 2 to 4 |
