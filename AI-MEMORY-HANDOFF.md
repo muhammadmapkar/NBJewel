@@ -3,8 +3,8 @@
 
 ## Lock
 - Agent: claude.
-- Since: 2026-12-13T14:07:29+04:00
-- Status: released 2026-12-13 by the commit containing this line. Muhammad asked for the rates to scroll in a loop.
+- Since: 2026-12-13
+- Status: released 2026-12-13 by the commit containing this line. Muhammad asked to remove the market box above the rates ticker.
 
 ## Branch and last commit
 - Rates ticker predecessor: 7b8cfe6, aligned after fetch on 2026-12-13. This checkpoint releases the Lock.
@@ -77,6 +77,7 @@ Origin reconciliation, forensic audit and reproduced assistant visibility repair
 
 
 ## Done
+- Market box removed (2026-12-13): the Gold · Silver · Platinum box with Refresh and notes is gone; only the rates ticker stays. The header still loads GoldAPI quotes for the ticker; the portal's showMarketRates setting now only hides those live quotes.
 - Rates ticker (2026-12-13): the storefront header shows metal rates as one line that scrolls left to right in a loop (pauses on hover, stays still for reduced-motion users). Live GoldAPI quotes come first when `METAL_RATES_API_KEY` is set, then the shop's recorded rates; the old Recorded sample metal rates drop-down is gone. `run-sql-demo.py` now lets only that key through its secret filter. Yahoo Finance was not used: no official API.
 - One gold company (2026-12-12): Dubai, Chennai and Bangalore are no longer three companies. `nb-jewel-gold` ("Joyalukkas (demo)", INR, emerald preset) has branches Chennai T. Nagar (1), Bangalore Commercial Street (2), Dubai Gold Souk (3), one owner `owner.gold@nbjewel.invalid`, 39 items (MAA/BLR/DXB codes), each stocked only in its own branch. 18 published at start; demo-upload items Chennai 7-10, Bangalore 20-23, Dubai 33-36; bangles, nose rings, tikka are ERP-only (website still shows necklaces and earrings only, by Muhammad's choice).
 - 39 Met Open Access CC0 photos (web-large) in `sample-data/demo-photos/<shop>/{on-website,demo-upload,not-on-website-yet}` with `manifest.json` (sha256 verified) and README. Picked only photos the existing cutout clears.
@@ -300,6 +301,7 @@ Historical phase-2 checklist:
 - Pre-existing owner changes preserved, excluded from staging: PROGRESS.md, docs/run-guide.md, customer-tryon/package-lock.json; untracked browser security plan, old proof image, pasted jewelry image.
 
 ## Test commands and last results
+- Market box removed (2026-12-13): storefront npm test 120, ng build pass; browser shows no box, ticker present, spot-rates still requested.
 - Rates ticker (2026-12-13): storefront npm test 120, ng build pass, `python3 -m unittest scripts/tests/test_sql_demo.py` 9 pass (new key pass-through test). Browser on localhost:4300/shops/nb-jewel-gold: 4 copies, moving left to right, a faked live quote appears first.
 - One gold company (2026-12-12): dotnet test 522 pass/7 skips (needs MCP_*CONNECTION vars unset and /opt/homebrew/bin first in PATH; before the change the same 19 failures appeared on a clean HEAD copy). npm test storefront 120, ERP 86. Both ng build pass (outside the sandbox). Browser: `--demo-shops` Setup ready, website emerald with 18 INR pieces, Stores Map 6/6/6, live upload of item 7 made Chennai 7, nb-jewel-demo still gold.
 - Necklace midpoint: expected RED placement assertion, then npm test 113 pass. Storefront tsc and loopback build:deploy passed. Local try-on bundle serves the midpoint. Logs /tmp/nbjewel-necklace-mid-*.log.
@@ -395,6 +397,7 @@ Historical phase-2 checklist:
 - Real browser CORS and cookies.
 
 ## Agent log (newest first)
+- 2026-12-13 claude: removed the market reference box; Lock released in this checkpoint.
 - 2026-12-13T14:15:00+04:00 claude: storefront rates ticker (left to right loop, live quotes first), SQL demo passes METAL_RATES_API_KEY; Lock released in this checkpoint.
 - 2026-12-12T17:35:00+04:00 claude: one gold company with three branches, 39 Met photos in per-shop folders, emerald preset, publicName for the hosted run, cutout Python picker. Tests and browser checks passed; Lock released in this checkpoint.
 - 2026-12-04T00:37:01+04:00 claude: committed all tested work (try-on login flag, separate shop/staff cookies, three demo shops Dubai/Chennai/Bangalore with owners, Shop QR page, INR labels, pre-demo checklist) together with the previously pending L2/L3 work it depends on, at Muhammad's choice. Gates: backend 518 passed/7 skipped, ERP 86, storefront 119, both ng builds. Owner files excluded. Next: one SQL database per shop, Docker SQL flow, Vercel.

@@ -8,11 +8,11 @@ import { CatalogService } from '../catalog/catalog.service';
 import { recordedRates } from '../catalog/catalog.models';
 import { StoreService } from '../catalog/store.service';
 import { CustomerSession } from '../customer/customer-session';
-import { MarketRates, MarketRatesComponent } from './market-rates.component';
+import { MarketRates } from './market-rates.component';
 import { IconComponent } from './icon.component';
 
 @Component({
-  selector: 'ct-site-header', standalone: true, imports: [RouterLink, IconComponent, MarketRatesComponent],
+  selector: 'ct-site-header', standalone: true, imports: [RouterLink, IconComponent],
   template: `
     <header class="bar" [class.dark]="dark()">
       @if (back()) {
@@ -32,7 +32,6 @@ import { IconComponent } from './icon.component';
       @if (session.identity() && !catalog.preview()) { <a class="link desktop" [routerLink]="catalog.link('profile')" [queryParams]="catalog.linkParams()">Customer Profile</a> }
       @else if (!catalog.preview()) { <button class="link signin" type="button" (click)="session.require()">Sign In</button> }
     </header>
-    @if (catalog.showPrices() && catalog.portal()?.showMarketRates !== false) { <ct-market-rates /> }
     @if (catalog.staleRate(); as stale) { <p class="rates stale" role="status">Prices use the metal rate recorded on {{ stale.date }} ({{ stale.days }} days ago) and may differ at the counter.</p> }
     @if (ticker().length) {
       <div class="ticker" role="region" aria-label="Metal rates">
@@ -73,6 +72,7 @@ export class SiteHeaderComponent {
   readonly session = inject(CustomerSession);
   readonly catalog = inject(CatalogService);
   private readonly market = inject(MarketRates);
+  constructor() { this.market.load(); }
   // Live market quotes (when GoldAPI is configured) first, then the shop's own selling rates.
   readonly ticker = computed(() => {
     const c = this.catalog.catalog(); if (!this.catalog.showPrices() || !c) return [];
