@@ -4,7 +4,7 @@
 ## Lock
 - Agent: claude.
 - Since: 2026-12-13
-- Status: released 2026-12-13 by the commit containing this line. Muhammad asked to drop "(demo)" from the shop names.
+- Status: released 2026-12-13 by the commit containing this line. Muhammad asked to remove the demo line under the website heading.
 
 ## Branch and last commit
 - Rates ticker predecessor: 7b8cfe6, aligned after fetch on 2026-12-13. This checkpoint releases the Lock.
@@ -77,6 +77,7 @@ Origin reconciliation, forensic audit and reproduced assistant visibility repair
 
 
 ## Done
+- Demo line removed (2026-12-13): the gold company's portal introduction is empty and the home page hides an empty introduction, so the hero shows only the heading and buttons. No "(demo)" or demo wording is left on the website; Muhammad tells the audience himself. Still no logo.
 - Names without "(demo)" (2026-12-13): Muhammad will tell the audience it is a demo, so the company is "Joyalukkas" on localhost and "Golden Crest Jewellers" on the public run. The hero introduction still says it is a demo shop built with NB Jewel; no logo. Docs updated to match.
 - Full testing guide (2026-12-13): `docs/FULL_TEST_GUIDE.md` covers start-up (Mac only and SQL/Vercel), every ERP screen, every website page, the camera try-on, whole-flow stories, separation checks, SQL and Vercel checks, automated tests, troubleshooting and a results table. Screen names were taken from the code; a few claims were checked in the running site.
 - Market box removed (2026-12-13): the Gold · Silver · Platinum box with Refresh and notes is gone; only the rates ticker stays. The header still loads GoldAPI quotes for the ticker; the portal's showMarketRates setting now only hides those live quotes.
@@ -303,6 +304,7 @@ Historical phase-2 checklist:
 - Pre-existing owner changes preserved, excluded from staging: PROGRESS.md, docs/run-guide.md, customer-tryon/package-lock.json; untracked browser security plan, old proof image, pasted jewelry image.
 
 ## Test commands and last results
+- Demo line removed (2026-12-13): storefront npm test 120, ng build pass; fresh `--demo-shops` API served name Joyalukkas and empty introduction, browser showed no demo wording. Claude's preview servers were stopped afterwards.
 - Names without "(demo)" (2026-12-13): dotnet test filtered to SampleIdentityRuntime and Business, 48 pass. Running demo shows the new name only after a restart.
 - Market box removed (2026-12-13): storefront npm test 120, ng build pass; browser shows no box, ticker present, spot-rates still requested.
 - Rates ticker (2026-12-13): storefront npm test 120, ng build pass, `python3 -m unittest scripts/tests/test_sql_demo.py` 9 pass (new key pass-through test). Browser on localhost:4300/shops/nb-jewel-gold: 4 copies, moving left to right, a faked live quote appears first.
@@ -401,6 +403,7 @@ Historical phase-2 checklist:
 - Real browser CORS and cookies.
 
 ## Agent log (newest first)
+- 2026-12-13 claude: removed the demo introduction line; Lock released in this checkpoint.
 - 2026-12-13 claude: removed "(demo)" from the gold company names; Lock released in this checkpoint.
 - 2026-12-13 claude: wrote docs/FULL_TEST_GUIDE.md; Lock released in this checkpoint.
 - 2026-12-13 claude: removed the market reference box; Lock released in this checkpoint.

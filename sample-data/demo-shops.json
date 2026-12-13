@@ -124,7 +124,7 @@
         }
       ],
       "portal": {
-        "introduction": "Demo shop built with NB Jewel. It is not the real company's website, and every piece and price is a sample.",
+        "introduction": "",
         "story": "One gold company with three showrooms: Chennai, Bangalore and Dubai. Prices follow the daily gold rate in rupees, and every piece can be reserved for a visit to the showroom that stocks it.",
         "openingHours": "10:00 to 21:00, every day"
       }

@@ -15,7 +15,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
       <p class="eyebrow">{{ catalog.actionEnabled('tryOn') ? 'Virtual try-on' : 'Our collection' }}</p>
       <h1 class="serif">{{ catalog.portal()?.headline }}</h1>
       @if (catalog.assetUrl(catalog.portal()?.bannerAssetId); as banner) { <img [src]="banner" alt="" style="max-width:100%;max-height:320px;object-fit:cover" /> }
-      <p class="lead">{{ catalog.portal()?.introduction }}</p>
+      @if (catalog.portal()?.introduction) { <p class="lead">{{ catalog.portal()?.introduction }}</p> }
       <div class="cta">
         <a class="btn gold" [routerLink]="catalog.link('shop')" [queryParams]="catalog.linkParams()">Shop the collection</a>
         @if (catalog.actionEnabled('tryOn')) { @if (featured(); as f) { <a class="btn ghost light" [routerLink]="catalog.link('try', f.id)" [queryParams]="catalog.linkParams()">Try on now</a> } }
