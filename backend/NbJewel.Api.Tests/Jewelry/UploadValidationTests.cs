@@ -70,42 +70,4 @@ public sealed class UploadValidationTests
         Assert.True(check.Ok);
         Assert.Equal(("Gold Stud", "earring", ".jpg"), (check.Name, check.Type, check.Extension));
     }
-
-    [Fact]
-    public async Task Controller_FakeExtension_TextNamedPngIsRejected()
-    {
-        var controller = JewelryTestKit.Controller(new FileJewelryRepository(JewelryTestKit.TempOptions()));
-        var file = JewelryTestKit.File("<script>alert(1)</script>"u8.ToArray(), "evil.png");
-        var result = await controller.Upload( "Evil", "earring", file, CancellationToken.None);
-        Assert.IsType<BadRequestObjectResult>(result.Result);
-    }
-
-    [Fact]
-    public async Task Controller_RealPngWithWrongExtension_IsStoredAsPngUnderGeneratedName()
-    {
-        var repository = new FileJewelryRepository(JewelryTestKit.TempOptions());
-        var controller = JewelryTestKit.Controller(repository);
-        var file = JewelryTestKit.File(JewelryTestKit.Png(), "../../etc/passwd.exe");
-        var result = await controller.Upload( "Stud", "earring", file, CancellationToken.None);
-        var item = Assert.IsType<JewelryItem>(Assert.IsType<CreatedResult>(result.Result).Value);
-        Assert.Equal($"/jewelry-images/{item.Id}.png", item.ImageUrl);
-        Assert.DoesNotContain("passwd", item.ImageUrl);
-    }
-
-    [Fact]
-    public async Task Controller_TooLargeFile_Returns400()
-    {
-        var controller = JewelryTestKit.Controller(new FileJewelryRepository(JewelryTestKit.TempOptions()));
-        var file = JewelryTestKit.File(JewelryTestKit.Png((int)UploadValidator.MaxBytes + 10), "big.png");
-        var result = await controller.Upload( "Big", "necklace", file, CancellationToken.None);
-        Assert.IsType<BadRequestObjectResult>(result.Result);
-    }
-
-    [Fact]
-    public async Task Controller_MissingFile_Returns400()
-    {
-        var controller = JewelryTestKit.Controller(new FileJewelryRepository(JewelryTestKit.TempOptions()));
-        var result = await controller.Upload( "None", "ring", null, CancellationToken.None);
-        Assert.IsType<BadRequestObjectResult>(result.Result);
-    }
 }

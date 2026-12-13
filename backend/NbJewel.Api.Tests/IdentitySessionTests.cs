@@ -94,42 +94,6 @@ public sealed class IdentitySessionTests
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/auth/logout", new { })).StatusCode);
     }
 
-    [Fact]
-    public async Task PublicTryOnExcludesRingsWithoutRemovingOwnerRecords()
-    {
-        await using var factory = new IdentityTestFactory();
-        var repo = factory.Services.GetRequiredService<IJewelryRepository>();
-        var ring = await repo.AddAsync("Ring", "ring", Jewelry.JewelryTestKit.Png(), ".png", default);
-        var necklace = await repo.AddAsync("Necklace", "necklace", Jewelry.JewelryTestKit.Png(), ".png", default);
-        using var client = factory.CreateClient();
-        var visible = await client.GetFromJsonAsync<List<JewelryItem>>("/api/jewelry");
-        Assert.Equal(necklace.Id, Assert.Single(visible!).Id);
-        Assert.NotNull(await repo.GetAsync(ring.Id, default));
-    }
-
-    [Fact]
-    public async Task RingImageIsHiddenEvenWhenActiveAndFilenameIsKnown()
-    {
-        await using var factory = new IdentityTestFactory();
-        var repo = factory.Services.GetRequiredService<IJewelryRepository>();
-        var ring = await repo.AddAsync("Ring", "ring", Jewelry.JewelryTestKit.Png(), ".png", default);
-        using var client = factory.CreateClient();
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/jewelry-images/" + ring.File)).StatusCode);
-        Assert.NotNull(await repo.GetAsync(ring.Id, default));
-    }
-
-    [Fact]
-    public async Task InactiveImageIsHiddenEvenWhenFilenameIsKnown()
-    {
-        await using var factory = new IdentityTestFactory();
-        var repo = factory.Services.GetRequiredService<IJewelryRepository>();
-        var item = await repo.AddAsync("Necklace", "necklace", Jewelry.JewelryTestKit.Png(), ".png", default);
-        using var client = factory.CreateClient();
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/jewelry-images/" + item.File)).StatusCode);
-        await repo.SetActiveAsync(item.Id, false, default);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/jewelry-images/" + item.File)).StatusCode);
-    }
-
     private static async Task Login(HttpClient client)
     {
         await Token(client);
@@ -157,16 +121,12 @@ public sealed class IdentityTestFactory : WebApplicationFactory<Program>
         {
             ["NBJEWEL_IDENTITY_CONNECTION"] = "",
             ["Repository:Provider"] = "Sample",
-            ["BUSINESS_STORAGE_PATH"] = Path.Combine(Path.GetTempPath(), "nbjewel-businesses-" + databaseName),
-            ["JEWELRY_STORAGE_PATH"] = Path.Combine(Path.GetTempPath(), "nbjewel-identity-" + databaseName)
+            ["BUSINESS_STORAGE_PATH"] = Path.Combine(Path.GetTempPath(), "nbjewel-businesses-" + databaseName)
         }));
         builder.ConfigureTestServices(services =>
         {
             // Minimal-host setup can capture configuration before test overrides apply.
             // Replace storage itself so publication tests never mutate shared app data.
-            services.RemoveAll<JewelryStorageOptions>();
-            services.AddSingleton(new JewelryStorageOptions(
-                Path.Combine(Path.GetTempPath(), "nbjewel-isolated-images-" + databaseName)));
             services.RemoveAll<DbContextOptions<IdentityDatabase>>();
             services.RemoveAll<IDbContextOptionsConfiguration<IdentityDatabase>>();
             services.AddDbContext<IdentityDatabase>(options => options.UseInMemoryDatabase(databaseName));

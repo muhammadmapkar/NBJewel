@@ -161,7 +161,7 @@ def main():
     env.update({"Repository__Provider": "Sample", "ASPNETCORE_ENVIRONMENT": "Development",
                 "DOTNET_ENVIRONMENT": "Development", "ASPNETCORE_URLS": "http://localhost:5155",
                 "SampleIdentity__Enabled": "true", "SampleIdentity__AllowCustomers": str(args.customers).lower(), "SampleIdentity__StaffPassword": password,
-                "ITEM_ASSET_STORAGE_PATH": str(storage / "assets"), "JEWELRY_STORAGE_PATH": str(storage / "legacy"),
+                "ITEM_ASSET_STORAGE_PATH": str(storage / "assets"),
                 "CORS_ORIGINS": "http://localhost:4200,http://localhost:4300"})
     owners = []
     if args.demo_shops:

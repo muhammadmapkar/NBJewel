@@ -128,17 +128,6 @@ public sealed class BusinessIsolationHttpTests
         Assert.Equal(original, await client.GetStringAsync("/api/items/7"));
     }
     [Fact]
-    public async Task WholesaleCannotManageTheLegacyDemoJewelryModule()
-    {
-        await using var factory = Factory(); using var client = await Staff(factory);
-        await Move(factory, "sample-wholesale");
-        foreach (var path in new[] { "/api/jewelry/all" }) Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(path)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.PatchAsJsonAsync("/api/jewelry/known/active", new { active = true })).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync("/api/jewelry/known")).StatusCode);
-        using var upload = new MultipartFormDataContent();
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync("/api/jewelry", upload)).StatusCode);
-    }
-    [Fact]
     public async Task KnowledgeAndConversationOwnershipFollowTheBusinessAfterMembershipChanges()
     {
         await using var factory = Factory(); using var client = await Staff(factory);

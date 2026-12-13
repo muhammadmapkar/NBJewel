@@ -1,6 +1,5 @@
 // Role: Declares the application-wide router, HTTP client, error handling,
-// and the data service used by the screens. The customer try-on (/tryon) sits outside the shell;
-// the owner try-on page (/owner/jewelry) sits inside it.
+// and the data service used by the screens.
 
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig } from '@angular/core';
@@ -19,7 +18,6 @@ const routes: Routes = [
   { path: 'register', data: { register: true }, loadComponent: () => import('./features/auth/sign-in.component').then(m => m.SignInComponent) },
   { path: 'access-denied', loadComponent: () => import('./features/auth/access-denied.component').then(m => m.AccessDeniedComponent) },
   // Public try-on and its customer assistant sit outside the protected ERP shell.
-  { path: 'tryon', loadChildren: () => import('./features/tryon/tryon.routes').then(m => m.TRYON_ROUTES) },
   {
   path: '', component: ShellComponent, canActivate: [erpGuard], canActivateChild: [erpGuard], children: [
     { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -32,8 +30,7 @@ const routes: Routes = [
     { path: 'reservations', loadComponent: () => import('./features/reservations/reservations.component').then(m => m.ReservationsComponent) },
     { path: 'rates', loadComponent: () => import('./features/catalog/metal-rates.component').then(m => m.MetalRatesComponent) },
     { path: 'shop-qr', loadComponent: () => import('./features/web-portal/shop-qr.component').then(m => m.ShopQrComponent) },
-    { path: 'web-portal', loadComponent: () => import('./features/web-portal/web-portal.component').then(m => m.WebPortalComponent) },
-    { path: 'owner/jewelry', loadComponent: () => import('./features/tryon/owner-jewelry.component').then(m => m.OwnerJewelryComponent) }
+    { path: 'web-portal', loadComponent: () => import('./features/web-portal/web-portal.component').then(m => m.WebPortalComponent) }
   ]
 }];
 

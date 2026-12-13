@@ -15,7 +15,6 @@ public sealed class AuthorizationBoundaryTests : IClassFixture<WebApplicationFac
     [InlineData("/api/items")]
     [InlineData("/api/stores")]
     [InlineData("/api/stock/low")]
-    [InlineData("/api/jewelry/all")]
     [InlineData("/api/auth/me")]
     public async Task AnonymousCannotReadProtectedData(string path)
         => Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(path)).StatusCode);
@@ -39,10 +38,6 @@ public sealed class AuthorizationBoundaryTests : IClassFixture<WebApplicationFac
         request.Headers.Add("X-CSRF-TOKEN", csrf.GetProperty("token").GetString());
         request.Content = JsonContent.Create(new { email = "test@example.test", password = "PasswordExample123!" });
         Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.SendAsync(request)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/jewelry")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/storefront/products")).StatusCode);
     }
-
-    [Fact]
-    public async Task UnpublishedImageCannotBypassPublicList()
-        => Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/jewelry-images/not-published.png")).StatusCode);
 }

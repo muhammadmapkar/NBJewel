@@ -97,7 +97,7 @@ public sealed class SampleIdentityRuntimeTests
         var access = await client.GetFromJsonAsync<AccountAccess>("/api/auth/me");
         Assert.Equal("erp", access!.AccountType); Assert.True(access.AllStores);
         Assert.Contains("items.write", access.Permissions); Assert.Contains("knowledge.manage", access.Permissions);
-        Assert.Contains("chat.read", access.Permissions); Assert.Contains("jewelry.manage", access.Permissions);
+        Assert.Contains("chat.read", access.Permissions);
         Assert.Contains("portal.manage", access.Permissions); Assert.Contains("portal.publish", access.Permissions);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/items/7")).StatusCode);
         client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
@@ -218,7 +218,7 @@ public sealed class SampleIdentityRuntimeTests
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?> {
                 ["SampleIdentity:AllowCustomers"] = AllowCustomers.ToString(), ["SampleIdentity:Enabled"] = Enabled.ToString(), ["SampleIdentity:StaffPassword"] = PasswordOverride,
                 ["NBJEWEL_IDENTITY_CONNECTION"] = "", ["AI_PLATFORM_CONNECTION"] = "", ["NBJEWEL_SQL_CONNECTION"] = "",
-                ["Repository:Provider"] = "Sample", ["ITEM_ASSET_STORAGE_PATH"] = path, ["JEWELRY_STORAGE_PATH"] = Path.Combine(path, "legacy")
+                ["Repository:Provider"] = "Sample", ["ITEM_ASSET_STORAGE_PATH"] = path
             }).AddInMemoryCollection(Extra));
             builder.ConfigureServices(services => services.AddSingleton<IStartupFilter>(new PeerFilter(Peer)));
         }

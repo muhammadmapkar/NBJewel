@@ -13,7 +13,7 @@ import warnings
 
 ROOT = Path(__file__).resolve().parent.parent
 CONNECTIONS = ('NBJEWEL_SQL_CONNECTION', 'NBJEWEL_IDENTITY_CONNECTION', 'AI_PLATFORM_CONNECTION')
-STORAGE = ('ITEM_ASSET_STORAGE_PATH', 'BUSINESS_STORAGE_PATH', 'JEWELRY_STORAGE_PATH')
+STORAGE = ('ITEM_ASSET_STORAGE_PATH', 'BUSINESS_STORAGE_PATH')
 OPTIONAL = ('CUTOUT_PYTHON_PATH', 'GEMINI_API_KEY', 'GEMINI_MODEL', 'GEMINI_THINKING_LEVEL',
             'GEMINI_ERP_API_KEY', 'GEMINI_ERP_MODEL', 'METAL_RATES_API_KEY',
             'SMTP_HOST', 'SMTP_FROM', 'SMTP_PORT', 'SMTP_USERNAME', 'SMTP_PASSWORD')
@@ -26,7 +26,8 @@ FIXED = {'Repository__Provider': 'Sql', 'SampleIdentity__Enabled': 'false',
 def settings(private, inherited):
     if not isinstance(private, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k,v in private.items()):
         raise ValueError('Keychain configuration must be a JSON object of string settings.')
-    allowed = set(CONNECTIONS + STORAGE + OPTIONAL) | {'AI_DATA_PROTECTION_SECRET', 'DEMO_DISABLE_EMAIL_VERIFICATION'} | set(FIXED)
+    # JEWELRY_STORAGE_PATH belonged to the removed Try-On Jewelry page; an older Keychain entry may still hold it, so it is accepted and not passed on.
+    allowed = set(CONNECTIONS + STORAGE + OPTIONAL) | {'AI_DATA_PROTECTION_SECRET', 'DEMO_DISABLE_EMAIL_VERIFICATION', 'JEWELRY_STORAGE_PATH'} | set(FIXED)
     if set(private) - allowed:
         raise ValueError('Keychain configuration contains unsupported setting names.')
     if any(key in private and private[key] != value for key,value in FIXED.items()):

@@ -12,7 +12,7 @@ public static class PublicDemoSetup
         return Task.CompletedTask;
     }
 
-    public static readonly string[] StorageKeys = ["ITEM_ASSET_STORAGE_PATH", "BUSINESS_STORAGE_PATH", "JEWELRY_STORAGE_PATH"];
+    public static readonly string[] StorageKeys = ["ITEM_ASSET_STORAGE_PATH", "BUSINESS_STORAGE_PATH"];
     public static bool Enabled(IConfiguration configuration) => configuration.GetValue<bool>("PublicDemo:Enabled");
     public static void Validate(IConfiguration configuration, IHostEnvironment environment)
     {

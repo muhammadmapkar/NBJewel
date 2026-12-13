@@ -12,7 +12,6 @@ export const menuItems: MenuItem[] = [
   { label: 'Metal Rates', icon: '◈', route: '/rates' },
   { label: 'Web Portal', icon: '▣', route: '/web-portal' },
   { label: 'Shop QR', icon: '▦', route: '/shop-qr' },
-  { label: 'Try-On Jewelry', icon: '◈', route: '/owner/jewelry' },
   { label: 'Change Financial Year', icon: '▦', route: '/change-financial-year' },
   { label: 'Change Password', icon: '⚿', route: '/change-password' }, { label: 'Other Settings', icon: '⚙' }
 ];

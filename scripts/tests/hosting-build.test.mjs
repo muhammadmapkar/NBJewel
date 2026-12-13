@@ -10,10 +10,10 @@ const env = { NBJEWEL_PUBLIC_ORIGIN: 'https://shop.example.test', NBJEWEL_API_UP
 test('gateway sends API and ERP requests to their own upstream without losing the public API prefix', () => {
   const config = outputConfig('storefront', settingsFor('storefront', env));
   const resolve = path => { const route = config.routes.find(r => r.src && new RegExp(r.src).test(path)); return route?.dest ? path.replace(new RegExp(route.src), route.dest) : null; };
-  assert.equal(resolve('/api/shops/nb-jewel-demo/products?storeId=1'), 'https://api.example.test/api/shops/nb-jewel-demo/products?storeId=1');
+  assert.equal(resolve('/api/shops/nb-jewel-gold/products?storeId=1'), 'https://api.example.test/api/shops/nb-jewel-gold/products?storeId=1');
   assert.equal(resolve('/erp/catalog/7?tab=images'), 'https://erp.example.test/erp/catalog/7?tab=images');
   assert.equal(resolve('/erp/portal-config.json'), 'https://erp.example.test/erp/portal-config.json');
-  assert.equal(resolve('/jewelry-images/sample.png'), 'https://api.example.test/jewelry-images/sample.png');
+  assert.notEqual(resolve('/jewelry-images/sample.png'), 'https://api.example.test/jewelry-images/sample.png'); // the old Try-On Jewelry images are gone
   assert.equal(config.routes.find(r => r.src === '^/erp$')?.headers?.Location, '/erp/sign-in');
   assert.equal(config.routes.find(r => r.src === '^/api/(.*)$')?.headers?.['Cache-Control'], 'no-store');
   assert.equal(config.routes.findIndex(r => r.handle === 'filesystem') > config.routes.findIndex(r => r.src === '^/erp/(.*)$'), true);

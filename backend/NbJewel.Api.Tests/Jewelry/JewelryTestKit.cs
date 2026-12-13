@@ -30,15 +30,6 @@ internal static class JewelryTestKit
         return bytes;
     }
 
-    public static JewelryStorageOptions TempOptions()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "nbjewel-jewelry-" + Guid.NewGuid().ToString("N"));
-        return new JewelryStorageOptions(folder);
-    }
-
-    public static JewelryController Controller(IJewelryRepository repository) =>
-        new(repository) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
-
     public static IFormFile File(byte[] content, string fileName)
     {
         var stream = new MemoryStream(content);

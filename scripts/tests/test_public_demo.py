@@ -13,7 +13,7 @@ class PublicDemoTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.settings={key:'Server=synthetic;Database=synthetic' for key in ('NBJEWEL_SQL_CONNECTION','NBJEWEL_IDENTITY_CONNECTION','AI_PLATFORM_CONNECTION')}
         self.settings['AI_DATA_PROTECTION_SECRET']=base64.b64encode(bytes(range(32))).decode()
-        for key in ('ITEM_ASSET_STORAGE_PATH','BUSINESS_STORAGE_PATH','JEWELRY_STORAGE_PATH'):
+        for key in ('ITEM_ASSET_STORAGE_PATH','BUSINESS_STORAGE_PATH'):
             path=Path(self.temp.name)/key;path.mkdir();self.settings[key]=str(path)
     def test_serve_whitelists_environment_and_retains_durable_paths(self):
         inherited={'PATH':'/usr/bin','HOME':'/tmp/home','DOTNET_STARTUP_HOOKS':'evil','NBJEWEL_BOOTSTRAP_PASSWORD':'leak','ASPNETCORE_URLS':'http://0.0.0.0:80','GEMINI_API_KEY':'inherited-secret'}

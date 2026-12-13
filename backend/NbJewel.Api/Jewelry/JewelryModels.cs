@@ -21,20 +21,3 @@ public static class JewelryTypes
         return trimmed is not null && All.Contains(trimmed) ? trimmed : null;
     }
 }
-
-// Stored metadata. File is the server generated file name inside the images folder.
-public sealed record JewelryRecord(string Id, string Name, string Type, string File, bool Active, DateTimeOffset CreatedAt);
-
-// What the API returns to clients.
-public sealed record JewelryItem(string Id, string Name, string Type, string ImageUrl, bool Active, DateTimeOffset CreatedAt);
-
-public sealed record JewelryActiveRequest(bool Active);
-
-// Settings for the file based repository. StoragePath comes from JEWELRY_STORAGE_PATH.
-public sealed record JewelryStorageOptions(string StoragePath)
-{
-    public string ImagesFolder => Path.Combine(StoragePath, "images");
-    public string MetadataFile => Path.Combine(StoragePath, "jewelry.json");
-    // The public URL prefix where ImagesFolder is served as static files.
-    public const string ImagesRequestPath = "/jewelry-images";
-}

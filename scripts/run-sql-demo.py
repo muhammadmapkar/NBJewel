@@ -135,7 +135,7 @@ def main():
     connection = f"Server=127.0.0.1,1434;Database=NBJewelDemo;User ID=sa;Password={sa_password};TrustServerCertificate=True;Encrypt=True"
     run = time.strftime("run-%Y%m%d-%H%M%S")
     storage = PROJECT / "App_Data" / "sql-demo-shops" / run  # a new folder each run, so old files never mix with the fresh databases
-    paths = {"ITEM_ASSET_STORAGE_PATH": storage / "assets", "BUSINESS_STORAGE_PATH": storage / "businesses", "JEWELRY_STORAGE_PATH": storage / "legacy"}
+    paths = {"ITEM_ASSET_STORAGE_PATH": storage / "assets", "BUSINESS_STORAGE_PATH": storage / "businesses"}
     for path in paths.values():
         path.mkdir(parents=True, exist_ok=True)
     sql_env = dict(base_env(), NBJEWEL_SQL_CONNECTION=connection, NBJEWEL_IDENTITY_CONNECTION=connection, AI_PLATFORM_CONNECTION=connection,

@@ -24,7 +24,6 @@ import { WidgetCardComponent } from '../../shared/ui/widget-card.component';
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     }
     <p><a [routerLink]="registering ? '/sign-in' : '/register'">{{ registering ? 'Back to sign in' : 'Create a customer account' }}</a></p>
-    <a routerLink="/tryon">Open public try-on</a>
   </nb-widget-card></main>`,
   styles: [ACCOUNT_PAGE_STYLES]
 })

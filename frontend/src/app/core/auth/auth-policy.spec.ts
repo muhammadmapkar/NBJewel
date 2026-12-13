@@ -19,7 +19,7 @@ describe('API credential boundary', () => {
 describe('ERP return navigation', () => {
   it('keeps supported ERP paths', () => {
     expect(safeErpReturnUrl('/catalog/42?tab=stock')).toBe('/catalog/42?tab=stock');
-    expect(safeErpReturnUrl('/owner/jewelry')).toBe('/owner/jewelry');
+    expect(safeErpReturnUrl('/owner/jewelry')).toBe('/home');
     expect(safeErpReturnUrl('/web-portal')).toBe('/web-portal');
   });
   it('rejects external URLs, auth loops and malformed paths', () => {

@@ -14,8 +14,6 @@ services:
       - key: CORS_ORIGINS
         sync: false
       # The Dockerfile points these at /var/data, which the free plan does not mount.
-      - key: JEWELRY_STORAGE_PATH
-        value: /tmp/nbjewel-jewelry
       - key: ITEM_ASSET_STORAGE_PATH
         value: /tmp/nbjewel-item-assets
       - key: BUSINESS_STORAGE_PATH

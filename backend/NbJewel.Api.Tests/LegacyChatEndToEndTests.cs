@@ -48,12 +48,10 @@ public class LegacyChatEndToEndTests
             builder.UseEnvironment("Development");
             builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["NBJEWEL_IDENTITY_CONNECTION"] = "", ["Repository:Provider"] = "Sample", ["BUSINESS_STORAGE_PATH"] = Path.Combine(Path.GetTempPath(), "nbjewel-policy-" + name), ["GEMINI_MODEL"] = "test",
-                ["JEWELRY_STORAGE_PATH"] = Path.Combine(Path.GetTempPath(), "legacy-" + name)
+                ["NBJEWEL_IDENTITY_CONNECTION"] = "", ["Repository:Provider"] = "Sample", ["BUSINESS_STORAGE_PATH"] = Path.Combine(Path.GetTempPath(), "nbjewel-policy-" + name), ["GEMINI_MODEL"] = "test"
             }));
             builder.ConfigureTestServices(s =>
             {
-                s.RemoveAll<JewelryStorageOptions>(); s.AddSingleton(new JewelryStorageOptions(Path.Combine(Path.GetTempPath(), "legacy-images-" + name)));
                 s.RemoveAll<DbContextOptions<IdentityDatabase>>(); s.RemoveAll<IDbContextOptionsConfiguration<IdentityDatabase>>(); s.AddDbContext<IdentityDatabase>(o => o.UseInMemoryDatabase(name + "identity"));
                 s.RemoveAll<DbContextOptions<PlatformDatabase>>(); s.RemoveAll<IDbContextOptionsConfiguration<PlatformDatabase>>(); s.AddDbContext<PlatformDatabase>(o => o.UseInMemoryDatabase(name + "platform"));
                 s.RemoveAll<DbContextOptions<NbJewel.Api.Knowledge.KnowledgeDatabase>>(); s.RemoveAll<IDbContextOptionsConfiguration<NbJewel.Api.Knowledge.KnowledgeDatabase>>(); s.AddDbContext<NbJewel.Api.Knowledge.KnowledgeDatabase>(o => o.UseInMemoryDatabase(name + "knowledge"));

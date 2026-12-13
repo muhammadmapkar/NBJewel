@@ -91,7 +91,7 @@ public sealed class PublicDemoRuntimeTests
             ["CORS_ORIGINS"] = "https://nb-jewel.vercel.app", ["NBJEWEL_SQL_CONNECTION"] = "synthetic-never-opened",
             ["NBJEWEL_IDENTITY_CONNECTION"] = "synthetic-never-opened", ["AI_PLATFORM_CONNECTION"] = "synthetic-never-opened",
             ["AI_DATA_PROTECTION_SECRET"] = Convert.ToBase64String(new byte[32]),
-            ["ITEM_ASSET_STORAGE_PATH"] = Path.GetTempPath(), ["BUSINESS_STORAGE_PATH"] = Path.GetTempPath(), ["JEWELRY_STORAGE_PATH"] = Path.GetTempPath()
+            ["ITEM_ASSET_STORAGE_PATH"] = Path.GetTempPath(), ["BUSINESS_STORAGE_PATH"] = Path.GetTempPath()
         });
         PublicDemoSetup.Validate(builder.Configuration, builder.Environment);
         builder.Configuration[key] = value;
@@ -113,7 +113,7 @@ public sealed class PublicDemoRuntimeTests
             {
                 ["PublicDemo:Enabled"] = publicDemo.ToString(), ["Repository:Provider"] = "Sample",
                 ["ITEM_ASSET_STORAGE_PATH"] = missingStorage ? MissingPath : root,
-                ["BUSINESS_STORAGE_PATH"] = root, ["JEWELRY_STORAGE_PATH"] = root,
+                ["BUSINESS_STORAGE_PATH"] = root,
                 ["GEMINI_API_KEY"] = "", ["GEMINI_ERP_API_KEY"] = "", ["METAL_RATES_API_KEY"] = "", ["SMTP_HOST"] = ""
             }));
             builder.ConfigureTestServices(services =>

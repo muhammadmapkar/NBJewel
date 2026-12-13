@@ -13,7 +13,7 @@ public sealed record BusinessAccess(string Slug, string Name, string Role);
 
 public sealed class BusinessMemberships(IdentityDatabase database, IConfiguration configuration, BusinessRegistry registry)
 {
-    public static readonly string[] OwnerPermissions = ["items.read", "items.write", "prices.read", "stock.read", "stock.write", "status.read", "status.write", "reference.read", "chat.read", "jewelry.manage", "knowledge.manage", "portal.manage", "portal.publish"];
+    public static readonly string[] OwnerPermissions = ["items.read", "items.write", "prices.read", "stock.read", "stock.write", "status.read", "status.write", "reference.read", "chat.read", "knowledge.manage", "portal.manage", "portal.publish"];
     private bool Sql => string.Equals(configuration["Repository:Provider"], "Sql", StringComparison.OrdinalIgnoreCase);
     public async Task<BusinessAccess?> ResolveAsync(AccountAccess access, CancellationToken ct)
     {

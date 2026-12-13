@@ -21,6 +21,5 @@ ENV CUTOUT_PYTHON_PATH=/usr/bin/python3
 # A persistent volume must be mounted here by the operator; an image layer is not durable storage.
 ENV BUSINESS_STORAGE_PATH=/var/data/businesses
 ENV ITEM_ASSET_STORAGE_PATH=/var/data/item-assets
-ENV JEWELRY_STORAGE_PATH=/var/data/legacy-jewelry
 EXPOSE 10000
 ENTRYPOINT ["dotnet", "NbJewel.Api.dll"]

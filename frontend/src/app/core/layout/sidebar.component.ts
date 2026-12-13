@@ -53,7 +53,6 @@ export class SidebarComponent {
   // Menu entries that need a permission are hidden from staff who lack it. The API enforces the same rules.
   private visible(item: MenuItem): boolean {
     const me = this.auth.identity();
-    if (item.route === '/owner/jewelry') return me?.business?.slug === 'nb-jewel-demo' && !!me.allStores && me.permissions.includes('jewelry.manage');
     if (item.route === '/web-portal' || item.route === '/shop-qr') return !!me?.business && !!me.permissions.includes('portal.manage');
     if (item.route === '/reservations') return !!me && ['items.read', 'stock.read'].every(p => me.permissions.includes(p));
     if (item.route === '/rates') return !!me?.allStores && ['reference.read', 'prices.read', 'items.write'].every(p => me.permissions.includes(p));

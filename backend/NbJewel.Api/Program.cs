@@ -1,7 +1,7 @@
 // Role: Composes the API, registers the sample or SQL repository, configures Swagger,
 // enables CORS for the origins in CORS_ORIGINS (defaults http://localhost:4200 and http://localhost:4300), sets up the
-// chatbot (tools, guards, Gemini client) that runs inside this API, registers the separate
-// try-on jewelry feature (images served from JEWELRY_STORAGE_PATH), and adds one global error handler.
+// chatbot (tools, guards, Gemini client) that runs inside this API,
+// and adds one global error handler.
 
 using System.Threading.RateLimiting;
 using NbJewel.Api.Businesses;
@@ -167,16 +167,6 @@ builder.Services.AddScoped<CoreReadiness>();
 if (PublicDemoSetup.Enabled(builder.Configuration))
     builder.Services.Configure<Microsoft.AspNetCore.Identity.SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
 
-// Try-on jewelry: metadata JSON and images on disk under JEWELRY_STORAGE_PATH (default App_Data/jewelry
-// inside the API folder). Swap FileJewelryRepository for a SQL or blob version later.
-var jewelryStorage = builder.Configuration["JEWELRY_STORAGE_PATH"];
-jewelryStorage = Path.GetFullPath(string.IsNullOrWhiteSpace(jewelryStorage)
-    ? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "jewelry")
-    : jewelryStorage);
-var jewelryOptions = new JewelryStorageOptions(jewelryStorage);
-builder.Services.AddSingleton(jewelryOptions);
-builder.Services.AddSingleton<IJewelryRepository, FileJewelryRepository>();
-// Owner jewelry calls: at most 30 per minute per client address (assumed limit).
 // Behind a hosting proxy all clients may share one address; that is fine for a one-owner demo.
 builder.Services.AddRateLimiter(options =>
 {
@@ -209,9 +199,6 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
-    options.AddPolicy(OwnerPin.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
 var app = builder.Build();
@@ -257,19 +244,6 @@ app.UseAuthentication();
 app.Use(BusinessBoundary.InvokeAsync);
 app.UseAuthorization();
 app.UseRateLimiter();
-// Resolve published metadata on every image request, including requests for known inactive files.
-app.MapGet("/jewelry-images/{file}", async (string file, IJewelryRepository repository, JewelryStorageOptions storage, HttpContext context, CancellationToken cancellationToken) =>
-{
-    if (Path.GetFileName(file) != file) return Results.NotFound();
-    var published = await repository.ListAsync(activeOnly: true, cancellationToken);
-    if (!published.Any(x => x.File == file && JewelryTypes.IsCustomerVisible(x.Type))) return Results.NotFound();
-    var path = Path.Combine(storage.ImagesFolder, file);
-    if (!File.Exists(path)) return Results.NotFound();
-    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    context.Response.Headers.CacheControl = "no-store";
-    context.Response.Headers["Cross-Origin-Resource-Policy"] = "cross-origin";
-    return Results.File(path, Path.GetExtension(file).Equals(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg");
-});
 app.MapControllers();
 app.MapGet("/health/live", () => Results.Ok(new { status = "alive" }));
 app.MapGet("/health/ready/core", async (CoreReadiness readiness, HttpContext context, CancellationToken ct) =>
