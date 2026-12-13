@@ -16,11 +16,15 @@ import { CatalogService } from '../catalog/catalog.service';
 import { LandmarkTracker, createTracker } from '../tryon/landmark-tracker';
 import { StoreService } from '../catalog/store.service';
 import { JewelryRenderer, PieceImages } from '../tryon/jewelry-renderer';
-import { LandmarkSmoother } from '../tryon/overlay-math';
+import { DEFAULT_TUNE, LandmarkSmoother, Tune } from '../tryon/overlay-math';
 import { Point3, toPixels3 } from '../tryon/pose';
+import { EARRING_KEYS, NECKLACE_KEYS, TUNE_RANGES, clearTune, loadTune, saveTune } from '../tryon/tuning';
 
 type Phase = 'loading' | 'running' | 'missing' | 'insecure' | 'denied' | 'nocamera' | 'busy' | 'modelerror' | 'error';
 type Facing = 'user' | 'environment';
+
+// Panel groups for the temporary "?tune=1" sliders.
+const TUNE_GROUPS = [{ title: 'Necklaces', keys: NECKLACE_KEYS }, { title: 'Earrings', keys: EARRING_KEYS }];
 
 // Without a face for this long, the jewelry is hidden (so it never floats where the face was),
 // and a little later the hint shows. Time based, so slow cameras behave the same.
@@ -39,6 +43,28 @@ const HINT_AFTER_MS = 700;
         <div class="title"><span class="serif">{{ product()?.name ?? 'Try-On' }}</span></div>
         <button type="button" class="round" (click)="flip()" [disabled]="phase() !== 'running'" aria-label="Switch camera">⟲</button>
       </header>
+
+      @if (tuneOn()) {
+        <aside class="tune" aria-label="Try-on tuning">
+          <button type="button" class="tune-head" (click)="tuneOpen.set(!tuneOpen())" [attr.aria-expanded]="tuneOpen()">Tuning {{ tuneOpen() ? '▾' : '▸' }}</button>
+          @if (tuneOpen()) {
+            @for (g of tuneGroups; track g.title) {
+              <h3>{{ g.title }}</h3>
+              @for (k of g.keys; track k) {
+                <label class="tune-row">
+                  <span>{{ ranges[k].label }} <b>{{ tune()[k] }}</b></span>
+                  <input type="range" [min]="ranges[k].min" [max]="ranges[k].max" [step]="ranges[k].step" [value]="tune()[k]" (input)="setTune(k, $event)" />
+                </label>
+              }
+            }
+            <div class="tune-buttons">
+              <button type="button" (click)="saveTuning()">Save</button>
+              <button type="button" (click)="resetTuning()">Reset</button>
+            </div>
+            @if (tuneJson(); as json) { <textarea readonly rows="6" [value]="json" (focus)="$any($event.target).select()"></textarea> }
+          }
+        </aside>
+      }
 
       @switch (phase()) {
         @case ('loading') { <div class="panel"><div class="spinner" aria-hidden="true"></div><p>Opening the camera. Allow it when your phone asks.</p></div> }
@@ -108,6 +134,15 @@ const HINT_AFTER_MS = 700;
     .panel p { margin: 0; line-height: 1.5; }
     .spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--gold-soft); border-top-color: var(--maroon); animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .tune { position: absolute; top: calc(64px + env(safe-area-inset-top)); right: 8px; z-index: 4; width: min(230px, 62vw); max-height: 55dvh; overflow-y: auto; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,0.55); font-size: 12px; backdrop-filter: blur(4px); }
+    .tune h3 { margin: 8px 0 2px; font-size: 12px; color: var(--gold); }
+    .tune-head { width: 100%; padding: 4px 0; border: 0; background: none; color: #fff; font-weight: 600; font-size: 13px; text-align: left; }
+    .tune-row { display: block; margin-top: 4px; }
+    .tune-row span { display: flex; justify-content: space-between; gap: 6px; }
+    .tune-row input { width: 100%; margin: 2px 0 0; }
+    .tune-buttons { display: flex; gap: 8px; margin-top: 8px; }
+    .tune-buttons button { flex: 1; min-height: 34px; border: 0; border-radius: 8px; background: var(--ivory); color: var(--maroon); font-weight: 600; }
+    .tune textarea { width: 100%; margin-top: 8px; font: 11px monospace; }
     .hint { position: absolute; top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 2; max-width: 90%; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,0.6); font-size: 13px; font-weight: 500; text-align: center; }
     .dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 26px 0 calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,0.65) 35%); }
     .parts { display: flex; justify-content: center; gap: 8px; padding: 0 12px 12px; flex-wrap: wrap; }
@@ -150,6 +185,13 @@ export class TryonPage implements OnDestroy {
   readonly facing = signal<Facing>('user');
   readonly photoUrl = signal<string | null>(null);
   readonly canShare = signal(false);
+  // Temporary tuning: saved values always apply, the panel only shows with "?tune=1".
+  readonly tune = signal<Tune>(loadTune());
+  readonly tuneOn = signal(false);
+  readonly tuneOpen = signal(true);
+  readonly tuneJson = signal('');
+  readonly tuneGroups = TUNE_GROUPS;
+  readonly ranges = TUNE_RANGES;
   photoName = 'nbjewel-tryon.jpg';
 
   private stream: MediaStream | null = null;
@@ -176,6 +218,7 @@ export class TryonPage implements OnDestroy {
     combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(takeUntilDestroyed()).subscribe(([params, query]) => {
       this.productId.set(params.get('id') ?? '');
       this.partsQuery.set(query.get('parts'));
+      this.tuneOn.set(query.get('tune') === '1');
     });
     // Runs when the catalog arrives, the design changes, or the chosen pieces change.
     effect(() => {
@@ -207,6 +250,31 @@ export class TryonPage implements OnDestroy {
   switchTo(product: Product): void {
     if (product.id === this.productId()) return;
     void this.router.navigate(this.catalog.link('try', product.id), { queryParams: this.catalog.linkParams(), replaceUrl: true });
+  }
+
+  setTune(key: keyof Tune, event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (Number.isFinite(value)) this.tune.update(t => ({ ...t, [key]: Number(value.toFixed(4)) }));
+    this.tuneJson.set('');
+  }
+
+  // Keeps the values for every design in this browser, downloads them, and shows them to copy.
+  saveTuning(): void {
+    const json = JSON.stringify(this.tune(), null, 2);
+    saveTune(this.tune());
+    this.tuneJson.set(json);
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'tryon-tuning.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  resetTuning(): void {
+    clearTune();
+    this.tune.set({ ...DEFAULT_TUNE });
+    this.tuneJson.set('');
   }
 
   restart(): void { void this.startCamera(); }
@@ -329,7 +397,7 @@ export class TryonPage implements OnDestroy {
       const searching = now - this.lastSeenAt > HINT_AFTER_MS;
       if (searching !== this.searching()) this.zone.run(() => this.searching.set(searching));
       const product = this.product();
-      if (this.landmarks && product) this.renderer.render(context, this.landmarks, product, this.parts(), this.images, dt);
+      if (this.landmarks && product) this.renderer.render(context, this.landmarks, product, this.parts(), this.images, dt, this.tune());
     }
     this.frame = requestAnimationFrame(() => this.loop(run));
   }

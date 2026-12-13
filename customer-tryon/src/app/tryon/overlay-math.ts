@@ -5,7 +5,7 @@
 //
 // Face Landmarker indices (478 points), checked on a test photo:
 //   234 and 454: face edge at eye level (face width, ear visibility).
-//   132 and 361: face edge at earlobe height (earring hook).
+//   132 and 361: face edge low on the jaw, near the corner of the mouth (not the lobe itself).
 //   152 chin, 10 top of the forehead, 1 nose tip.
 
 export interface Point { x: number; y: number }
@@ -34,17 +34,50 @@ export const FACE = { rightEdge: 234, leftEdge: 454, rightLobe: 132, leftLobe: 3
 // Assumed real world sizes, in multiples of face width (about 14 cm on an adult).
 export const TUNING = {
   earringHeight: 0.42, // a bridal drop earring is about 6 cm long
-  earringOutward: 0.05,
+  // The lobe is about level with the bottom of the nose. On the face mesh the edge point at eye
+  // level (234) is about half way down the face and the jaw point (132) about three quarters, so
+  // the lobe is a bit under half way between them. It sits just outside the cheek line, so the
+  // hook is pushed out by a small share of the face width.
+  earringAlong: 0.45,
+  earringOutward: 0.03,
   earHideShare: 0.25,
   earShowShare: 0.35,
   necklaceWidth: 1.4,
   necklaceDrop: 0.185, // top of the necklace below the chin, in face heights (when no neckline is known)
   neckBase: 0.38, // base of the neck below the chin, in face heights (measured on a test photo)
   necklaceRollFollow: 0.5,
+  necklaceCut: 10, // extra cut off the top of every necklace image, in % (removes the cord tied behind the neck)
+  necklaceFade: 6, // soft fade over the top of the drawn necklace, in %
   tikkaHeight: 0.42,
   tikkaRaise: 0.04, // tikka chain starts this far above landmark 10 (at the hairline), in face heights
   faceWidthMeters: 0.14
 } as const;
+
+// What the tuning panel can change, merged over TUNING for every necklace and earring.
+// Per piece `fit` values still apply on top.
+export interface Tune {
+  necklaceDrop: number; // added to the default drop, in face heights
+  necklaceWidth: number; // multiple of face width (a piece's own fit.width scales with it)
+  necklaceCut: number; // % of the image cut off the top, on top of the per piece trim
+  necklaceFade: number; // % of the drawn image faded at the top
+  necklaceRoll: number; // 0 to 1, how much the necklace follows the head tilt
+  earringAlong: number; // 0 (face edge at eye level) to 1 (jaw point)
+  earringOutward: number; // push away from the face, in face widths
+  earringDrop: number; // vertical nudge, in face heights
+  earringSize: number; // multiplier on the earring size
+}
+
+export const DEFAULT_TUNE: Tune = {
+  necklaceDrop: 0,
+  necklaceWidth: TUNING.necklaceWidth,
+  necklaceCut: TUNING.necklaceCut,
+  necklaceFade: TUNING.necklaceFade,
+  necklaceRoll: TUNING.necklaceRollFollow,
+  earringAlong: TUNING.earringAlong,
+  earringOutward: TUNING.earringOutward,
+  earringDrop: 0,
+  earringSize: 1
+};
 
 export function distance(a: Point, b: Point): number { return Math.hypot(b.x - a.x, b.y - a.y); }
 export function clamp(value: number, min: number, max: number): number { return Math.min(max, Math.max(min, value)); }
@@ -88,20 +121,23 @@ export function earVisibility(nose: Point, rightEdge: Point, leftEdge: Point): {
 
 // Earrings for the ear on the left and on the right of the screen (after any mirroring), so the
 // photo's left earring is always drawn on the left. imageAspect = image height / width.
-export function earringPlacements(face: readonly Point[], aspectLeft: number, aspectRight: number, fit: Fit = {}): { left: Placement; right: Placement } {
+export function earringPlacements(face: readonly Point[], aspectLeft: number, aspectRight: number, fit: Fit = {}, tune: Tune = DEFAULT_TUNE): { left: Placement; right: Placement } {
   const frame = faceFrame(face);
   const rightEdge = face[FACE.rightEdge];
   const leftEdge = face[FACE.leftEdge];
   const visible = earVisibility(face[FACE.nose], rightEdge, leftEdge);
-  const height = frame.faceWidth * TUNING.earringHeight * (fit.size ?? 1);
+  const height = frame.faceWidth * TUNING.earringHeight * (fit.size ?? 1) * tune.earringSize;
   const ux = frame.faceWidth === 0 ? 0 : (rightEdge.x - leftEdge.x) / frame.faceWidth;
   const uy = frame.faceWidth === 0 ? 0 : (rightEdge.y - leftEdge.y) / frame.faceWidth;
-  const push = frame.faceWidth * TUNING.earringOutward;
-  const ear234 = { at: face[FACE.rightLobe], sign: 1, opacity: visible.right };
-  const ear454 = { at: face[FACE.leftLobe], sign: -1, opacity: visible.left };
+  const push = frame.faceWidth * tune.earringOutward;
+  const nudge = frame.faceHeight * tune.earringDrop;
+  // The lobe: part of the way along the face edge from the eye level point to the jaw point.
+  const lobe = (edge: Point, jaw: Point): Point => ({ x: edge.x + (jaw.x - edge.x) * tune.earringAlong, y: edge.y + (jaw.y - edge.y) * tune.earringAlong });
+  const ear234 = { at: lobe(rightEdge, face[FACE.rightLobe]), sign: 1, opacity: visible.right };
+  const ear454 = { at: lobe(leftEdge, face[FACE.leftLobe]), sign: -1, opacity: visible.left };
   const make = (ear: typeof ear234, aspect: number): Placement => ({
-    x: ear.at.x + ux * push * ear.sign,
-    y: ear.at.y + uy * push * ear.sign,
+    x: ear.at.x + ux * push * ear.sign + frame.down.x * nudge,
+    y: ear.at.y + uy * push * ear.sign + frame.down.y * nudge,
     width: height / aspect,
     height,
     rotation: 0, // the swing (physics) sets the angle; gravity pulls straight down
@@ -118,18 +154,18 @@ export function earringPlacements(face: readonly Point[], aspectLeft: number, as
 // neckline: where the necklace's inner front edge is, as a share of the image height (from the
 // catalog build). When known, that edge rests at the base of the neck; otherwise the image top
 // hangs a fixed drop below the chin.
-export function necklacePlacement(face: readonly Point[], aspect: number, fit: Fit = {}, neckline?: number): Placement {
+export function necklacePlacement(face: readonly Point[], aspect: number, fit: Fit = {}, neckline?: number, tune: Tune = DEFAULT_TUNE): Placement {
   const frame = faceFrame(face);
   const chin = face[FACE.chin];
   const base = neckline === undefined ? TUNING.necklaceDrop : TUNING.neckBase;
-  const drop = frame.faceHeight * (base + (fit.drop ?? 0));
-  const width = frame.faceWidth * (fit.width ?? TUNING.necklaceWidth);
+  const drop = frame.faceHeight * (base + (fit.drop ?? 0) + tune.necklaceDrop);
+  const width = frame.faceWidth * (fit.width ?? TUNING.necklaceWidth) * (tune.necklaceWidth / TUNING.necklaceWidth);
   return {
     x: chin.x + frame.down.x * drop,
     y: chin.y + frame.down.y * drop,
     width,
     height: width * aspect,
-    rotation: frame.roll * TUNING.necklaceRollFollow,
+    rotation: frame.roll * tune.necklaceRoll,
     opacity: 1,
     anchorX: 0.5,
     anchorY: neckline ?? 0

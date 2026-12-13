@@ -2,7 +2,7 @@
 // correct screen side, ear hiding, necklace and tikka position, and the landmark smoother.
 
 import { describe, expect, it } from 'vitest';
-import { FACE, LandmarkSmoother, Point, TUNING, earVisibility, earringPlacements, faceFrame, necklacePlacement, tikkaPlacement, toPixels } from './overlay-math';
+import { DEFAULT_TUNE, FACE, LandmarkSmoother, Point, TUNING, earVisibility, earringPlacements, faceFrame, necklacePlacement, tikkaPlacement, toPixels } from './overlay-math';
 
 function landmarks(points: Record<number, Point>): Point[] {
   return Array.from({ length: 478 }, (_, i) => points[i] ?? { x: 0, y: 0 });
@@ -34,14 +34,18 @@ describe('faceFrame', () => {
 });
 
 describe('earrings', () => {
-  it('hang from the lobes, pushed outward, sized by real length', () => {
+  it('hang from the lobe, between the eye level edge point and the jaw point, pushed outward, sized by real length', () => {
     const { left, right } = earringPlacements(face(), 2, 3);
     const h = 200 * TUNING.earringHeight;
     expect(left.height).toBeCloseTo(h);
     expect(left.width).toBeCloseTo(h / 2);
     expect(right.width).toBeCloseTo(h / 3);
-    expect(left.x).toBeCloseTo(105 - 200 * TUNING.earringOutward);
-    expect(right.x).toBeCloseTo(295 + 200 * TUNING.earringOutward);
+    // edge (100, 200) to jaw (105, 250): a share of the way down the edge, then pushed out
+    expect(left.x).toBeCloseTo(100 + 5 * TUNING.earringAlong - 200 * TUNING.earringOutward);
+    expect(left.y).toBeCloseTo(200 + 50 * TUNING.earringAlong);
+    expect(left.y).toBeGreaterThan(200);
+    expect(left.y).toBeLessThan(250);
+    expect(right.x).toBeCloseTo(300 - 5 * TUNING.earringAlong + 200 * TUNING.earringOutward);
     expect([left.anchorX, left.anchorY]).toEqual([0.5, 0]);
   });
 
@@ -53,6 +57,15 @@ describe('earrings', () => {
 
   it('fit.size scales them', () => {
     expect(earringPlacements(face(), 2, 2, { size: 1.5 }).left.height).toBeCloseTo(200 * TUNING.earringHeight * 1.5);
+  });
+
+  it('the tuning object moves the lobe, push, nudge and size', () => {
+    const t = { ...DEFAULT_TUNE, earringAlong: 1, earringOutward: 0.1, earringDrop: 0.05, earringSize: 2 };
+    const { left, right } = earringPlacements(face(), 2, 2, { size: 1.5 }, t);
+    expect(left.x).toBeCloseTo(105 - 20);
+    expect(left.y).toBeCloseTo(250 + 240 * 0.05);
+    expect(right.x).toBeCloseTo(295 + 20);
+    expect(left.height).toBeCloseTo(200 * TUNING.earringHeight * 1.5 * 2);
   });
 
   it('the ear on the side turning away fades out', () => {
@@ -79,6 +92,15 @@ describe('necklace', () => {
     const p = necklacePlacement(face(), 1, {}, 0.4);
     expect(p.y).toBeCloseTo(320 + 240 * TUNING.neckBase);
     expect(p.anchorY).toBe(0.4);
+  });
+
+  it('the tuning object moves, widens and rolls every necklace, on top of the fit', () => {
+    const t = { ...DEFAULT_TUNE, necklaceDrop: 0.1, necklaceWidth: 2.1 };
+    const p = necklacePlacement(face(), 1, { width: 1.4, drop: 0.05 }, undefined, t);
+    expect(p.y).toBeCloseTo(320 + 240 * (TUNING.necklaceDrop + 0.05 + 0.1));
+    expect(p.width).toBeCloseTo(200 * 1.4 * (2.1 / TUNING.necklaceWidth));
+    const tilted = face(); tilted[FACE.leftEdge] = { x: 300, y: 240 };
+    expect(necklacePlacement(tilted, 1, {}, undefined, { ...DEFAULT_TUNE, necklaceRoll: 0 }).rotation).toBe(0);
   });
 
   it('uses the default width without a fit', () => {

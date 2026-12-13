@@ -3,8 +3,8 @@
 
 ## Lock
 - Agent: none.
-- Since: 2026-12-13T15:22:36+04:00
-- Status: released by claude in the Joyalukkas-only checkpoint.
+- Since: 2026-12-13T16:00:00+04:00
+- Status: released by claude in the try-on tuning and landing page checkpoint.
 
 ## Branch and last commit
 - Joyalukkas-only predecessor: 3f2a2c6; commits b744a4b (data and tests) and e333725 (Try-On Jewelry removal) are pushed. The scripts/docs checkpoint containing this handoff releases the Lock.
@@ -78,6 +78,7 @@ Origin reconciliation, forensic audit and reproduced assistant visibility repair
 
 
 ## Done
+- Try-on tuning and landing page (2026-12-13): `?tune=1` on the try-on page shows temporary sliders (necklace height, width, extra top cut, top fade, tilt; earring lobe position, outward push, nudge, size). Save keeps them in localStorage `nbjewel.tryon.tuning.v1` for every piece and downloads `tryon-tuning.json`; the next step is to bake Muhammad's saved values into `DEFAULT_TUNE`/`TUNING` and remove the panel. New defaults: earrings anchor 45% down the face edge from 234/454 to 132/361 with 0.03 outward push; necklaces lose an extra 10% off the top with a 6% fade. Home page redesigned with the ui-ux-pro-max skill (Sonnet subagents did the work, Claude reviewed).
 - Joyalukkas is the only shop (2026-12-13): Muhammad chose full removal and approved deleting files. Joyalukkas data now sits in `sample-data/*.json` and `BusinessRegistry.DemoSlug` is `nb-jewel-gold`, so it is the built-in company (main SQL database `NBJewelDemo`, logins, `sample.staff`). The old `nb-jewel-demo` shop, its data, the Dubai/Chennai/Bangalore folders, the ERP Try-On Jewelry page (`/api/jewelry`, `/jewelry-images`, `jewelry.manage`, `JEWELRY_STORAGE_PATH`) and `scripts/import-erp-demo.py` with its manifest are gone. Website defaults and old links go to `/shops/nb-jewel-gold`. Tests now use Joyalukkas data and build Draft, bangle-size and platinum cases themselves. `run-sample-api.py` stores files in `App_Data/local-sample-joyalukkas` because the old `local-sample-demo` folder holds the old shop's published photos by item id.
 - Demo line removed (2026-12-13): the gold company's portal introduction is empty and the home page hides an empty introduction, so the hero shows only the heading and buttons. No "(demo)" or demo wording is left on the website; Muhammad tells the audience himself. Still no logo.
 - Names without "(demo)" (2026-12-13): Muhammad will tell the audience it is a demo, so the company is "Joyalukkas" on localhost and "Golden Crest Jewellers" on the public run. The hero introduction still says it is a demo shop built with NB Jewel; no logo. Docs updated to match.
@@ -306,6 +307,7 @@ Historical phase-2 checklist:
 - Pre-existing owner changes preserved, excluded from staging: PROGRESS.md, docs/run-guide.md, customer-tryon/package-lock.json; untracked browser security plan, old proof image, pasted jewelry image.
 
 ## Test commands and last results
+- Try-on tuning and landing page (2026-12-13): storefront vitest 124, ng build pass (sandbox off); ERP 60. Not seen on a real camera or face.
 - Joyalukkas only (2026-12-13): backend 502 passed, 7 SQL skipped; storefront 119; ERP 60 and ng build pass; scripts 21; hosting 6. Browser: Muhammad's running storefront sends `localhost:4300` to `/shops/nb-jewel-gold`. A full live check was not possible: sample mode always binds 5155 and Muhammad's API (started before the change) holds it.
 - Demo line removed (2026-12-13): storefront npm test 120, ng build pass; fresh `--demo-shops` API served name Joyalukkas and empty introduction, browser showed no demo wording. Claude's preview servers were stopped afterwards.
 - Names without "(demo)" (2026-12-13): dotnet test filtered to SampleIdentityRuntime and Business, 48 pass. Running demo shows the new name only after a restart.
@@ -379,6 +381,7 @@ Historical phase-2 checklist:
 - Task 1 baseline: `dotnet test backend/NbJewel.Api.Tests` with all SQL/connection environment variables removed and `Repository__Provider=Sample`: 309 passed, 6 skipped, 0 failed. Initial sandbox run aborted at VSTest socket binding; same command outside sandbox passed. No SQL executed. Logs: `/tmp/nbjewel-task1-baseline.log`.
 
 ## Manual checks for Muhammad
+- Try-on tuning: open any necklace try-on with `?tune=1`, set the sliders on a real face, press Save, and send `tryon-tuning.json` (or the shown JSON) to Claude to make it the default. Check earrings sit on the lobes. Landing page: check the new home page on phone and desktop.
 - Joyalukkas only: restart the API tab (`python3 scripts/run-sample-api.py --demo-shops`), then check `localhost:4300` shows Joyalukkas with 18 INR pieces, `/shops/nb-jewel-demo` shows no shop, the ERP has 39 items and no Try-On Jewelry menu, and `sample.staff` sees Joyalukkas. The old `backend/NbJewel.Api/App_Data/local-sample-demo` folder is unused now and can be deleted by hand. SQL and Vercel runs not checked by Claude.
 - Full testing guide: work through `docs/FULL_TEST_GUIDE.md` and fill in the results table. Steps not run by Claude: camera, phone, WhatsApp, lockout, SQL, Vercel, ERP assistant.
 - Rates ticker: get a free GoldAPI.io key and run with `METAL_RATES_API_KEY=...` to see real market quotes scroll; check the speed (40 s per loop) looks right.
@@ -407,6 +410,7 @@ Historical phase-2 checklist:
 - Real browser CORS and cookies.
 
 ## Agent log (newest first)
+- 2026-12-13 claude: try-on tuning panel, earring lobe and necklace cord fixes, landing page refresh; Lock released in this checkpoint.
 - 2026-12-13 claude: made Joyalukkas the only shop in three commits; Lock released in this checkpoint.
 - 2026-12-13 claude: removed the demo introduction line; Lock released in this checkpoint.
 - 2026-12-13 claude: removed "(demo)" from the gold company names; Lock released in this checkpoint.

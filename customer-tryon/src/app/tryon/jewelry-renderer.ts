@@ -10,7 +10,7 @@
 // Uses the pure helpers in overlay-math.ts, physics.ts and pose.ts.
 
 import { PieceKind, Product } from '../catalog/catalog.models';
-import { Placement, Point, earringPlacements, faceFrame, necklacePlacement, tikkaPlacement } from './overlay-math';
+import { DEFAULT_TUNE, Placement, Point, Tune, earringPlacements, faceFrame, necklacePlacement, tikkaPlacement } from './overlay-math';
 import { detectCameraTrimPercent } from './necklace-crop';
 import { EARRING, NECKLACE, Swing, TIKKA } from './physics';
 import { Light, Point3, blendLight, depthMeters, facePolygon, headPose, lightFromPixels, turnScale } from './pose';
@@ -19,7 +19,7 @@ export interface PieceImages { necklace?: HTMLImageElement; earringLeft?: HTMLIm
 
 type Key = 'necklace' | 'earringLeft' | 'earringRight' | 'tikka';
 
-interface Draw { image: HTMLImageElement; place: Placement; scaleX: number; scaleY: number; cropTop?: number; tuck?: boolean; behindFace?: boolean }
+interface Draw { image: HTMLImageElement; place: Placement; scaleX: number; scaleY: number; cropTop?: number; fade?: number; behindFace?: boolean }
 
 const LIGHT_EVERY = 6; // measure the room light every few frames
 
@@ -37,7 +37,7 @@ export class JewelryRenderer {
     this.frames = 0;
   }
 
-  render(context: CanvasRenderingContext2D, face: Point3[], product: Product, parts: PieceKind[], images: PieceImages, dt: number): void {
+  render(context: CanvasRenderingContext2D, face: Point3[], product: Product, parts: PieceKind[], images: PieceImages, dt: number, tune: Tune = DEFAULT_TUNE): void {
     const frame = faceFrame(face);
     const pose = headPose(face);
     const ppm = frame.pixelsPerMeter;
@@ -55,10 +55,14 @@ export class JewelryRenderer {
     const p = product.parts;
     if (parts.includes('necklace') && p.necklace && images.necklace) {
       const trim = p.necklace.cameraTrimPercent ?? (p.necklace.neckline === undefined ? this.frontCrop(images.necklace) : 0);
-      const cropTop = trim / 100;
-      const place = necklacePlacement(face, p.necklace.aspect * (1 - cropTop), p.necklace.fit, p.necklace.neckline);
+      // The global extra cut is a share of what is left after the per piece trim. A known neckline
+      // is moved up by the same cut so the neck edge still rests at the base of the neck.
+      const cut = tune.necklaceCut / 100;
+      const cropTop = trim / 100 + (1 - trim / 100) * cut;
+      const neckline = p.necklace.neckline === undefined ? undefined : Math.max(0, (p.necklace.neckline - cut) / (1 - cut));
+      const place = necklacePlacement(face, p.necklace.aspect * (1 - cropTop), p.necklace.fit, neckline, tune);
       const s = swing('necklace', place, face[152].z);
-      draws.push({ image: images.necklace, place: { ...place, rotation: place.rotation + s.side }, scaleX: turnScale(pose.yaw * 0.5, 0.6), scaleY: Math.cos(s.tilt), cropTop, tuck: true });
+      draws.push({ image: images.necklace, place: { ...place, rotation: place.rotation + s.side }, scaleX: turnScale(pose.yaw * 0.5, 0.6), scaleY: Math.cos(s.tilt), cropTop, fade: tune.necklaceFade / 100 });
     }
     if (parts.includes('tikka') && p.tikka && images.tikka) {
       const place = tikkaPlacement(face, p.tikka.aspect, p.tikka.fit);
@@ -66,7 +70,7 @@ export class JewelryRenderer {
       draws.push({ image: images.tikka, place: { ...place, rotation: s.side }, scaleX: turnScale(pose.yaw), scaleY: Math.cos(s.tilt) * turnScale(pose.pitch, 0.6) });
     }
     if (parts.includes('earrings') && p.earringLeft && p.earringRight && images.earringLeft && images.earringRight) {
-      const { left, right } = earringPlacements(face, p.earringLeft.aspect, p.earringRight.aspect, p.earringLeft.fit);
+      const { left, right } = earringPlacements(face, p.earringLeft.aspect, p.earringRight.aspect, p.earringLeft.fit, tune);
       const leftZ = face[132].x <= face[361].x ? face[132].z : face[361].z;
       const rightZ = face[132].x <= face[361].x ? face[361].z : face[132].z;
       const sl = swing('earringLeft', left, leftZ);
@@ -120,14 +124,14 @@ export class JewelryRenderer {
     const { naturalWidth, naturalHeight } = d.image;
     const sourceTop = (d.cropTop ?? 0) * naturalHeight;
     c.drawImage(d.image, 0, sourceTop, naturalWidth, naturalHeight - sourceTop, 0, 0, w, h);
-    if (d.tuck) {
-      // The chain ends at the top go behind the neck: fade the top band away.
+    if (d.fade) {
+      // Soft top edge, so the cut where the cord ends is not a hard line.
       c.globalCompositeOperation = 'destination-out';
-      const g = c.createLinearGradient(0, 0, 0, h * 0.16);
+      const g = c.createLinearGradient(0, 0, 0, h * d.fade);
       g.addColorStop(0, 'rgba(0,0,0,1)');
       g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g;
-      c.fillRect(0, 0, w, h * 0.16);
+      c.fillRect(0, 0, w, h * d.fade);
     }
     c.globalCompositeOperation = 'source-atop';
     const { brightness, tint } = this.light;
