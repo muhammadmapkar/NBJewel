@@ -44,6 +44,8 @@ public sealed record StorefrontMetadata
     public bool IsSample { get; init; } = true;
     // Seller flag: customers must sign in before trying this piece on. Default is free try-on.
     public bool TryOnRequiresLogin { get; init; }
+    // Seller flag: show Try on for this piece. Missing in older stored JSON means on.
+    public bool TryOnEnabled { get; init; } = true;
 }
 
 public sealed class Category { public int Id { get; set; } public string Name { get; set; } = ""; public int? ParentId { get; set; } }

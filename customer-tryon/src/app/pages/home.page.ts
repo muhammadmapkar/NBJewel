@@ -21,7 +21,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
           @if (catalog.portal()?.introduction) { <p class="lead">{{ catalog.portal()?.introduction }}</p> }
           <div class="cta">
             <a class="btn gold" [routerLink]="catalog.link('shop')" [queryParams]="catalog.linkParams()">Shop the collection</a>
-            @if (catalog.actionEnabled('tryOn')) { @if (featured(); as f) { <a class="btn ghost light" [routerLink]="catalog.link('try', f.id)" [queryParams]="catalog.linkParams()">Try on now</a> } }
+            @if (catalog.actionEnabled('tryOn')) { @if (tryPick(); as f) { <a class="btn ghost light" [routerLink]="catalog.link('try', f.id)" [queryParams]="catalog.linkParams()">Try on now</a> } }
           </div>
           @if (cityList(); as places) { <a class="where" [routerLink]="catalog.link('stores')" [queryParams]="catalog.linkParams()"><ct-icon name="location" /> Stores in {{ places }}</a> }
         </div>
@@ -77,7 +77,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
               <li><b>Allow the camera</b><span>Face the camera with your ears and neck in view.</span></li>
               <li><b>Move and compare</b><span>Pieces turn and swing with you. Switch designs live, then save a photo.</span></li>
             </ol>
-            @if (featured(); as f) { <a class="btn gold" [routerLink]="catalog.link('try', f.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> Try on a design</a> }
+            @if (tryPick(); as f) { <a class="btn gold" [routerLink]="catalog.link('try', f.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> Try on a design</a> }
           </section> }
         }
       }
@@ -204,6 +204,8 @@ export class HomePage {
   readonly bestsellers = computed(() => [...this.catalog.products()].filter(p => !this.catalog.portal()?.featuredItemIds.length || this.catalog.portal()!.featuredItemIds.includes(Number(p.id))).sort((a, b) => a.popularity - b.popularity).slice(0, 6));
   readonly newest = computed(() => [...this.catalog.products()].sort((a, b) => b.addedOn.localeCompare(a.addedOn)).slice(0, 6));
   readonly featured = computed(() => this.bestsellers()[0]);
+  // Home try-on buttons open the most popular piece the seller left try-on on for.
+  readonly tryPick = computed(() => this.bestsellers().find(p => p.tryOnEnabled !== false) ?? this.catalog.tryOnProducts()[0]);
   // One tile per collection, pictured by its most popular design.
   readonly collections = computed(() => {
     const byName = new Map<string, string>();

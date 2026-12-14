@@ -76,11 +76,13 @@ public sealed class StorefrontMetadataTests
         var repository = Repos.Create(provider);
         var payload = Request();
         var created = await repository.CreateAsync(payload.Deserialize<ItemCreateRequest>(Web)!, Ct);
+        Assert.True(Metadata(created)["tryOnEnabled"]!.GetValue<bool>()); // older payloads without the flag keep try-on on
         payload["name"] = "Changed ERP name";
         payload["storefront"]!["description"] = "Revised sample description";
         payload["storefront"]!["occasions"] = new JsonArray("Wedding");
         payload["storefront"]!["badge"] = null;
         payload["storefront"]!["tryOnRequiresLogin"] = true;
+        payload["storefront"]!["tryOnEnabled"] = false;
         await repository.UpdateAsync(created.Id, payload.Deserialize<ItemUpdateRequest>(Web)!, Ct);
         var read = (await repository.GetItemAsync(created.Id, Ct))!;
         Assert.Equal("Changed ERP name", read.Name);
@@ -90,6 +92,7 @@ public sealed class StorefrontMetadataTests
         Assert.Equal("Wedding", Assert.Single(metadata["occasions"]!.AsArray())!.GetValue<string>());
         Assert.Null(metadata["badge"]);
         Assert.True(metadata["tryOnRequiresLogin"]!.GetValue<bool>());
+        Assert.False(metadata["tryOnEnabled"]!.GetValue<bool>());
     }
 
     [Theory]

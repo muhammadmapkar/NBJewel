@@ -43,6 +43,7 @@ export interface Product {
   popularity: number; // 1 is the most popular
   addedOn: string; // ISO date
   tryOnRequiresLogin?: boolean; // Seller flag: sign in before trying this piece on
+  tryOnEnabled?: boolean; // Seller flag: false hides Try on for this piece; missing means on
   parts: { necklace?: PieceImage; earringLeft?: PieceImage; earringRight?: PieceImage; tikka?: PieceImage };
 }
 

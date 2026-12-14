@@ -39,7 +39,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
                 <span class="meta">{{ p.code }} · {{ p.purity }} · {{ p.grossWeight }} g</span>
                 @if (catalog.showPrices()) { <b>{{ catalog.money(catalog.price(p).total) }}</b> }
                 <div class="links">
-                  @if (catalog.actionEnabled('tryOn')) { <a [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()">Try on</a> }
+                  @if (catalog.canTryOn(p)) { <a [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()">Try on</a> }
                   <button type="button" [disabled]="!catalog.actionEnabled('bag')" (click)="moveToWishlist(p)">Move to wishlist</button>
                   <button type="button" [disabled]="!catalog.actionEnabled('bag')" (click)="store.removeFromBag(p.id)">Remove</button>
                 </div>

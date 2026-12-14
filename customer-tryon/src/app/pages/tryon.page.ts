@@ -96,7 +96,7 @@ const HINT_AFTER_MS = 700;
         }
         <div class="controls">
           <div class="strip" aria-label="Other designs">
-            @for (o of catalog.products(); track o.id) {
+            @for (o of catalog.tryOnProducts(); track o.id) {
               <button type="button" class="thumb" [class.on]="o.id === product()?.id" (click)="switchTo(o)" [attr.aria-label]="'Wear ' + o.name">
                 <img [src]="catalog.url(o.card)" alt="" />
               </button>

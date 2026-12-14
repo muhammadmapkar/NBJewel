@@ -16,6 +16,7 @@ test('gateway sends API and ERP requests to their own upstream without losing th
   assert.notEqual(resolve('/jewelry-images/sample.png'), 'https://api.example.test/jewelry-images/sample.png'); // the old Try-On Jewelry images are gone
   assert.equal(config.routes.find(r => r.src === '^/erp$')?.headers?.Location, '/erp/sign-in');
   assert.equal(config.routes.find(r => r.src === '^/api/(.*)$')?.headers?.['Cache-Control'], 'no-store');
+  assert.deepEqual(config.routes.find(r => r.src === '^/api/(.*)$')?.transforms, [{ type: 'request.headers', op: 'set', target: { key: 'ngrok-skip-browser-warning' }, args: '1' }]);
   assert.equal(config.routes.findIndex(r => r.handle === 'filesystem') > config.routes.findIndex(r => r.src === '^/erp/(.*)$'), true);
   assert.equal(config.routes.at(-1).dest, '/index.html');
 });

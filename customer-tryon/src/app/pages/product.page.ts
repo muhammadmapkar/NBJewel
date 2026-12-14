@@ -49,7 +49,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
               @if (catalog.isRateStale(price().effectiveDate)) { <p class="rate stale" role="status">Indicative price: this rate is not from today and may differ at the counter.</p> } }
 
               <div class="actions">
-                @if (catalog.actionEnabled('tryOn')) { <a class="btn try" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : p.kinds.length > 1 ? 'Try the full set' : 'Try it on' }}</a> }
+                @if (catalog.canTryOn(p)) { <a class="btn try" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : p.kinds.length > 1 ? 'Try the full set' : 'Try it on' }}</a> }
                 @if (catalog.actionEnabled('bag')) { <button type="button" class="btn ghost" (click)="addToBag(p)">{{ store.inBag(p.id) ? 'In your bag' : 'Add to bag' }}</button> }
               </div>
               @if (store.error()) { <p role="alert">{{ store.error() }}</p> }
@@ -112,7 +112,7 @@ import { SiteHeaderComponent } from '../ui/site-header.component';
 
           <div class="sticky">
             @if (catalog.showPrices()) { <div class="sp"><b>{{ catalog.money(price().total) }}</b><span>incl. VAT</span></div> }
-            @if (catalog.actionEnabled('tryOn')) { <a class="btn" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : 'Try on' }}</a> }
+            @if (catalog.canTryOn(p)) { <a class="btn" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : 'Try on' }}</a> }
             @if (catalog.actionEnabled('bag')) { <button type="button" class="btn ghost" (click)="addToBag(p)" [attr.aria-label]="'Add ' + p.name + ' to bag'"><ct-icon name="bag" /></button> }
           </div>
 

@@ -26,7 +26,7 @@ import { IconComponent } from './icon.component';
         <a class="name serif" [routerLink]="catalog.link('p', p.id)" [queryParams]="catalog.linkParams()">{{ p.name }}</a>
         <span class="meta">{{ p.purity }} {{ p.metal }} · {{ p.grossWeight }} g</span>
         @if (catalog.showPrices()) { <span class="price">{{ catalog.money(total()) }}</span> }
-        @if (catalog.actionEnabled('tryOn')) { <a class="btn try" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : 'Try on' }}</a> }
+        @if (catalog.canTryOn(p)) { <a class="btn try" [routerLink]="catalog.link('try', p.id)" [queryParams]="catalog.linkParams()"><ct-icon name="camera" /> {{ p.tryOnRequiresLogin && !session.identity() ? 'Sign in to try on' : 'Try on' }}</a> }
       </div>
     </article>
   `,

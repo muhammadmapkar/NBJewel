@@ -27,9 +27,11 @@ export const shopContextGuard: CanActivateFn = async route => {
 
 // Only pieces the seller flagged ask for sign-in; every other try-on stays free.
 export const tryOnGuard: CanActivateFn = async route => {
-  const catalog = inject(CatalogService); const session = inject(CustomerSession);
+  const catalog = inject(CatalogService); const session = inject(CustomerSession); const router = inject(Router);
   await catalog.whenReady(); // Guards run alongside shopContextGuard, so wait for the catalog here too.
-  return catalog.find(route.paramMap.get('id') ?? '')?.tryOnRequiresLogin
+  const piece = catalog.find(route.paramMap.get('id') ?? '');
+  if (piece?.tryOnEnabled === false) return router.createUrlTree(catalog.link('p', piece.id), { queryParams: catalog.linkParams() });
+  return piece?.tryOnRequiresLogin
     ? session.require('This is an exclusive piece. Sign in or create an account to try it on') : true;
 };
 

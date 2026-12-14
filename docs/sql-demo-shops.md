@@ -42,6 +42,7 @@ The flow is: **ERP screen → .NET API → SQL table → .NET API → shop websi
 | Tick "I checked" and Approve | `dbo.ItemImageAsset.QualityReview` = approved |
 | Confirm publish | `dbo.AiPublicationProducts` (`Published` = 1). The piece is now on the website. |
 | Tick "Exclusive piece" and save | `dbo.Item.StorefrontJson`, field `tryOnRequiresLogin` = true |
+| Untick "Customers can try this piece on" and save | `dbo.Item.StorefrontJson`, field `tryOnEnabled` = false. The website hides Try on for that piece. |
 
 | A customer does this on the shop | It lands in `NBJewelDemo` |
 | --- | --- |

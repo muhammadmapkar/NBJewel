@@ -68,4 +68,5 @@ export interface StorefrontMetadata {
   description: string; collection?: string; note?: string; occasions?: string[]; stones?: string[];
   size?: string; badge?: 'new' | 'bestseller' | null; popularity?: number; addedOn?: string | null; isSample?: boolean;
   tryOnRequiresLogin?: boolean; // seller flag: customers sign in before trying this piece on
+  tryOnEnabled?: boolean; // seller flag: false hides Try on for this piece; missing means on
 }

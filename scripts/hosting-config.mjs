@@ -27,12 +27,14 @@ export function settingsFor(app, env) {
 }
 export function outputConfig(app, settings) {
   const noStore = { 'Cache-Control': 'no-store' };
+  // Free ngrok tunnels answer browser requests (including <img>) with a warning page unless this header is sent.
+  const tunnel = [{ type: 'request.headers', op: 'set', target: { key: 'ngrok-skip-browser-warning' }, args: '1' }];
   const routes = app === 'storefront' ? [
     { src: '^/erp$', status: 307, headers: { Location: '/erp/sign-in', ...noStore } },
     { src: '^/erp/(.*)$', dest: `${settings.erpUpstream}/erp/$1`, headers: noStore },
-    { src: '^/health/live$', methods: ['GET'], dest: `${settings.apiUpstream}/health/live`, headers: noStore },
-    { src: '^/health/ready/core$', methods: ['GET'], dest: `${settings.apiUpstream}/health/ready/core`, headers: noStore },
-    { src: '^/api/(.*)$', dest: `${settings.apiUpstream}/api/$1`, headers: noStore },
+    { src: '^/health/live$', methods: ['GET'], dest: `${settings.apiUpstream}/health/live`, headers: noStore, transforms: tunnel },
+    { src: '^/health/ready/core$', methods: ['GET'], dest: `${settings.apiUpstream}/health/ready/core`, headers: noStore, transforms: tunnel },
+    { src: '^/api/(.*)$', dest: `${settings.apiUpstream}/api/$1`, headers: noStore, transforms: tunnel },
     { src: '^/storefront-config\\.json$', headers: noStore, continue: true }
   ] : [
     { src: '^/(?:erp)?$', status: 307, headers: { Location: '/erp/sign-in', ...noStore } },
