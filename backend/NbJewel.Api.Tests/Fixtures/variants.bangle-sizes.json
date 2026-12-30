@@ -1,0 +1,6 @@
+[
+  { "id": 11, "itemId": 11, "size": "2.4", "color": "Yellow gold", "variantCode": "MAA-BNG-111-24", "priceDelta": 0 },
+  { "id": 12, "itemId": 11, "size": "2.6", "color": "Yellow gold", "variantCode": "MAA-BNG-111-26", "priceDelta": 0 },
+  { "id": 13, "itemId": 11, "size": "2.8", "color": "Yellow gold", "variantCode": "MAA-BNG-111-28", "priceDelta": 0 },
+  { "id": 21, "itemId": 24, "size": "2.6", "color": "Yellow gold", "variantCode": "BLR-BNG-124-26", "priceDelta": 0 }
+]

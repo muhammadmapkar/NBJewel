@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "metalType": "Gold",
+    "purity": "24K",
+    "ratePerGram": 7800,
+    "currency": "INR",
+    "effectiveDate": "2026-11-30"
+  },
+  {
+    "id": 2,
+    "metalType": "Gold",
+    "purity": "22K",
+    "ratePerGram": 7150,
+    "currency": "INR",
+    "effectiveDate": "2026-11-30"
+  },
+  {
+    "id": 3,
+    "metalType": "Gold",
+    "purity": "18K",
+    "ratePerGram": 5850,
+    "currency": "INR",
+    "effectiveDate": "2026-11-30"
+  },
+  {
+    "id": 4,
+    "metalType": "Silver",
+    "purity": "925",
+    "ratePerGram": 95,
+    "currency": "INR",
+    "effectiveDate": "2026-11-30"
+  },
+  {
+    "id": 5,
+    "metalType": "Platinum",
+    "purity": "950",
+    "ratePerGram": 3200,
+    "currency": "INR",
+    "effectiveDate": "2026-11-30"
+  }
+]

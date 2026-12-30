@@ -1,0 +1,132 @@
+{
+  "_role": "Demo gold company: owner, photos, daily rates and portal used by scripts/run-sample-api.py --demo-shops. One company with three branches (Chennai, Bangalore, Dubai). Sample values only. Photos and folders are explained in sample-data/demo-photos/README.md.",
+  "shops": {
+    "nb-jewel-gold": {
+      "name": "Golden Crest Jewellers",
+      "currency": "INR",
+      "colorPreset": "emerald",
+      "places": "Chennai, Bangalore and Dubai",
+      "rates": [
+        {
+          "id": 1,
+          "metalType": "Gold",
+          "purity": "24K",
+          "ratePerGram": 7800,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 2,
+          "metalType": "Gold",
+          "purity": "22K",
+          "ratePerGram": 7150,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 3,
+          "metalType": "Gold",
+          "purity": "18K",
+          "ratePerGram": 5850,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 4,
+          "metalType": "Silver",
+          "purity": "925",
+          "ratePerGram": 95,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        },
+        {
+          "id": 5,
+          "metalType": "Platinum",
+          "purity": "950",
+          "ratePerGram": 3200,
+          "currency": "INR",
+          "effectiveDate": "2026-11-30"
+        }
+      ],
+      "photos": [
+        {
+          "itemId": 1,
+          "image": "sample-data/demo-photos/shop-1-chennai/on-website/01-ruby-pendant-necklace-met-446767.jpg"
+        },
+        {
+          "itemId": 14,
+          "image": "sample-data/demo-photos/shop-2-bangalore/on-website/14-jewelled-collar-necklace-met-446753.jpg"
+        },
+        {
+          "itemId": 27,
+          "image": "sample-data/demo-photos/shop-3-dubai/on-website/27-silver-plate-necklace-met-444664.jpg"
+        },
+        {
+          "itemId": 2,
+          "image": "sample-data/demo-photos/shop-1-chennai/on-website/02-pearl-temple-necklace-met-446763.jpg"
+        },
+        {
+          "itemId": 15,
+          "image": "sample-data/demo-photos/shop-2-bangalore/on-website/15-enamel-silk-necklace-met-447084.jpg"
+        },
+        {
+          "itemId": 28,
+          "image": "sample-data/demo-photos/shop-3-dubai/on-website/28-silver-band-necklace-met-444673.jpg"
+        },
+        {
+          "itemId": 3,
+          "image": "sample-data/demo-photos/shop-1-chennai/on-website/03-tiger-claw-necklace-met-784629.jpg"
+        },
+        {
+          "itemId": 16,
+          "image": "sample-data/demo-photos/shop-2-bangalore/on-website/16-layered-bead-necklace-met-446756.jpg"
+        },
+        {
+          "itemId": 29,
+          "image": "sample-data/demo-photos/shop-3-dubai/on-website/29-silver-link-necklace-met-444679.jpg"
+        },
+        {
+          "itemId": 4,
+          "image": "sample-data/demo-photos/shop-1-chennai/on-website/04-heritage-gold-necklace-met-39436.jpg"
+        },
+        {
+          "itemId": 17,
+          "image": "sample-data/demo-photos/shop-2-bangalore/on-website/17-cord-pendant-necklace-met-446757.jpg"
+        },
+        {
+          "itemId": 30,
+          "image": "sample-data/demo-photos/shop-3-dubai/on-website/30-silver-coin-necklace-met-446717.jpg"
+        },
+        {
+          "itemId": 5,
+          "image": "sample-data/demo-photos/shop-1-chennai/on-website/05-malabar-bead-earring-met-39431.jpg"
+        },
+        {
+          "itemId": 18,
+          "image": "sample-data/demo-photos/shop-2-bangalore/on-website/18-plain-hoop-earring-met-242585.jpg"
+        },
+        {
+          "itemId": 31,
+          "image": "sample-data/demo-photos/shop-3-dubai/on-website/31-twisted-gold-earring-met-469062.jpg"
+        },
+        {
+          "itemId": 6,
+          "image": "sample-data/demo-photos/shop-1-chennai/on-website/06-gold-drop-hook-earring-met-444678.jpg"
+        },
+        {
+          "itemId": 19,
+          "image": "sample-data/demo-photos/shop-2-bangalore/on-website/19-boat-earring-met-242549.jpg"
+        },
+        {
+          "itemId": 32,
+          "image": "sample-data/demo-photos/shop-3-dubai/on-website/32-amethyst-drop-earring-met-243389.jpg"
+        }
+      ],
+      "portal": {
+        "introduction": "",
+        "story": "One gold company with three showrooms: Chennai, Bangalore and Dubai. Prices follow the daily gold rate in rupees, and every piece can be reserved for a visit to the showroom that stocks it.",
+        "openingHours": "10:00 to 21:00, every day"
+      }
+    }
+  }
+}

@@ -1,0 +1,275 @@
+[
+  {
+    "itemId": 1,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 2,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 3,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 4,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 5,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 6,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 7,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 8,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 9,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 10,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 11,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 12,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 13,
+    "variantId": null,
+    "storeId": 1,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 14,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 15,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 16,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 17,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 18,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 19,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 20,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 21,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 22,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 23,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 24,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 25,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 26,
+    "variantId": null,
+    "storeId": 2,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 27,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 28,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 29,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 30,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 31,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 32,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 33,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 34,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 35,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 36,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 37,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 38,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  },
+  {
+    "itemId": 39,
+    "variantId": null,
+    "storeId": 3,
+    "onHand": 2,
+    "reserved": 0
+  }
+]

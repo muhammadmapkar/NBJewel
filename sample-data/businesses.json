@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sample-wholesale",
+    "slug": "sample-wholesale",
+    "name": "Assumed sample wholesale",
+    "kind": "wholesaler",
+    "createdAt": "1970-01-01T00:00:00+00:00"
+  },
+  {
+    "id": "nb-jewel-gold",
+    "slug": "nb-jewel-gold",
+    "name": "Golden Crest Jewellers",
+    "kind": "retailer",
+    "createdAt": "1970-01-01T00:00:00+00:00"
+  }
+]
